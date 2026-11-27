@@ -4,13 +4,16 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "trn-cli"
-version = "0.1.0"
+version = "0.2.0"
 description = "A private, local-first Chinese, Japanese, and English translator for the terminal"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { file = "LICENSE" }
 authors = [{ name = "trn-cli contributors" }]
-dependencies = ["llama-cpp-python>=0.3.38,<0.4"]
+dependencies = ["ctranslate2>=4.4,<5", "sentencepiece>=0.2,<0.3"]
+
+[project.optional-dependencies]
+gemma = ["llama-cpp-python>=0.3.38,<0.4"]
 
 [project.scripts]
 trn = "trn_cli.cli:main"

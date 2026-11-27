@@ -1,56 +1,55 @@
 # Local translation evaluation
 
-## Method
+## Method and machine
 
-Same-machine, CPU-only comparisons of two TranslateGemma sizes plus one general-purpose model prompt. The review covers all six language directions, informal and polite wording, office correspondence, and a long procedural text containing dates, numbers, negation, and safety constraints. Results were read for meaning, omissions, fluency, and output-only compliance. This is a practical sample, not a standardized benchmark or a claim that the model is always correct.
+CPU-only comparison on an Intel Core i5-1155G7, four logical cores, Debian, 16 GB RAM. Same short prompts across all six language directions, plus a 836-character Chinese procedural text with four paragraphs. Review checked meaning, omissions, fluency, dates/numbers, negation, and output-only behavior. These are practical samples, not a standardized benchmark.
 
-Machine: Intel Core i5-1155G7, four logical cores, 16 GB RAM, Debian, CPU-only `llama.cpp` through `llama-cpp-python 0.3.38`.
+## Model candidates
 
-## Model comparison
+| Candidate | Weight size | Peak RSS observed | Short prompts | Long sample | Decision |
+|---|---:|---:|---|---|---|
+| TranslateGemma 4B Q4_K_M | 2.49 GB | 4.45 GiB | Usually fluent across all directions; one earlier English→Japanese sample dropped an explicit “Thank you” | 112 s; preserved all four stages, numbers, and rollback/retention constraints | **Balanced default** |
+| TranslateGemma 12B Q4_K_M | 7.30 GB | 10.7 GiB | Best phrasing in the directly compared office and polite examples | 8 min 14 s; very accurate | Optional quality profile; too slow and memory-heavy as default |
+| M2M100 418M CTranslate2 INT8 | 0.49 GB | 0.89 GiB for single-input run; 1.19 GiB in sentence-batched run | 0.36–1.11 s, but terminology and fluency errors | 10.58 s whole paragraph; sentence chunking took 8.48 s and removed repeated paragraphs, but still mistranslated terms | Optional low-memory draft mode; not suitable for unchecked long text |
+| NLLB-200 distilled 600M INT8 | 0.63 GB | 1.37 GiB | 0.5–1.1 s | 34.95 s; repeated and omitted process details | Rejected |
+| NLLB-200 distilled 1.3B INT8 | 1.38 GB | 2.40 GiB | 0.9–1.7 s; one English→Chinese output was incomplete | 46.84 s; repeated and omitted details | Rejected |
+| Qwen3.5 4B Q4_K_M | 2.89 GB | Not retained | Plain generic prompt produced a long reasoning trace and no translation within 128 output tokens; about 25 s | Not tested | Rejected from this comparison; not tuned with its own template controls |
+| OPUS-MT TC-BIG zh→ja CT2 float16 | 0.42 GB | 0.56 GiB | Output was mostly unknown tokens with the attempted SentencePiece/CT2 path | Not tested | Rejected; conversion/tokenizer path was not reliable enough |
 
-| Model | Quantization | File size | Short-input result | Decision |
-|---|---|---:|---|---|
-| TranslateGemma 12B | Q4_K_M | 7.30 GB | Better completeness and phrasing in the directly compared office and polite examples; about 19–32 seconds per short prompt | Quality profile; selected automatically at 24+ GB RAM |
-| TranslateGemma 4B | Q4_K_M | 2.49 GB | Usually fluent and much quicker, but one English→Japanese sentence lost “Thank you” and produced broken punctuation | Optional `--fast` profile |
-| Qwen3.5 4B | Q4_K_M | 2.89 GB | With a plain instruction prompt it emitted a long reasoning trace and did not reach the translation within 128 generated tokens; about 25 seconds | Not selected; this probe was not a tuned Qwen evaluation |
+The CTranslate2 candidates used `ctranslate2 4.9.1`, SentencePiece, CPU int8, and four intra-op threads. NLLB uses CC-BY-NC-4.0; it is only a comparison here and is not shipped by trn-cli. M2M100 is MIT-licensed. TranslateGemma uses Google's Gemma Terms.
 
-Both TranslateGemma files use the GGUF-provided structured language-code chat template. Each model is pinned to a specific revision and the download is SHA-256 checked. Temperature for the CLI is 0.3, top-p 0.95, top-k 64. The app selects 12B automatically at 24 GB physical memory and above, and 4B below that threshold; users can override the choice.
+## Six-direction M2M100 sample
 
-## Six-direction 4B CLI smoke test
+M2M100 is the most memory-efficient candidate measured. Its short outputs were fast, but fluency and term accuracy varied:
 
-The default 4B build was exercised before selecting the 12B quality default. Each command used the real CLI and its local resident service.
+| Direction | Input | M2M100 output |
+|---|---|---|
+| zh → ja | 如果你到了车站，给我发个消息，我会在北口等你。 | あなたが駅に到着したら、私にメッセージを送って、私は北端であなたを待つでしょう。 |
+| zh → en | 这个版本先保留旧数据，只有确认新索引完整后才切换。 | This version keeps the old data first and changes only after the new index is confirmed. |
+| ja → zh | お手数ですが、明日の会議を午後に変更していただけますか。 | 请问,明天下午会谈可以改变吗? |
+| ja → en | 先日はご対応いただき、ありがとうございました。 | Thank you for responding last day. |
+| en → zh | Could you hold off on deleting the backup until we confirm the migration completed successfully? | 您能否停止删除备份,直到我们确认移民成功完成? |
+| en → ja | Thank you for taking the time to review the draft. I have incorporated your comments and attached the revised version. | プロジェクトを検討する時間を費やしてくださったことに感謝します. コメントを挿入し、改訂されたバージョンを追加しました。 |
 
-| Direction | Input | Output | Time |
-|---|---|---|---:|
-| zh → ja | 如果你到了车站，给我发个消息，我会在北口等你。 | もし駅に着いたら、メッセージを送ってください。北口であなたを待っています。 | 8.2 s |
-| zh → en | 这个版本先保留旧数据，只有确认新索引完整后才切换。 | This version initially preserves the existing data and only switches to the new index once the new index is fully verified. | 5.2 s |
-| ja → zh | お手数ですが、明日の会議を午後に変更していただけますか。 | 请您帮忙，能否将明天会议改为下午？ | 3.4 s |
-| ja → en | 先日はご対応いただき、ありがとうございました。 | Thank you for your previous assistance. | 3.0 s |
-| en → zh | Could you hold off on deleting the backup until we confirm the migration completed successfully? | 请在确认迁移过程成功完成之前，先不要删除备份文件。 | 3.9 s |
-| en → ja | Thank you for taking the time to review the draft. I have incorporated your comments and attached the revised version. | ドラフト版のレビューにご協力いただき、。ご指摘いただいた内容を反映し、修正版を添付いたします。 | 6.0 s |
+This makes `--small` the lowest-memory option, but not a reliable translation mode: the actual CLI also translated `お先に失礼します` as `首先,我对不起。`, changing the meaning. Sentence splitting reduced repetition on long text, yet it did not fix terms such as “checksum” or “time zone.”
 
-The last output is a clear omission and punctuation failure: it drops the explicit thanks. That is why the 4B model is not the default despite its speed and smaller download.
+## TranslateGemma quality comparison
 
-## 12B quality checks
+The 4B model is the best balance measured here. Its long output has a few slightly awkward phrases, but retains the source's process and safeguards. The 12B version is more polished when given a two-sentence office context, with a large memory and latency cost; on an isolated sentence it also dropped the thanks and ended with a broken phrase (`Thank you for taking the time to review the draft.` → `草案をご覧いただき、。`). Neither size is perfect on every short expression.
 
-| Direction | Input | Output | Inference time |
-|---|---|---|---:|
-| en → ja | Thank you for taking the time to review the draft. I have incorporated your comments and attached the revised version. | ご多忙の中、草案をご検討いただき、誠にありがとうございます。いただいたご意見を反映し、修正版を添付いたしました。 | 31.7 s |
-| ja → zh | お手数ですが、明日の会議を午後に変更していただけますか。 | 非常抱歉给您添麻烦，请问您能否将明天的会议时间改为下午？ | 18.9 s |
-| zh → ja | 如果你到了车站，给我发个消息，我会在北口等你。 | もし駅に着いたら、私にメッセージを送ってください。私は北口であなたを待っています。 | 23.5 s |
+A six-direction 4B CLI run and the corresponding 12B short checks are recorded below. The earlier 4B English→Japanese result visibly omitted “Thank you”; the long-text test was then repeated with both Gemma sizes.
 
-The 12B English→Japanese output keeps the explicit thanks and reads naturally. The Japanese→Chinese request preserves its polite request form. The Chinese→Japanese sentence is accurate, though “私に” and “私は” are more explicit than natural conversation usually requires.
+- [4B long Chinese→English output](long_zh_to_en_gemma4.txt)
+- [12B long Chinese→English output](long_zh_to_en.txt)
+- [M2M100 whole-paragraph output](long_zh_to_en_m2m.txt)
+- [M2M100 sentence-batched output](long_zh_to_en_m2m_sentence.txt)
+- [NLLB 600M whole-paragraph output](long_zh_to_en_nllb.txt)
+- [NLLB 1.3B whole-paragraph output](long_zh_to_en_nllb13.txt)
 
-### Long text
+The input is [`long_zh.txt`](long_zh.txt). It includes four migration stages, data-integrity checks, two-hour and fifteen-minute thresholds, a seven-day retention window, and separate archiving/deletion approvals.
 
-Input: [`long_zh.txt`](long_zh.txt), 836 Chinese characters in four paragraphs. Target: English. The CLI split it into four translation chunks and completed in **8 min 14 sec** on the test CPU. The full result is [`long_zh_to_en.txt`](long_zh_to_en.txt).
+## Limits and default choice
 
-Review: the English preserves all four migration stages, paragraph breaks, “only retry unconfirmed batches,” the two-hour pause threshold, the fifteen-minute rollback threshold, the seven-day retention period, and the requirement to keep archiving and deletion approvals separate. No constraint or number was lost in this sample.
+The 4B model kept each of those constraints in this single long sample and completed in 112 seconds at about 4.45 GiB RSS. It is the default because it gives a useful local quality level on this four-core computer while using much less memory and time than 12B. The 12B option remains available explicitly for users who prefer its extra phrasing quality and have enough memory.
 
-## Memory and speed
-
-On the 16 GB test host, the 12B server process reached about **10.7 GiB RSS**. Loading it increased swap use by about 3.3 GB and left little free RAM. It works here, but this is a tight fit. A 32 GB laptop has substantially more headroom. The 4B profile is the practical choice when memory or response time matters more than best observed quality.
-
-## Limits
-
-The 12B profile is the best quality among the candidates actually tested here, not a universal model ranking. The Qwen probe used a plain generic prompt and was not tuned with its own template controls. Results cover a small set of examples, not every domain or writing style. For legal, medical, financial, or otherwise consequential text, have a person review the translation.
+`small` gives the lowest measured resident memory, but its long-text output is not reliable. Do not use it for legal, medical, financial, operational, or otherwise consequential text without reviewing the result. No model in this test can replace human review.

@@ -6,3 +6,7 @@ __pycache__/
 build/
 dist/
 *.gguf
+*.bin
+*.spm
+*.model
+shared_vocabulary.*

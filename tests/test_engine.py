@@ -1,5 +1,5 @@
-from trn_cli.engine import detect_language, split_by_token_budget
-from trn_cli.models import recommended_model
+from trn_cli.engine import M2MEngine, detect_language, split_by_token_budget, translate
+from trn_cli.models import selected_model
 
 
 class CharacterTokenizer:
@@ -36,11 +36,36 @@ def test_empty_text_is_one_empty_chunk() -> None:
     assert split_by_token_budget(CharacterTokenizer(), "", budget=4) == [""]
 
 
-def test_recommends_quality_model_for_32gb_memory(monkeypatch) -> None:
-    monkeypatch.setattr("trn_cli.models.total_memory_bytes", lambda: 32 * 1024**3)
-    assert recommended_model() == "quality"
+def test_fast_gemma_is_the_balanced_default(monkeypatch) -> None:
+    monkeypatch.delenv("TRN_MODEL", raising=False)
+    assert selected_model() == "fast"
 
 
-def test_recommends_fast_model_for_16gb_memory(monkeypatch) -> None:
-    monkeypatch.setattr("trn_cli.models.total_memory_bytes", lambda: 16 * 1024**3)
-    assert recommended_model() == "fast"
+def test_environment_can_select_the_small_model(monkeypatch) -> None:
+    monkeypatch.setenv("TRN_MODEL", "small")
+    assert selected_model() == "small"
+
+
+def test_m2m_translates_sentences_in_batches_and_keeps_paragraphs() -> None:
+    class FakeTokenizer:
+        def encode(self, text: str, out_type: type) -> list[str]:
+            return list(text)
+
+        def decode(self, tokens: list[str]) -> str:
+            return "translation"
+
+    class FakeResult:
+        def __init__(self, prefix: list[str]):
+            self.hypotheses = [[prefix[0], "fixture", "</s>"]]
+
+    class FakeTranslator:
+        def translate_batch(self, sources, target_prefix, **kwargs):
+            return [FakeResult(prefix) for prefix in target_prefix]
+
+    engine = object.__new__(M2MEngine)
+    engine.tokenizer = FakeTokenizer()
+    engine.translator = FakeTranslator()
+    output, truncations, chunks = translate(engine, "句一。句二。\n\n句三。", "zh", "en")
+    assert output == "translation translation\n\ntranslation"
+    assert truncations == 0
+    assert chunks == 3

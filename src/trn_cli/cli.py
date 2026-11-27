@@ -11,7 +11,7 @@ import urllib.request
 from pathlib import Path
 
 from . import __version__
-from .models import MODEL_SPECS, ensure_model, model_path, selected_model
+from .models import MODEL_SPECS, ensure_model, model_is_present, model_path, remove_model, selected_model
 
 HOST = "127.0.0.1"
 PORT = int(os.environ.get("TRN_PORT", "47831"))
@@ -101,23 +101,22 @@ def _management(command: str, model: str) -> int:
             print("本地翻译服务未运行。")
         return 0
     if command == "models":
-        for key in ("quality", "fast"):
-            spec = MODEL_SPECS[key]
-            path = model_path(key)
-            present = path.is_file() and path.stat().st_size == spec["size"]
-            state = "文件已下载；首次载入时会校验" if present else "尚未下载"
+        for key, spec in MODEL_SPECS.items():
+            if spec["backend"] == "m2m100":
+                size = sum(item["size"] for item in spec["files"].values())
+            else:
+                size = spec["size"]
+            state = "文件已下载；首次载入时会校验" if model_is_present(key) else "尚未下载"
             print(f"{key}: {spec['name']} — {state}")
-            print(f"  文件约 {spec['size'] / 1e9:.2f} GB · {path}")
-        print("两档模型均受 Google Gemma Terms of Use 约束。")
+            print(f"  权重约 {size / 1e9:.2f} GB · {model_path(key)}")
+        print("quality/fast 使用 Google Gemma Terms；small 使用 M2M100 的 MIT 许可。")
         return 0
     if command == "download":
         print(f"模型已就绪：{ensure_model(model)}")
         return 0
     if command == "remove":
         _stop_server()
-        path = model_path(model)
-        if path.exists():
-            path.unlink()
+        if remove_model(model):
             print(f"{MODEL_SPECS[model]['name']} 模型文件已删除。")
         else:
             print("所选模型没有已下载的文件。")
@@ -134,8 +133,9 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--from", dest="source", choices=("zh", "ja", "en"), help="源语言；默认自动判断")
     parser.add_argument("--file", type=Path, help="从文件读取 UTF-8 文本")
     profile = parser.add_mutually_exclusive_group()
-    profile.add_argument("--fast", action="store_true", help="使用 4B 快速档")
-    profile.add_argument("--quality", action="store_true", help="使用 12B 质量档")
+    profile.add_argument("--fast", action="store_true", help="使用 TranslateGemma 4B 平衡档（默认）")
+    profile.add_argument("--quality", action="store_true", help="使用 TranslateGemma 12B 质量档")
+    profile.add_argument("--small", action="store_true", help="使用 M2M100 418M 低内存草译档")
     parser.add_argument("--stats", action="store_true", help="在标准错误输出模型档位与分块数量")
     parser.add_argument("--version", action="version", version=f"trn {__version__}")
     parser.add_argument("text", nargs="*", help="待翻译文本；省略时从标准输入读取")
@@ -147,7 +147,8 @@ def main() -> int:
     if len(sys.argv) > 1 and sys.argv[1] in commands:
         command = sys.argv[1]
         model = (
-            "fast" if "--fast" in sys.argv[2:]
+            "small" if "--small" in sys.argv[2:]
+            else "fast" if "--fast" in sys.argv[2:]
             else "quality" if "--quality" in sys.argv[2:]
             else selected_model()
         )
@@ -171,7 +172,7 @@ def main() -> int:
             text = input("文本：")
         if not text.strip():
             raise ValueError("输入文本为空")
-        model = "fast" if args.fast else "quality" if args.quality else selected_model()
+        model = "small" if args.small else "fast" if args.fast else "quality" if args.quality else selected_model()
         _start_server(model)
         response = _request(
             "/translate",
@@ -185,6 +186,8 @@ def main() -> int:
                 f"模型：{MODEL_SPECS[model]['name']}；翻译片段：{response['chunks']}",
                 file=sys.stderr,
             )
+        if model == "small":
+            print("提示：small 是实验性草译档，短句也可能误译语义；重要内容请复核。", file=sys.stderr)
         if response.get("truncations"):
             print("提示：有翻译片段达到输出上限，建议分段提交。", file=sys.stderr)
         return 0
