@@ -184,7 +184,8 @@ def main() -> int:
             raise RuntimeError("本地翻译服务未响应")
         translation = response["translation"]
         if args.to == "ja" and not args.no_kana:
-            translation = add_kana_readings(translation)
+            gray = sys.stdout.isatty() and os.environ.get("TERM") != "dumb" and not os.environ.get("NO_COLOR")
+            translation = add_kana_readings(translation, gray=gray)
         print(translation)
         if args.stats:
             print(

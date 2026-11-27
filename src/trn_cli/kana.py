@@ -11,7 +11,7 @@ _HIRAGANA = str.maketrans({
 })
 
 
-def add_kana_readings(text: str) -> str:
+def add_kana_readings(text: str, *, gray: bool = False) -> str:
     if not _JAPANESE.search(text):
         return text
 
@@ -29,5 +29,6 @@ def add_kana_readings(text: str) -> str:
             for token in tokenizer.tokenize(normalized)
         )
         hiragana = unicodedata.normalize("NFC", unicodedata.normalize("NFD", reading).translate(_HIRAGANA))
-        output.append(f"（{hiragana}）")
+        annotation = f"（{hiragana}）"
+        output.append(f"\x1b[90m{annotation}\x1b[39m" if gray else annotation)
     return "\n".join(output)
