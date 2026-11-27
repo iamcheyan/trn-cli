@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import os
 import shutil
+import ssl
 import sys
 import urllib.request
 from pathlib import Path
@@ -96,7 +97,12 @@ def _download_file(url: str, destination: Path, size: int, sha256: str) -> None:
     if offset:
         headers["Range"] = f"bytes={offset}-"
     try:
-        response = urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=60)
+        context = ssl.create_default_context()
+        # Allow legacy enterprise proxy chains, but still verify trust and hostname.
+        context.verify_flags &= ~ssl.VERIFY_X509_STRICT
+        response = urllib.request.urlopen(
+            urllib.request.Request(url, headers=headers), timeout=60, context=context
+        )
     except Exception as exc:
         raise RuntimeError(f"模型下载失败：{exc}") from exc
 
