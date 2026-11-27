@@ -31,6 +31,7 @@ trn --version
 | `--from` | 指定源语言；省略时按字符判断。短日语若只有汉字，建议显式写 `--from ja` |
 | `--file` | 读取 UTF-8 文本文件 |
 | `--stats` | 把模型名和分块数量打印到标准错误，不混入译文 |
+| `--no-kana` | 日语目标仅输出译文，不加平假名行；中、英输出不受影响 |
 | `--fast` / `--quality` / `--small` | 选择模型档位，三者任选其一；不选默认 4B |
 
 ```sh
@@ -49,6 +50,17 @@ trn --small --from en -t zh 'See you tomorrow.'
 ```
 
 省略文本参数和 `--file` 时，`trn` 从标准输入读取；如果直接在终端运行，则提示输入一行。敏感文本建议从文件或标准输入传入，避免把明文写进 shell 历史。
+
+### 日语假名标注
+
+用 `-t ja` 时，每行含日文字符的译文下方默认加一行括号内的平假名；原译文、数字和段落空行保留。例如：
+
+```text
+今日の仕事は終わりました。
+（きょうのしごとはおわりました。）
+```
+
+读音由本地词典生成，无需联网或额外调用模型。人名、多音词可能读错；词典查不到的字符会保留。导出纯译文可加 `--no-kana`，例如 `trn --from zh -t ja --no-kana --file notes.txt > notes.ja.txt`。
 
 ### 下载与服务管理
 
@@ -199,7 +211,7 @@ trn remove --small
 trn download --fast
 trn stop
 time trn start --fast
-printf '%s' '到家了给我发个消息。' | time trn --fast --from zh -t ja --stats
+printf '%s' '到家了给我发个消息。' | time trn --fast --from zh -t ja --stats --no-kana
 time trn --fast --from zh -t en --stats < benchmarks/long_zh.txt
 trn stop
 ```

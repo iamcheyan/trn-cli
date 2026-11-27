@@ -11,6 +11,7 @@ import urllib.request
 from pathlib import Path
 
 from . import __version__
+from .kana import add_kana_readings
 from .models import MODEL_SPECS, ensure_model, model_is_present, model_path, remove_model, selected_model
 
 HOST = "127.0.0.1"
@@ -136,6 +137,7 @@ def _parser() -> argparse.ArgumentParser:
     profile.add_argument("--fast", action="store_true", help="使用 TranslateGemma 4B 平衡档（默认）")
     profile.add_argument("--quality", action="store_true", help="使用 TranslateGemma 12B 质量档")
     profile.add_argument("--small", action="store_true", help="使用 M2M100 418M 低内存草译档")
+    parser.add_argument("--no-kana", action="store_true", help="翻译成日语时不另行标注假名")
     parser.add_argument("--stats", action="store_true", help="在标准错误输出模型档位与分块数量")
     parser.add_argument("--version", action="version", version=f"trn {__version__}")
     parser.add_argument("text", nargs="*", help="待翻译文本；省略时从标准输入读取")
@@ -180,7 +182,10 @@ def main() -> int:
         )
         if response is None:
             raise RuntimeError("本地翻译服务未响应")
-        print(response["translation"])
+        translation = response["translation"]
+        if args.to == "ja" and not args.no_kana:
+            translation = add_kana_readings(translation)
+        print(translation)
         if args.stats:
             print(
                 f"模型：{MODEL_SPECS[model]['name']}；翻译片段：{response['chunks']}",

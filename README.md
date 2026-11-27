@@ -26,7 +26,8 @@ Windows users need the Visual Studio C++ Build Tools and CMake. macOS users need
 ## Use
 
 ```sh
-trn -t ja "今天工作完成了"                  # default 4B balanced profile
+trn -t ja "今天工作完成了"                  # Japanese translation + hiragana
+trn -t ja --no-kana "今天工作完成了"        # plain Japanese translation
 trn --from ja -t zh "お先に失礼します"
 trn -t en --file notes.txt
 cat article.txt | trn -t ja
@@ -46,6 +47,8 @@ The first use downloads the selected model and verifies its SHA-256 before loadi
 The background process starts automatically on the first translation and stays resident to avoid loading weights on every command. It accepts connections only on the loopback interface. Run `trn stop` to release its memory. It does not start at system boot. The service holds one model at a time; changing profiles unloads the current model before loading the other one.
 
 Source language is detected from kana/Latin characters. Text containing only Han characters is treated as Chinese; use `--from ja` for Japanese text written without kana.
+
+For `-t ja`, each line containing Japanese text is followed by a parenthesized hiragana reading. Readings come from a local dictionary, not a second model call; unusual names or ambiguous words may be misread. Use `--no-kana` for plain output, including when writing a translation-only file or pipeline.
 
 ## Model profiles
 
