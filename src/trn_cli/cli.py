@@ -137,7 +137,14 @@ def _parser() -> argparse.ArgumentParser:
     profile.add_argument("--fast", action="store_true", help="使用 TranslateGemma 4B 平衡档（默认）")
     profile.add_argument("--quality", action="store_true", help="使用 TranslateGemma 12B 质量档")
     profile.add_argument("--small", action="store_true", help="使用 M2M100 418M 低内存草译档")
-    parser.add_argument("--no-kana", action="store_true", help="翻译成日语时不另行标注假名")
+    kana = parser.add_mutually_exclusive_group()
+    kana.add_argument("--inline-kana", dest="kana_mode", action="store_const", const="inline",
+                      help="日语译文在汉字后用括号标注假名（默认）")
+    kana.add_argument("--line-kana", dest="kana_mode", action="store_const", const="line",
+                      help="在日语译文下方另起一行标注假名")
+    kana.add_argument("--no-kana", dest="kana_mode", action="store_const", const="none",
+                      help="翻译成日语时不标注假名")
+    parser.set_defaults(kana_mode="inline")
     parser.add_argument("--stats", action="store_true", help="在标准错误输出模型档位与分块数量")
     parser.add_argument("--version", action="version", version=f"trn {__version__}")
     parser.add_argument("text", nargs="*", help="待翻译文本；省略时从标准输入读取")
@@ -183,9 +190,9 @@ def main() -> int:
         if response is None:
             raise RuntimeError("本地翻译服务未响应")
         translation = response["translation"]
-        if args.to == "ja" and not args.no_kana:
+        if args.to == "ja" and args.kana_mode != "none":
             gray = sys.stdout.isatty() and os.environ.get("TERM") != "dumb" and not os.environ.get("NO_COLOR")
-            translation = add_kana_readings(translation, gray=gray)
+            translation = add_kana_readings(translation, gray=gray, inline=args.kana_mode == "inline")
         print(translation)
         if args.stats:
             print(

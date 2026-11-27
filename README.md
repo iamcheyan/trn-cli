@@ -26,7 +26,8 @@ Windows users need the Visual Studio C++ Build Tools and CMake. macOS users need
 ## Use
 
 ```sh
-trn -t ja "今天工作完成了"                  # Japanese translation + hiragana
+trn -t ja "今天工作完成了"                  # inline readings after kanji (default)
+trn -t ja --line-kana "今天工作完成了"      # separate reading line
 trn -t ja --no-kana "今天工作完成了"        # plain Japanese translation
 trn --from ja -t zh "お先に失礼します"
 trn -t en --file notes.txt
@@ -48,7 +49,7 @@ The background process starts automatically on the first translation and stays r
 
 Source language is detected from kana/Latin characters. Text containing only Han characters is treated as Chinese; use `--from ja` for Japanese text written without kana.
 
-For `-t ja`, each line containing Japanese text is followed by a parenthesized hiragana reading. Only the reading is gray in a color-capable terminal. Pipes and files receive uncolored text; set `NO_COLOR=1` to disable coloring in a terminal. Readings come from a local dictionary, not a second model call; unusual names or ambiguous words may be misread. Use `--no-kana` to omit the readings entirely.
+For `-t ja`, parenthesized hiragana follows the corresponding kanji on the same line by default, e.g. `今日（きょう）の仕事（しごと）は終（お）わりました。`. Compounds stay together, and existing kana are not repeated in the reading. Use `--inline-kana` to select this mode explicitly, `--line-kana` for a separate reading line, or `--no-kana` to omit readings. Only the annotations are gray in a color-capable terminal. Pipes and files receive uncolored text; set `NO_COLOR=1` to disable coloring in a terminal. Readings come from a local dictionary, not a second model call; unusual names or ambiguous words may be misread.
 
 ## Model profiles
 
