@@ -2,6 +2,8 @@
 
 `trn` is a local-first command line translator for Chinese, Japanese, and English. It runs on CPU, sends translated text only to a service bound to `127.0.0.1`, and has no API account or recurring fee. The `gemma` install extra enables the default 4B model and the optional 12B model. A base install without that extra can still run `trn --small`.
 
+[中文手册：安装、命令速查、模型选择与 13 条实测](docs/guide.zh-CN.md) · [多模型对照](benchmarks/results.md)
+
 ## Install
 
 Requirements: Python 3.11+, a C++ compiler, CMake, and disk space for the model you choose. The default `fast` profile uses TranslateGemma 4B Q4_K_M; `small` uses a 418M parameter CTranslate2 model; `quality` uses TranslateGemma 12B Q4_K_M.
@@ -28,7 +30,7 @@ trn -t ja "今天工作完成了"                  # default 4B balanced profile
 trn --from ja -t zh "お先に失礼します"
 trn -t en --file notes.txt
 cat article.txt | trn -t ja
-trn --small -t zh "お先に失礼します"       # under 1 GiB RSS; best for short drafts
+trn --small -t zh "お先に失礼します"       # experimental low-memory drafts
 trn --quality -t ja "今天工作完成了"       # optional 12B model
 trn start --small
 trn status
@@ -53,7 +55,7 @@ Source language is detected from kana/Latin characters. Text containing only Han
 | `--quality` | TranslateGemma 12B Q4_K_M | 7.30 GB | 10.7 GiB | Optional quality tier for systems with memory to spare |
 | `--small` | M2M100 418M CTranslate2 INT8 | 0.49 GB | 1.19 GiB max observed | Experimental, visibly less reliable low-memory draft mode |
 
-The 4B model translated the 836-character long sample in 112 seconds and retained its stages, numbers, and operational constraints. The 12B model took 8 minutes 14 seconds for the same sample and gave slightly more polished phrasing in context, while using over twice the resident memory. Both sizes can still mishandle an isolated short expression: the 12B model dropped the thanks and produced a broken sentence for “Thank you for taking the time to review the draft.” **The 12B model is opt-in**; it is not selected automatically on 32 GB machines.
+The 4B CLI translated the 836-character long sample in 128 seconds with four chunks. It kept the overall structure and deadlines but mistranslated “incremental replication” as “incremental backup.” A separate single-call 4B model probe took 112 seconds; these timings use different execution paths. The earlier 12B CLI test took about eight minutes on the same input and used over twice the resident memory. Both sizes can still mishandle an isolated short expression: the 12B model dropped the thanks and produced a broken sentence for “Thank you for taking the time to review the draft.” **The 12B model is opt-in**; it is not selected automatically on 32 GB machines.
 
 The small M2M100 model is much faster and used 0.89 GiB RSS in a single-input run (1.19 GiB for sentence batching), but it mistranslated technical terms and dropped details in the long sample. It also translated “お先に失礼します” as “首先，我对不起,” which changes the meaning. Sentence-level chunking avoided paragraph repetition but did not fix the underlying errors. `--small` is experimental and prints a warning every time; use the default 4B model for normal use.
 
@@ -68,7 +70,7 @@ Review each model's license before using it. Model weights are downloaded separa
 
 ## Quality and speed
 
-[`benchmarks/results.md`](benchmarks/results.md) includes the same short prompts and long sample for the evaluated candidates, along with full outputs and observed errors. This is a practical local review, not a standardized benchmark. Review important translations before relying on them.
+The [4B CLI report](docs/guide.zh-CN.md#4b-实测报告) shows 13 inputs and raw translations, with per-case timings and an error review. [`benchmarks/results.md`](benchmarks/results.md) compares candidate models. These are practical local checks, not standardized benchmarks. Review important translations before relying on them.
 
 ## Privacy
 

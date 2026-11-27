@@ -1,5 +1,7 @@
 # Local translation evaluation
 
+For the dedicated 4B CLI benchmark (13 examples with exact input, output, timing and error notes), see the [Chinese guide](../docs/guide.zh-CN.md#4b-实测报告). Its four-chunk document run took 128 seconds; the earlier 112-second 4B result below was a single direct call to the model.
+
 ## Method and machine
 
 CPU-only comparison on an Intel Core i5-1155G7, four logical cores, Debian, 16 GB RAM. Same short prompts across all six language directions, plus a 836-character Chinese procedural text with four paragraphs. Review checked meaning, omissions, fluency, dates/numbers, negation, and output-only behavior. These are practical samples, not a standardized benchmark.
@@ -37,7 +39,7 @@ This makes `--small` the lowest-memory option, but not a reliable translation mo
 
 The 4B model is the best balance measured here. Its long output has a few slightly awkward phrases, but retains the source's process and safeguards. The 12B version is more polished when given a two-sentence office context, with a large memory and latency cost; on an isolated sentence it also dropped the thanks and ended with a broken phrase (`Thank you for taking the time to review the draft.` → `草案をご覧いただき、。`). Neither size is perfect on every short expression.
 
-A six-direction 4B CLI run and the corresponding 12B short checks are recorded below. The earlier 4B English→Japanese result visibly omitted “Thank you”; the long-text test was then repeated with both Gemma sizes.
+The earlier 4B English→Japanese result visibly omitted “Thank you.” The [dedicated 4B CLI benchmark](../docs/guide.zh-CN.md#4b-实测报告) covers all six language directions in its short cases and reproduces that omission in an isolated short sentence.
 
 - [4B long Chinese→English output](long_zh_to_en_gemma4.txt)
 - [12B long Chinese→English output](long_zh_to_en.txt)
