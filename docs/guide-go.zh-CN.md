@@ -5,7 +5,7 @@
 - 当前版本：[`0.3.2-go`](../VERSION)
 - [下载页](https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.2-go)
 - [中英日实测报告](go-translation-report-0.3.2.md)
-- [项目网站](https://iamcheyan.github.io/trn-cli/)
+- [项目网站](https://iamcheyan.com/trn-cli/)
 
 ## 1. 安装
 
