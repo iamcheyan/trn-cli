@@ -1,16 +1,23 @@
 name: Go binaries
-
 on:
   push:
     branches: [go-rewrite]
   workflow_dispatch:
-
 permissions:
   contents: write
-
 jobs:
   build:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {goos: linux, goarch: amd64, runner: ubuntu-latest}
+          - {goos: linux, goarch: arm64, runner: ubuntu-latest}
+          - {goos: darwin, goarch: amd64, runner: ubuntu-latest}
+          - {goos: darwin, goarch: arm64, runner: ubuntu-latest}
+          - {goos: windows, goarch: amd64, runner: ubuntu-latest}
+          - {goos: windows, goarch: arm64, runner: ubuntu-latest}
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -21,19 +28,42 @@ jobs:
           cache: true
       - name: Resolve Go modules
         run: go mod tidy
-      - name: Build Linux binaries
+      - name: Build and package
+        shell: bash
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
         run: |
           mkdir -p dist
-          for arch in amd64 arm64; do
-            name="trn-linux-${arch}"
-            CGO_ENABLED=0 GOOS=linux GOARCH="$arch" go build -trimpath -ldflags='-s -w' -o "dist/$name" ./cmd/trn
-            tar -C dist -czf "dist/$name.tar.gz" "$name"
-            sha256sum "dist/$name.tar.gz" >> dist/SHA256SUMS
-          done
-      - name: Upload binaries to a commit-scoped prerelease
+          exe=trn
+          if [[ "$GOOS" == windows ]]; then exe=trn.exe; fi
+          name="trn-${GOOS}-${GOARCH}"
+          CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o "dist/$exe" ./cmd/trn
+          if [[ "$GOOS" == windows ]]; then
+            (cd dist && zip -j "$name.zip" "$exe")
+          else
+            tar -C dist -czf "dist/$name.tar.gz" "$exe"
+          fi
+          (cd dist && sha256sum "$name".* > "$name.SHA256SUMS")
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bundle-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: dist/trn-*
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bundle-*
+          path: dist
+          merge-multiple: true
+      - name: Upload platform binaries to a commit-scoped prerelease
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           tag="go-rewrite-${GITHUB_SHA::12}"
-          gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "Go rewrite ${GITHUB_SHA::12}" --notes "Experimental Go CLI from $GITHUB_SHA. Requires llama-server on PATH; model weights are downloaded separately." dist/trn-linux-amd64.tar.gz dist/trn-linux-arm64.tar.gz dist/SHA256SUMS
+          gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "Go rewrite ${GITHUB_SHA::12}" \
+            --notes "Experimental Go CLI from commit $GITHUB_SHA. On first use it downloads and verifies the matching llama.cpp CPU runtime and selected model; after setup translation works offline." dist/trn-*
