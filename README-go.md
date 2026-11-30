@@ -1,6 +1,6 @@
 # trn-cli Go rewrite (experimental)
 
-Current Go version: **0.3.2-go** (`VERSION`; printed by `trn version`). Update this value for each release; GitHub builds embed it in every platform binary.
+Current Go version: **0.3.2-go** (`VERSION`; printed by `trn version`). Each release updates this value, which GitHub embeds in every platform binary. See the [0.3.2 Chinese/English/Japanese translation report](docs/go-translation-report-0.3.2.md), including the target-language bug fix and 13 tested samples.
 
 Download the archive for your operating system and CPU architecture from the latest Go prerelease: https://github.com/iamcheyan/trn-cli/releases. Extract it and run the included trn binary. No Python, llama.cpp, compiler, package manager, or API key needs to be installed.
 
