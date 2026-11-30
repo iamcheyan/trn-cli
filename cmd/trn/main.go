@@ -18,7 +18,7 @@ import (
 	"time"
 )
 
-const version = "0.3.0-go"
+var version = "dev"
 const host = "127.0.0.1"
 const port = "47831"
 

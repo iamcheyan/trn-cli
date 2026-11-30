@@ -34,11 +34,13 @@ jobs:
           GOOS: ${{ matrix.goos }}
           GOARCH: ${{ matrix.goarch }}
         run: |
+          version=$(tr -d '\r\n' < VERSION)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-go$ ]]
           mkdir -p dist
           exe=trn
           if [[ "$GOOS" == windows ]]; then exe=trn.exe; fi
           name="trn-${GOOS}-${GOARCH}"
-          CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o "dist/$exe" ./cmd/trn
+          CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.version=$version" -o "dist/$exe" ./cmd/trn
           if [[ "$GOOS" == windows ]]; then
             (cd dist && zip -j "$name.zip" "$exe")
           else
@@ -64,6 +66,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          tag="go-rewrite-${GITHUB_SHA::12}"
-          gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "Go rewrite ${GITHUB_SHA::12}" \
-            --notes "Experimental Go CLI from commit $GITHUB_SHA. On first use it downloads and verifies the matching llama.cpp CPU runtime and selected model; after setup translation works offline." dist/trn-*
+          version=$(tr -d '\r\n' < VERSION)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-go$ ]]
+          tag="v$version"
+          gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "trn $version" \
+            --notes "Experimental Go CLI $version from commit $GITHUB_SHA. On first use it downloads and verifies the matching llama.cpp CPU runtime and selected model; after setup translation works offline." dist/trn-*

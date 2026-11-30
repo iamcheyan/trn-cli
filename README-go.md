@@ -1,5 +1,7 @@
 # trn-cli Go rewrite (experimental)
 
+Current Go version: **0.3.1-go** (`VERSION`; printed by `trn version`). Update this value for each release; GitHub builds embed it in every platform binary.
+
 Download the archive for your operating system and CPU architecture from the latest Go prerelease: https://github.com/iamcheyan/trn-cli/releases. Extract it and run the included trn binary. No Python, llama.cpp, compiler, package manager, or API key needs to be installed.
 
 The first translation automatically downloads and verifies a CPU inference runtime (about 13–25 MB) and the selected model from pinned sources. The default fast model is TranslateGemma 4B Q4_K_M (2.49 GB); --quality selects the 12B model (7.30 GB). Once both are cached, translation runs offline. The runtime and model are stored in the user cache directory; weights are never uploaded to GitHub.
