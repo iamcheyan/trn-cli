@@ -28,6 +28,8 @@ jobs:
           cache: true
       - name: Resolve Go modules
         run: go mod tidy
+      - name: Verify language-code mapping
+        run: go test ./...
       - name: Build and package
         shell: bash
         env:
@@ -56,12 +58,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/download-artifact@v4
         with:
           pattern: bundle-*
           path: dist
           merge-multiple: true
-      - name: Upload platform binaries to a commit-scoped prerelease
+      - name: Check whether the release version changed
+        id: version
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [[ -n "$BEFORE" ]] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            if git diff --quiet "$BEFORE" "$GITHUB_SHA" -- VERSION; then
+              echo "publish=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+      - name: Publish versioned prerelease
+        if: steps.version.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

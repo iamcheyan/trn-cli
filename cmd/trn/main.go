@@ -45,8 +45,70 @@ func ensureModel(key string)(string,error){m,ok:=models[key];if !ok{return "",fm
 func serverAddr()string {if p:=os.Getenv("TRN_PORT");p!=""{return host+":"+p};return host+":"+port}
 func healthy()bool{c:=http.Client{Timeout:700*time.Millisecond};r,e:=c.Get("http://"+serverAddr()+"/health");if e!=nil{return false};defer r.Body.Close();return r.StatusCode==200}
 func startServer(key string)error{bin,e:=ensureRuntime();if e!=nil{return e}; if healthy(){b,_:=os.ReadFile(filepath.Join(cacheRoot(),"server.profile"));if strings.TrimSpace(string(b))==key{return nil};_=stopServer();for i:=0;i<40&&healthy();i++{time.Sleep(100*time.Millisecond)};if healthy(){return errors.New("旧模型服务未能停止；请运行 trn stop 后重试")}};path,e:=ensureModel(key);if e!=nil{return e};threads:=runtime.NumCPU();if threads>8{threads=8};listenPort:=serverAddr()[strings.LastIndex(serverAddr(),":")+1:];cmd:=exec.Command(bin,"--host",host,"--port",listenPort,"--model",path,"--ctx-size","4096","--threads",fmt.Sprint(threads),"--jinja");cmd.Stdin=nil;cmd.Dir=filepath.Dir(bin);cmd.Env=append(os.Environ(),runtimeLibraryEnv(filepath.Dir(bin))...);logPath:=filepath.Join(cacheRoot(),key,"server.log");log,_:=os.OpenFile(logPath,os.O_CREATE|os.O_APPEND|os.O_WRONLY,0600);if log!=nil{cmd.Stdout=log;cmd.Stderr=log};setDetached(cmd);if e=cmd.Start();e!=nil{return e};pidPath:=filepath.Join(cacheRoot(),"server.pid");_=os.WriteFile(pidPath,[]byte(fmt.Sprint(cmd.Process.Pid)),0600);_=os.WriteFile(filepath.Join(cacheRoot(),"server.profile"),[]byte(key),0600);go cmd.Wait();for i:=0;i<600;i++{if healthy(){return nil};time.Sleep(500*time.Millisecond)};return fmt.Errorf("等待 llama-server 启动超时；查看 %s",logPath)}
-func translate(text,source,target string)(string,error){payload:=map[string]any{"messages":[]any{map[string]any{"role":"user","content":[]any{map[string]string{"type":"text","source_lang_code":langName(source),"target_lang_code":langName(target),"text":text}}}},"temperature":0.3,"top_p":0.95,"max_tokens":2200,"stream":false};b,_:=json.Marshal(payload);req,e:=http.NewRequest("POST","http://"+serverAddr()+"/v1/chat/completions",bytes.NewReader(b));if e!=nil{return "",e};req.Header.Set("Content-Type","application/json");resp,e:=(&http.Client{Timeout:time.Hour}).Do(req);if e!=nil{return "",e};defer resp.Body.Close();data,_:=io.ReadAll(io.LimitReader(resp.Body,8<<20));if resp.StatusCode/100!=2{return "",fmt.Errorf("llama-server HTTP %d: %s",resp.StatusCode,data)};var value struct{Choices []struct{Message struct{Content string `json:"content"`} `json:"message"`} `json:"choices"`};if e=json.Unmarshal(data,&value);e!=nil{return "",e};if len(value.Choices)==0{return "",errors.New("模型没有返回译文")};return strings.TrimSpace(value.Choices[0].Message.Content),nil}
-func langName(s string)string{switch s{case "zh":return "Chinese";case "ja":return "Japanese";default:return "English"}}
+type completionMessage struct {
+	Role    string `json:"role"`
+	Content string `json:"content"`
+}
+
+type completionRequest struct {
+	Messages           []completionMessage `json:"messages"`
+	ChatTemplateKwargs map[string]string   `json:"chat_template_kwargs"`
+	Temperature        float64             `json:"temperature"`
+	TopP               float64             `json:"top_p"`
+	MaxTokens          int                 `json:"max_tokens"`
+	Stream             bool                `json:"stream"`
+}
+
+func translationRequest(text, source, target string) completionRequest {
+	return completionRequest{
+		Messages: []completionMessage{{Role: "user", Content: text}},
+		ChatTemplateKwargs: map[string]string{
+			"source_lang_code": source,
+			"target_lang_code": target,
+		},
+		Temperature: 0.3,
+		TopP:        0.95,
+		MaxTokens:   2200,
+	}
+}
+
+func translate(text, source, target string) (string, error) {
+	body, err := json.Marshal(translationRequest(text, source, target))
+	if err != nil {
+		return "", err
+	}
+	req, err := http.NewRequest("POST", "http://"+serverAddr()+"/v1/chat/completions", bytes.NewReader(body))
+	if err != nil {
+		return "", err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := (&http.Client{Timeout: time.Hour}).Do(req)
+	if err != nil {
+		return "", err
+	}
+	defer resp.Body.Close()
+	data, err := io.ReadAll(io.LimitReader(resp.Body, 8<<20))
+	if err != nil {
+		return "", err
+	}
+	if resp.StatusCode/100 != 2 {
+		return "", fmt.Errorf("llama-server HTTP %d: %s", resp.StatusCode, data)
+	}
+	var value struct {
+		Choices []struct {
+			Message struct {
+				Content string `json:"content"`
+			} `json:"message"`
+		} `json:"choices"`
+	}
+	if err := json.Unmarshal(data, &value); err != nil {
+		return "", err
+	}
+	if len(value.Choices) == 0 {
+		return "", errors.New("模型没有返回译文")
+	}
+	return strings.TrimSpace(value.Choices[0].Message.Content), nil
+}
 func stopServer()error{b,e:=os.ReadFile(filepath.Join(cacheRoot(),"server.pid"));if e!=nil{fmt.Println("本地服务未运行");return nil};pid,e:=strconv.Atoi(strings.TrimSpace(string(b)));if e!=nil{return fmt.Errorf("本地服务 PID 文件无效：%w",e)};process,e:=os.FindProcess(pid);if e!=nil{return e};if e=process.Kill();e!=nil&&!errors.Is(e,os.ErrProcessDone){return e};_ = os.Remove(filepath.Join(cacheRoot(),"server.pid"));fmt.Println("已停止本地模型服务");return nil}
 
 func stdoutIsTerminal()bool{st,e:=os.Stdout.Stat();return e==nil&&st.Mode()&os.ModeCharDevice!=0}
