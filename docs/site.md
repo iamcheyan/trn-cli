@@ -12,6 +12,6 @@ python3 -m http.server --bind 127.0.0.1 --directory site 8000
 
 ## 自定义域名
 
-目标域名是 `trn.iamcheyan.com`。GitHub Actions 发布模式不读取仓库里的 `CNAME` 文件；域名绑定在本仓库的 Settings → Pages → Custom domain。Cloudflare 中只管理 `trn` 这条记录：类型 `CNAME`，目标 `iamcheyan.github.io`（不带 `/trn-cli/`），最终启用 Proxied。迁移前先保留现有页面入口；等新域名能正常通过 HTTPS 返回首页后，再切换 README 和 Go 使用说明的官网链接。
+官网是 <https://trn.iamcheyan.com/>。GitHub Actions 发布模式不读取仓库里的 `CNAME` 文件；域名绑定在本仓库的 Settings → Pages → Custom domain。Cloudflare 中只管理 `trn` 这条记录：类型 `CNAME`，目标 `iamcheyan.github.io`（不带 `/trn-cli/`），启用 Proxied。若需重新绑定，先用 DNS only 让 GitHub Pages 验证 CNAME、签发源站证书，再启用代理。
 
 发布后应检查对应提交的 Pages 工作流、线上 HTML 和样式、代理状态、证书是否覆盖新域名，以及 HTTP 是否跳转到 HTTPS。若需配置 Cloudflare 的重定向，限制到该主机，不要为一个项目更改整个 zone 的策略。
