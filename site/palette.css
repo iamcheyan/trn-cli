@@ -1,0 +1,56 @@
+:root {
+  color-scheme: light;
+  --paper: #f8f4eb;
+  --ink: #242323;
+  --muted: #605750;
+  --rule: #cdc1b3;
+  --panel: #eee6d9;
+  --accent: #9f382b;
+  --on-accent: #fff8ed;
+  --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --display: Georgia, "Songti SC", "Noto Serif CJK SC", SimSun, serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --paper: #211f1e;
+    --ink: #f4eade;
+    --muted: #c3b6aa;
+    --rule: #554941;
+    --panel: #2c2725;
+    --accent: #f2a08d;
+    --on-accent: #2d1712;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #211f1e;
+  --ink: #f4eade;
+  --muted: #c3b6aa;
+  --rule: #554941;
+  --panel: #2c2725;
+  --accent: #f2a08d;
+  --on-accent: #2d1712;
+}
+
+:root:lang(ja) { --display: Georgia, "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif; }
+[hidden] { display: none !important; }
+
+.theme {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  cursor: pointer;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+}
+.theme:hover { border-color: var(--accent); color: var(--accent); }
+.theme .sun, .theme[aria-pressed="true"] .moon { display: none; }
+.theme[aria-pressed="true"] .sun { display: inline; }

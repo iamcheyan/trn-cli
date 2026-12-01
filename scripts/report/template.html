@@ -8,8 +8,12 @@
   <meta name="description" content="trn-cli v0.3.2-go 翻译实测：中英日六个方向，13 组原文、模型输出、耗时与逐条复核。">
   <title>翻译实测 · trn-cli</title>
   <link rel="canonical" href="https://trn.iamcheyan.com/report/">
-  <link rel="icon" href="$icon">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="$icon">
+  <script>
+$theme
+  </script>
   <style>
+$palette
 $css
   </style>
 </head>
@@ -17,11 +21,19 @@ $css
   <a class="skip" href="#main">跳到正文</a>
   <header class="site-header">
     <nav class="wrap topbar" aria-label="主导航">
-      <a class="brand" href="../index.html"><span aria-hidden="true">&gt;_</span> trn-cli</a>
-      <a href="$report_url">Markdown 原版 <span aria-hidden="true">↗</span></a>
+      <a class="brand" href="../"><img src="$icon" width="32" height="32" alt="">trn-cli</a>
+      <div class="report-actions">
+        <a href="$report_url">Markdown 原版 <span aria-hidden="true">↗</span></a>
+        <button class="theme" type="button" aria-label="深色主题" aria-pressed="false" hidden>
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <path class="moon" d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/>
+            <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></g>
+          </svg>
+        </button>
+      </div>
     </nav>
   </header>
-  <main class="wrap" id="main">
+  <main class="wrap" id="main" tabindex="-1">
     <header class="hero">
       <p class="eyebrow">REPORT <span>/</span> v0.3.2-go</p>
       <h1>翻译实测</h1>
@@ -69,7 +81,7 @@ $css
   </main>
   <footer class="site-footer">
     <div class="wrap footbar">
-      <a href="../index.html">← 返回 trn-cli</a>
+      <a href="../">← 返回 trn-cli</a>
       <a href="$report_url">查看原始报告 ↗</a>
       <a href="#top">回到顶部 ↑</a>
     </div>

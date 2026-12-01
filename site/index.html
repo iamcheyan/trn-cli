@@ -3,140 +3,169 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <meta name="description" content="trn-cli 是一款本地中英日翻译工具。首次下载运行时和模型，之后在终端离线翻译，无需 API Key。支持 Linux、macOS 和 Windows。">
-  <title>trn-cli · 本地离线中英日翻译</title>
+  <meta name="description" content="trn-cli 是一款本地中英日翻译工具。首次下载运行时和模型，之后在终端离线翻译，无需 API Key。支持 Linux、macOS 和 Windows。" data-copy="description" data-attr="content">
+  <title data-copy="title">trn-cli · 本地离线中英日翻译</title>
   <link rel="canonical" href="https://trn.iamcheyan.com/">
-  <link rel="icon" type="image/svg+xml" href="./mark.svg?v=2">
-  <link rel="stylesheet" href="./style.css?v=2">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="trn-cli">
+  <meta property="og:title" content="trn-cli · 在终端离线翻译">
+  <meta property="og:description" content="中文、日语、英语互译。首次准备模型，之后离线使用，无需 API Key。">
+  <meta property="og:url" content="https://trn.iamcheyan.com/">
+  <meta property="og:image" content="https://trn.iamcheyan.com/cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="trn-cli — Offline translation for your terminal. 中文 / 日本語 / English">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="./mark.svg?v=3">
+  <script src="./theme.js?v=3"></script>
+  <link rel="stylesheet" href="./palette.css?v=3">
+  <link rel="stylesheet" href="./style.css?v=3">
+  <script src="./language.js?v=3" defer></script>
 </head>
-<body>
-  <a class="skip" href="#main">跳到正文</a>
-  <header class="site-header" id="top">
-    <div class="wrap header-inner">
-      <a class="brand" href="#top"><img src="./mark.svg?v=2" width="32" height="32" alt="">trn-cli</a>
-      <nav aria-label="主导航">
-        <a href="#download">下载</a>
-        <a href="#start">上手</a>
-        <a href="./report/">实测</a>
-        <a href="https://github.com/iamcheyan/trn-cli">GitHub <span aria-hidden="true">↗</span></a>
-      </nav>
+<body id="top">
+  <a class="skip" href="#main" data-copy="skip">跳到正文</a>
+  <header class="wrap site-header">
+    <a class="brand" href="#top"><img src="./mark.svg?v=3" width="32" height="32" alt="">trn-cli</a>
+    <nav class="main-nav" aria-label="主导航" data-copy="nav" data-attr="aria-label">
+      <a href="#download" data-copy="download">下载</a>
+      <a href="#start" data-copy="start">上手</a>
+      <a href="#models" data-copy="models">模型</a>
+      <a href="./report/" hreflang="zh-CN"><span data-copy="report">实测报告</span><span aria-hidden="true">↗</span></a>
+    </nav>
+    <div class="preferences">
+      <div class="locale" hidden>
+        <label class="sr-only" for="language" data-copy="language">页面语言</label>
+        <select id="language">
+          <option value="zh-CN" lang="zh-CN">中文</option>
+          <option value="en" lang="en">English</option>
+          <option value="ja" lang="ja">日本語</option>
+        </select>
+      </div>
+      <button class="theme" type="button" aria-label="深色主题" data-copy="theme" data-attr="aria-label" aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <path class="moon" d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/>
+          <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></g>
+        </svg>
+      </button>
     </div>
   </header>
 
-  <main id="main" class="wrap">
+  <main id="main" class="wrap" tabindex="-1">
     <section class="hero" aria-labelledby="headline">
-      <div>
-        <p class="label"><span class="dot" aria-hidden="true"></span> 本地命令行工具 <span class="version">v0.3.3-go</span></p>
-        <h1 id="headline">在终端，<br>离线翻译。</h1>
-        <p class="lede">中文、日语、英语任意两种语言互译。首次联网下载运行时和模型，之后在本机用 CPU 翻译。文本不上传，也不需要 API Key。</p>
+      <div class="hero-copy">
+        <p class="eyebrow hero-kicker"><span data-copy="kicker">本地翻译 CLI</span><span class="version">v0.3.3-go</span></p>
+        <h1 id="headline"><span data-copy="hero1">在终端，</span><span data-copy="hero2">离线翻译。</span></h1>
+        <p class="lede" data-copy="lede">中、日、英三语互译。首次联网下载运行时和模型，之后用本机 CPU 翻译。文本不上传，也无需 API Key。</p>
         <div class="actions">
-          <a class="button primary" href="#download">下载安装包 <span aria-hidden="true">↓</span></a>
-          <a class="button secondary" href="https://github.com/iamcheyan/trn-cli/blob/main/docs/guide-go.zh-CN.md">阅读文档 <span aria-hidden="true">↗</span></a>
+          <a class="button primary" href="#download"><span data-copy="get">下载安装包</span><span aria-hidden="true">↓</span></a>
+          <a class="button secondary" href="https://github.com/iamcheyan/trn-cli/blob/main/docs/guide-go.zh-CN.md" hreflang="zh-CN"><span data-copy="guide">使用说明（中文）</span><span aria-hidden="true">↗</span></a>
         </div>
       </div>
-      <figure class="demo">
-        <div class="terminal">
-          <div class="terminal-bar"><span><span class="dot" aria-hidden="true"></span> trn / 示例</span><span>ZH → JA</span></div>
-          <div class="terminal-body">
-            <pre><code><span aria-hidden="true">$ </span>trn --from zh -t ja --no-kana <wbr>"到家了给我发个消息。"</code></pre>
-            <p lang="ja">家に到着したら、<br>メッセージを送ってください。</p>
-            <div class="terminal-status">本机推理 <span>·</span> TranslateGemma 4B</div>
+      <figure class="sample">
+        <div class="specimen">
+          <div class="specimen-head eyebrow"><span><span class="ink-dot" aria-hidden="true"></span> <span data-copy="sample">翻译样本</span></span><span>S1 / ZH → JA</span></div>
+          <div class="specimen-body">
+            <p class="eyebrow specimen-label" data-copy="command">终端输入</p>
+            <pre class="sample-command"><span aria-hidden="true">$ </span><code>trn --from zh -t ja --no-kana <span lang="zh-CN">"到家了给我发个消息。"</span></code></pre>
+            <p class="eyebrow specimen-label" data-copy="output">模型输出</p>
+            <blockquote lang="ja">家に到着したら、<br>メッセージを送ってください。</blockquote>
           </div>
+          <div class="specimen-foot eyebrow"><span data-copy="local">本机推理</span><span>TranslateGemma 4B</span></div>
         </div>
-        <figcaption>来自 <a href="./report/#s1">v0.3.2-go 实测</a>的原始输出；此处不运行模型。</figcaption>
+        <figcaption><span data-copy="caption">原始输出；此处不运行模型。</span> <a href="./report/#s1" hreflang="zh-CN" data-copy="sampleLink">查看 0.3.2-go 样本（中文）</a></figcaption>
       </figure>
     </section>
 
     <section class="section split" id="download" aria-labelledby="download-title">
       <div class="section-intro">
-        <p class="label">01 / DOWNLOAD</p>
-        <h2 id="download-title">下载 trn</h2>
-        <p>Go 版预发行 <code>v0.3.3-go</code>。安装包约 14–15 MB，包含单个可执行文件，不含模型。</p>
-        <a class="text-link" href="https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.3-go">GitHub 发布说明与 SHA-256 <span aria-hidden="true">↗</span></a>
+        <p class="eyebrow"><span aria-hidden="true">01 / </span><span data-copy="download">下载</span></p>
+        <h2 id="download-title" data-copy="downloadTitle">下载 trn</h2>
+        <p data-copy="downloadIntro">Go 版预发行 v0.3.3-go。安装包约 14–15 MB，包含一个可执行文件，不含模型。</p>
+        <a class="text-link" href="https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.3-go"><span data-copy="releaseNotes">发布说明与 SHA-256</span> <span aria-hidden="true">↗</span></a>
       </div>
-      <div class="download-list">
+      <div class="downloads">
         <article class="platform" aria-labelledby="linux">
-          <div><h3 id="linux">Linux</h3><p>glibc 2.34 或更新版本</p></div>
-          <a class="package" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.3-go/trn-linux-amd64.tar.gz" aria-label="下载 Linux x86-64 (amd64) .tar.gz"><strong>x86-64</strong><span>amd64 · .tar.gz</span></a>
-          <a class="package" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.3-go/trn-linux-arm64.tar.gz" aria-label="下载 Linux ARM 64 位 (arm64) .tar.gz"><strong>ARM 64 位</strong><span>arm64 · .tar.gz</span></a>
+          <div><h3 id="linux">Linux</h3><p data-copy="linux">glibc 2.34 或更新版本</p></div>
+          <a class="package" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.3-go/trn-linux-amd64.tar.gz" aria-label="下载 Linux x86-64 (amd64) .tar.gz" data-copy="linuxAMD" data-attr="aria-label"><strong>x86-64</strong><span>amd64 · .tar.gz</span><span class="arrow" aria-hidden="true">↓</span></a>
+          <a class="package" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.3-go/trn-linux-arm64.tar.gz" aria-label="下载 Linux ARM 64 位 (arm64) .tar.gz" data-copy="linuxARM" data-attr="aria-label"><strong>ARM64</strong><span>arm64 · .tar.gz</span><span class="arrow" aria-hidden="true">↓</span></a>
         </article>
         <article class="platform" aria-labelledby="macos">
-          <div><h3 id="macos">macOS</h3><p>Intel 与 Apple 芯片</p></div>
-          <a class="package" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.3-go/trn-darwin-amd64.tar.gz" aria-label="下载 macOS Intel (amd64) .tar.gz"><strong>Intel</strong><span>amd64 · .tar.gz</span></a>
-          <a class="package" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.3-go/trn-darwin-arm64.tar.gz" aria-label="下载 macOS Apple 芯片 (arm64) .tar.gz"><strong>Apple 芯片</strong><span>arm64 · .tar.gz</span></a>
+          <div><h3 id="macos">macOS</h3><p data-copy="macos">Intel 与 Apple 芯片</p></div>
+          <a class="package" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.3-go/trn-darwin-amd64.tar.gz" aria-label="下载 macOS Intel (amd64) .tar.gz" data-copy="macAMD" data-attr="aria-label"><strong>Intel</strong><span>amd64 · .tar.gz</span><span class="arrow" aria-hidden="true">↓</span></a>
+          <a class="package" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.3-go/trn-darwin-arm64.tar.gz" aria-label="下载 macOS Apple 芯片 (arm64) .tar.gz" data-copy="macARM" data-attr="aria-label"><strong data-copy="apple">Apple 芯片</strong><span>arm64 · .tar.gz</span><span class="arrow" aria-hidden="true">↓</span></a>
         </article>
         <article class="platform" aria-labelledby="windows">
-          <div><h3 id="windows">Windows</h3><p>解压后运行 trn.exe</p></div>
-          <a class="package" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.3-go/trn-windows-amd64.zip" aria-label="下载 Windows x86-64 (amd64) .zip"><strong>x86-64</strong><span>amd64 · .zip</span></a>
-          <a class="package" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.3-go/trn-windows-arm64.zip" aria-label="下载 Windows ARM 64 位 (arm64) .zip"><strong>ARM 64 位</strong><span>arm64 · .zip</span></a>
+          <div><h3 id="windows">Windows</h3><p data-copy="windows">解压后运行 trn.exe</p></div>
+          <a class="package" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.3-go/trn-windows-amd64.zip" aria-label="下载 Windows x86-64 (amd64) .zip" data-copy="winAMD" data-attr="aria-label"><strong>x86-64</strong><span>amd64 · .zip</span><span class="arrow" aria-hidden="true">↓</span></a>
+          <a class="package" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.3-go/trn-windows-arm64.zip" aria-label="下载 Windows ARM 64 位 (arm64) .zip" data-copy="winARM" data-attr="aria-label"><strong>ARM64</strong><span>arm64 · .zip</span><span class="arrow" aria-hidden="true">↓</span></a>
         </article>
-        <p class="note">首次安装请下载并解压。已有 <code>0.3.3-go</code> 或更新版本？运行 <code>trn update</code> 从 GitHub 安装新版，或用 <code>trn update --check</code> 仅检查。<a href="https://github.com/iamcheyan/trn-cli/blob/main/docs/guide-go.zh-CN.md#更新程序">查看更新说明</a>。</p>
+        <p class="note"><span data-copy="update">已有 0.3.3-go 或更新版本？联网运行 trn update 从 GitHub 安装新版，或用 trn update --check 仅检查。</span> <a href="https://github.com/iamcheyan/trn-cli/blob/main/docs/guide-go.zh-CN.md#更新程序" hreflang="zh-CN" data-copy="updateLink">更新说明（中文）</a></p>
       </div>
     </section>
 
     <section class="section split" id="start" aria-labelledby="start-title">
       <div class="section-intro">
-        <p class="label">02 / QUICK START</p>
-        <h2 id="start-title">先联网，再离线</h2>
-        <p>输出语言用 <code>-t zh</code>、<code>-t ja</code> 或 <code>-t en</code>。混合文本或只有汉字的日文，建议用 <code>--from</code> 明确指定源语言。</p>
+        <p class="eyebrow"><span aria-hidden="true">02 / </span><span data-copy="start">上手</span></p>
+        <h2 id="start-title" data-copy="startTitle">先联网，再离线</h2>
+        <p data-copy="startIntro">用 -t zh、-t ja 或 -t en 选择输出语言。遇到混合文本或只有汉字的日文，建议用 --from 明确指定源语言。</p>
       </div>
-      <ol class="steps">
-        <li><h3>解压到 PATH</h3><p>将 <code>trn</code>（Windows 上是 <code>trn.exe</code>）放进 PATH 中的目录。不用预装 Go、Python 或 llama.cpp。</p></li>
-        <li><h3>联网准备运行时和模型</h3><p>首次翻译会从 GitHub 和 Hugging Face 下载约 13–25 MB 的 CPU 运行时和所选模型，并验证大小和 SHA-256。也可以提前下载默认档：</p><pre><code>trn download</code></pre></li>
-        <li><h3>缓存就绪后断网翻译</h3><p>输入只交给本机的回环服务。可以直接翻译文字，或用 <code>--file</code> 读取 UTF-8 文本：</p><pre><code>trn --from ja -t zh "お先に失礼します。"
-trn --from zh -t en --file notes.txt</code></pre></li>
+      <ol class="steps" role="list">
+        <li><div><h3 data-copy="step1">解压到 PATH</h3><p data-copy="step1Body">将 trn（Windows 上是 trn.exe）放进 PATH 中的目录。不用预装 Go、Python 或 llama.cpp。</p></div></li>
+        <li><div><h3 data-copy="step2">联网准备运行时和模型</h3><p data-copy="step2Body">首次翻译会从 GitHub 和 Hugging Face 下载约 13–25 MB 的 CPU 推理运行时和所选模型，并验证大小和 SHA-256。也可以用这条命令提前下载默认档：</p><pre class="command"><code>trn download</code></pre></div></li>
+        <li><div><h3 data-copy="step3">缓存就绪后断网翻译</h3><p data-copy="step3Body">文本只发给本机的回环服务。可直接输入文字，或用 --file 读取 UTF-8 文本：</p><pre class="command"><code>trn --from ja -t zh <span lang="ja">"お先に失礼します。"</span>
+trn --from zh -t en --file notes.txt</code></pre></div></li>
       </ol>
     </section>
 
     <section class="section split" id="models" aria-labelledby="models-title">
       <div class="section-intro">
-        <p class="label">03 / MODELS</p>
-        <h2 id="models-title">先从 4B 开始</h2>
-        <p>两档都使用 CPU 推理。下列数值是模型下载大小，不是最低内存要求；运行时还要为上下文和系统留空间。</p>
+        <p class="eyebrow"><span aria-hidden="true">03 / </span><span data-copy="models">模型</span></p>
+        <h2 id="models-title" data-copy="modelsTitle">先从 4B 开始</h2>
+        <p data-copy="modelsIntro">两档都用 CPU 推理。下列数值是模型下载大小，不是最低内存要求；还要为上下文、运行时和系统留出空间。</p>
       </div>
-      <div class="model-area">
-        <div class="models">
+      <div>
+        <div class="model-grid">
           <article class="model">
-            <p class="label">默认档 · <code>--fast</code></p>
+            <p class="eyebrow"><span data-copy="default">默认档</span> · <code>--fast</code></p>
             <h3>TranslateGemma 4B</h3>
             <p class="capacity">2.49 <span>GB</span></p>
-            <p>Q4_K_M · 适合日常草译。Go 版曾在 16 GiB 内存的 Debian 电脑上完成六方向实测。</p>
+            <p class="model-copy" data-copy="fast">Q4_K_M，适合日常草译。Go 版曾在一台 16 GiB 内存的 Debian 电脑上完成六个方向的实测。</p>
           </article>
           <article class="model">
-            <p class="label">可选档 · <code>--quality</code></p>
+            <p class="eyebrow"><span data-copy="optional">可选档</span> · <code>--quality</code></p>
             <h3>TranslateGemma 12B</h3>
             <p class="capacity">7.30 <span>GB</span></p>
-            <p>Q4_K_M · 需要更多内存，CPU 推理更慢。此前 Python 版实测模型进程约占 10.7 GiB，16 GB 主机余量偏紧；不保证每条更准。</p>
+            <p class="model-copy" data-copy="large">Q4_K_M，需要更多内存，CPU 推理更慢，不保证每条更准。此前 Python 版实测模型进程约占 10.7 GiB，16 GB 主机余量偏紧。</p>
           </article>
         </div>
-        <p class="note">离线前另行准备 12B：<code>trn download --quality</code>。<code>trn stop</code> 可释放常驻模型占用的内存。</p>
+        <p class="note" data-copy="modelNote">离线前用 trn download --quality 另行准备 12B。trn stop 可停止常驻模型服务，释放内存。</p>
       </div>
     </section>
 
-    <section class="section split" id="quality" aria-labelledby="quality-title">
+    <section class="section split quality" id="quality" aria-labelledby="quality-title">
       <div class="section-intro">
-        <p class="label">04 / QUALITY</p>
-        <h2 id="quality-title">流畅不等于准确</h2>
-        <a class="text-link" href="./report/">查看 13 条翻译实测 <span aria-hidden="true">→</span></a>
+        <p class="eyebrow"><span aria-hidden="true">04 / </span><span data-copy="quality">翻译质量</span></p>
+        <h2 id="quality-title" data-copy="qualityTitle">流畅不等于准确</h2>
       </div>
-      <div class="quality-note">
-        <p>4B 的实测覆盖中英日六个方向。模型会把将来计划译成过去时，也曾把「下周一」漏译成「下周」。正式邮件、合同和操作指令中的日期、金额、否定和条件，请对照原文核对。</p>
-        <p>报告公开了原始输入、模型输出、耗时和点评，不是标准化准确率评估。</p>
+      <div class="quality-copy">
+        <p data-copy="qualityBody">4B 实测覆盖中英日六个方向。模型曾把将来的计划译成过去时，也把「下周一」漏译成「下周」。正式邮件、合同和操作指令中的日期、金额、否定和条件，请对照原文核对。</p>
+        <p data-copy="qualityNote">报告公开原始输入、模型输出、单次耗时和点评，不是标准化准确率评估。</p>
+        <a class="text-link" href="./report/" hreflang="zh-CN"><span data-copy="reportLink">查看 13 条翻译实测（中文）</span> <span aria-hidden="true">↗</span></a>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <div>
-        <a class="brand" href="#top"><img src="./mark.svg?v=2" width="32" height="32" alt="">trn-cli</a>
-        <p>CLI 源码采用 <a href="https://github.com/iamcheyan/trn-cli/blob/main/LICENSE">MIT 许可证</a>。TranslateGemma 权重不随安装包分发，适用 <a href="https://ai.google.dev/gemma/terms">Gemma 使用条款</a>及<a href="https://ai.google.dev/gemma/prohibited_use_policy">禁止使用政策</a>。</p>
+      <div class="footer-brand">
+        <a class="brand" href="#top"><img src="./mark.svg?v=3" width="32" height="32" alt="">trn-cli</a>
+        <p class="eyebrow" data-copy="licenseLabel">开源与许可</p>
       </div>
-      <nav aria-label="项目链接">
-        <a href="https://github.com/iamcheyan/trn-cli/blob/main/docs/guide-go.zh-CN.md">中文文档 ↗</a>
-        <a href="https://github.com/iamcheyan/trn-cli">源代码 ↗</a>
-        <a href="https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.3-go">Release ↗</a>
+      <p class="license"><span data-copy="license">CLI 源码采用 MIT 许可。TranslateGemma 权重不随安装包分发，须遵守 Gemma 的使用条款和禁止使用政策。</span><br>
+        <a href="https://github.com/iamcheyan/trn-cli/blob/main/LICENSE" data-copy="mit">MIT 许可证</a> · <a href="https://ai.google.dev/gemma/terms" data-copy="terms">Gemma 使用条款</a> · <a href="https://ai.google.dev/gemma/prohibited_use_policy" data-copy="policy">禁止使用政策</a></p>
+      <nav class="footer-nav" aria-label="项目链接" data-copy="projectLinks" data-attr="aria-label">
+        <a href="https://github.com/iamcheyan/trn-cli/blob/main/docs/guide-go.zh-CN.md" hreflang="zh-CN"><span data-copy="guide">使用说明（中文）</span> <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/iamcheyan/trn-cli"><span data-copy="source">GitHub 源代码</span> <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.3-go"><span data-copy="release">发布页</span> <span aria-hidden="true">↗</span></a>
       </nav>
     </div>
   </footer>
