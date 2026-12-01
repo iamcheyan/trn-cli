@@ -131,6 +131,8 @@ def build():
     template = Template((ROOT / 'scripts/report/template.html').read_text(encoding='utf-8'))
     return template.substitute(
         css=(ROOT / 'scripts/report/style.css').read_text(encoding='utf-8').strip(),
+        palette=(ROOT / 'site/palette.css').read_text(encoding='utf-8').strip(),
+        theme=(ROOT / 'site/theme.js').read_text(encoding='utf-8').strip(),
         icon='data:image/svg+xml,' + quote((ROOT / 'site/mark.svg').read_text(encoding='utf-8').strip(), safe=''),
         report_url=REPO + REPORT, summary=inline(findings[1]), technical=inline(findings[0]),
         environment=environment_list, timing_heading=timing_heading, timing_rows=timing_rows,
