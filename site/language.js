@@ -10,7 +10,7 @@
       download: 'Download', start: 'Quick start', models: 'Models', report: 'Test report',
       kicker: 'Local translation CLI', hero1: 'Translate offline,', hero2: 'in your terminal.',
       lede: 'Translate between Chinese, Japanese and English. Download the runtime and model once, then translate on your own CPU. No text uploads, no API key.',
-      get: 'Get trn', guide: 'User guide (Chinese)', sample: 'Translation sample', command: 'Terminal input',
+      get: 'Get trn', guide: 'User guide', sample: 'Translation sample', command: 'Terminal input',
       output: 'Model output', local: 'Local inference', caption: 'Unedited output. This page does not run the model.',
       sampleLink: 'See the 0.3.2-go sample (Chinese)',
       downloadTitle: 'Download trn', downloadIntro: 'Go prerelease v0.3.3-go. Each archive is about 14–15 MB and contains one executable. Models are not included.',
@@ -19,7 +19,7 @@
       macAMD: 'Download macOS Intel (amd64) .tar.gz', macARM: 'Download macOS Apple silicon (arm64) .tar.gz',
       winAMD: 'Download Windows x86-64 (amd64) .zip', winARM: 'Download Windows ARM64 (arm64) .zip',
       update: 'Already on 0.3.3-go or later? Run trn update while online to install a newer release from GitHub, or use trn update --check to check only.',
-      updateLink: 'Update guide (Chinese)',
+      updateLink: 'Update guide',
       startTitle: 'Set up once. Then go offline.',
       startIntro: 'Use -t zh, -t ja or -t en to choose the output language. For mixed text or Japanese written only in kanji, set the source explicitly with --from.',
       step1: 'Unpack into your PATH', step1Body: 'Put trn (trn.exe on Windows) in a directory on your PATH. You do not need to install Go, Python or llama.cpp beforehand.',
@@ -45,7 +45,7 @@
       download: 'ダウンロード', start: '使い方', models: 'モデル', report: '実測結果',
       kicker: 'ローカル翻訳 CLI', hero1: 'ターミナルで、', hero2: 'オフライン翻訳。',
       lede: '中国語・日本語・英語を相互に翻訳。初回にランタイムとモデルをダウンロードすれば、以降は手元の CPU で翻訳できます。テキストのアップロードも API キーも不要です。',
-      get: 'trn をダウンロード', guide: '利用ガイド（中国語）', sample: '翻訳サンプル', command: 'ターミナル入力',
+      get: 'trn をダウンロード', guide: '利用ガイド', sample: '翻訳サンプル', command: 'ターミナル入力',
       output: 'モデルの出力', local: 'ローカル推論', caption: 'モデル出力をそのまま掲載。このページではモデルは動作しません。',
       sampleLink: '0.3.2-go のサンプルを見る（中国語）',
       downloadTitle: 'trn のダウンロード', downloadIntro: 'Go 版のプレリリース v0.3.3-go。配布ファイルは約 14–15 MB で、実行ファイルは 1 つ。モデルは同梱されません。',
@@ -54,7 +54,7 @@
       macAMD: 'macOS Intel (amd64) .tar.gz をダウンロード', macARM: 'macOS Apple シリコン (arm64) .tar.gz をダウンロード',
       winAMD: 'Windows x86-64 (amd64) .zip をダウンロード', winARM: 'Windows ARM64 (arm64) .zip をダウンロード',
       update: '0.3.3-go 以降をお使いの場合は、オンラインで trn update を実行すると GitHub から最新版に更新できます。確認だけなら trn update --check を使います。',
-      updateLink: '更新ガイド（中国語）',
+      updateLink: '更新ガイド',
       startTitle: '初回だけオンライン',
       startIntro: '翻訳先は -t zh、-t ja、-t en で指定します。複数の言語が混じる文や漢字だけの日本語では、--from で原文の言語を明示してください。',
       step1: '展開して PATH に配置', step1Body: 'trn（Windows では trn.exe）を PATH の通ったディレクトリに置きます。Go、Python、llama.cpp を別途インストールする必要はありません。',
@@ -83,8 +83,23 @@
     return { node, attr, key: node.dataset.copy, zh: attr ? node.getAttribute(attr) : node.textContent };
   });
 
+  const guides = {
+    'zh-CN': { file: 'guide-go.zh-CN.md', update: '更新程序' },
+    en: { file: 'guide-go.en.md', update: 'update-trn' },
+    ja: { file: 'guide-go.ja.md', update: 'trn-の更新' },
+  };
+  const guideLinks = [...document.querySelectorAll('a[data-guide]')];
+  const guideDirectory = new URL('.', guideLinks[0].href);
+
   function apply(locale) {
     root.lang = select.value = locale;
+    const guide = guides[locale];
+    for (const link of guideLinks) {
+      const url = new URL(guide.file, guideDirectory);
+      if (link.dataset.guide === 'update') url.hash = guide.update;
+      link.href = url.href;
+      link.hreflang = locale;
+    }
     const strings = copy[locale];
     for (const { node, attr, key, zh } of fields) {
       const value = strings?.[key] ?? zh;
