@@ -7,18 +7,18 @@
   <meta name="description" content="trn-cli 是一款本地中英日翻译工具。首次下载运行时和模型，之后在终端离线翻译，无需 API Key。支持 Linux、macOS 和 Windows。">
   <title>trn-cli · 本地离线中英日翻译</title>
   <link rel="canonical" href="https://trn.iamcheyan.com/">
-  <link rel="icon" type="image/svg+xml" href="./mark.svg">
-  <link rel="stylesheet" href="./style.css">
+  <link rel="icon" type="image/svg+xml" href="./mark.svg?v=2">
+  <link rel="stylesheet" href="./style.css?v=2">
 </head>
 <body>
   <a class="skip" href="#main">跳到正文</a>
   <header class="site-header" id="top">
     <div class="wrap header-inner">
-      <a class="brand" href="#top"><img src="./mark.svg" width="32" height="32" alt="">trn-cli</a>
+      <a class="brand" href="#top"><img src="./mark.svg?v=2" width="32" height="32" alt="">trn-cli</a>
       <nav aria-label="主导航">
         <a href="#download">下载</a>
         <a href="#start">上手</a>
-        <a href="#models">模型</a>
+        <a href="./report/">实测</a>
         <a href="https://github.com/iamcheyan/trn-cli">GitHub <span aria-hidden="true">↗</span></a>
       </nav>
     </div>
@@ -44,7 +44,7 @@
             <div class="terminal-status">本机推理 <span>·</span> TranslateGemma 4B</div>
           </div>
         </div>
-        <figcaption>来自 <a href="https://github.com/iamcheyan/trn-cli/blob/main/docs/go-translation-report-0.3.2.md#s1--短句--中日--400-秒">v0.3.2-go 实测</a>的原始输出；此处不运行模型。</figcaption>
+        <figcaption>来自 <a href="./report/#s1">v0.3.2-go 实测</a>的原始输出；此处不运行模型。</figcaption>
       </figure>
     </section>
 
@@ -117,7 +117,7 @@ trn --from zh -t en --file notes.txt</code></pre></li>
       <div class="section-intro">
         <p class="label">04 / QUALITY</p>
         <h2 id="quality-title">流畅不等于准确</h2>
-        <a class="text-link" href="https://github.com/iamcheyan/trn-cli/blob/main/docs/go-translation-report-0.3.2.md">查看 13 条翻译实测 <span aria-hidden="true">↗</span></a>
+        <a class="text-link" href="./report/">查看 13 条翻译实测 <span aria-hidden="true">→</span></a>
       </div>
       <div class="quality-note">
         <p>4B 的实测覆盖中英日六个方向。模型会把将来计划译成过去时，也曾把「下周一」漏译成「下周」。正式邮件、合同和操作指令中的日期、金额、否定和条件，请对照原文核对。</p>
@@ -129,7 +129,7 @@ trn --from zh -t en --file notes.txt</code></pre></li>
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <div>
-        <a class="brand" href="#top"><img src="./mark.svg" width="32" height="32" alt="">trn-cli</a>
+        <a class="brand" href="#top"><img src="./mark.svg?v=2" width="32" height="32" alt="">trn-cli</a>
         <p>CLI 源码采用 <a href="https://github.com/iamcheyan/trn-cli/blob/main/LICENSE">MIT 许可证</a>。TranslateGemma 权重不随安装包分发，适用 <a href="https://ai.google.dev/gemma/terms">Gemma 使用条款</a>及<a href="https://ai.google.dev/gemma/prohibited_use_policy">禁止使用政策</a>。</p>
       </div>
       <nav aria-label="项目链接">

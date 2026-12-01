@@ -10,3 +10,4 @@ dist/
 *.spm
 *.model
 shared_vocabulary.*
+/site/report/

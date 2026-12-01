@@ -1,14 +1,17 @@
 # 官网维护
 
-站点源码是 `site/`，没有构建依赖。GitHub Actions 的 `Project website` 工作流将该目录原样发布到 GitHub Pages。修改推送到 `main` 后会自动发布，也可以在 Actions 手动运行。
+站点发布目录是 `site/`。GitHub Actions 的 `Project website` 工作流先用 Python 3.10+（仅标准库）生成 `site/report/index.html`，再上传到 GitHub Pages。变更推送到 `main` 后会自动发布，也可以在 Actions 手动运行。
+
+翻译实测的内容以 `docs/go-translation-report-0.3.2.md` 和长文原文 `benchmarks/long_zh.txt` 为准。排版在 `scripts/report/`；不要手动编辑生成的单文件 HTML。
 
 本地预览（从仓库根目录执行）：
 
 ```sh
+python3 scripts/build_report.py
 python3 -m http.server --bind 127.0.0.1 --directory site 8000
 ```
 
-在 `http://127.0.0.1:8000/` 检查桌面和 390px 手机宽度，并切换系统亮暗主题。更新版本时，请根据 Release 中实际上传的资产同步页面的版本、下载入口和文档链接，不要使用可能跳过预发行版的 `releases/latest`。
+在 `http://127.0.0.1:8000/` 与 `http://127.0.0.1:8000/report/` 检查桌面和 390px 手机宽度，并切换系统亮暗主题。更新版本时，请根据 Release 中实际上传的资产同步页面的版本、下载入口和文档链接，不要使用可能跳过预发行版的 `releases/latest`。
 
 ## 自定义域名
 
