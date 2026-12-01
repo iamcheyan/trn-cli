@@ -4,7 +4,9 @@
 
 **当前版本：`0.3.3-go`**（见 [`VERSION`](VERSION)，程序运行 `trn version` 也会显示）。发布包适用于 Linux、macOS、Windows 的 amd64 和 arm64。
 
-[下载最新版](https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.3-go) · [中文使用说明](docs/guide-go.zh-CN.md) · [翻译质量实测](docs/go-translation-report-0.3.2.md) · [项目网站](https://trn.iamcheyan.com/)
+[下载最新版](https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.3-go) · [翻译质量实测](docs/go-translation-report-0.3.2.md) · [项目网站](https://trn.iamcheyan.com/)
+
+使用指南：[简体中文](docs/guide-go.zh-CN.md) · [English](docs/guide-go.en.md) · [日本語](docs/guide-go.ja.md)
 
 ## 快速开始
 

@@ -1,5 +1,7 @@
 # trn-cli Go 版使用说明
 
+**简体中文** · [English](guide-go.en.md) · [日本語](guide-go.ja.md)
+
 `trn` 是一个在本机运行的中文、日语、英语翻译 CLI。发行版是单个可执行文件，不要求安装 Go、Python、llama.cpp、编译器或 API Key。第一次翻译时，它会自动下载并验证所需文件；之后可以离线翻译。
 
 - 当前版本：[`0.3.3-go`](../VERSION)
@@ -20,7 +22,7 @@
 | Windows | x86-64 | `trn-windows-amd64.zip` |
 | Windows | ARM 64 位 | `trn-windows-arm64.zip` |
 
-下载对应压缩包，解压后运行其中的 `trn`（Windows 为 `trn.exe`）。建议将可执行文件放在 PATH 目录，这样可以从任意目录调用。也可从资产中下载 `SHA256SUMS`，用系统自带的 `sha256sum` 校验对应压缩包。
+下载对应压缩包，解压后运行其中的 `trn`（Windows 为 `trn.exe`）。建议把可执行文件放到 `PATH` 中的目录，方便从任意目录调用。每个压缩包都有对应的 `.SHA256SUMS` 校验文件。可用 Linux 的 `sha256sum`、macOS 的 `shasum -a 256` 或 PowerShell 的 `Get-FileHash -Algorithm SHA256` 计算压缩包的 SHA-256，再与校验文件比对。
 
 Linux 当前构建要求 glibc 2.34 或更新版本（例如 Debian 12、Ubuntu 22.04）。
 
@@ -56,7 +58,7 @@ trn -t ja "今天工作完成了"
 ## 3. 常用命令
 
 ```sh
-# 指定目标语言；短参数和完整参数都可用
+# 指定目标语言，必要时明确指定源语言
 trn -t ja "今天工作完成了"
 trn --from ja -t zh "お先に失礼します。"
 
@@ -108,9 +110,9 @@ trn version
 
 ## 5. 离线准备
 
-在仍可联网时运行 `trn download`；若要用 12B，再运行 `trn download --quality`。确认 `trn models` 显示缓存路径后，即可断网使用。下载若中断，可重新运行同一命令；下载器会验证已完成文件，损坏文件不会被当作有效模型使用。
+在仍可联网时运行 `trn download`；若要用 12B，再运行 `trn download --quality`。等下载命令提示推理运行时就绪、模型已校验后，即可断网使用。用 `trn models` 查看预期的缓存路径。下载若中断，可重新运行同一命令；下载器会验证已完成文件，损坏文件不会被当作有效模型使用。
 
-注意：更换机器、用户账户或 `XDG_CACHE_HOME` 后，缓存位置也会改变，需要重新下载或复制缓存文件。Windows 缓存目录由 `%LOCALAPPDATA%` 决定。
+注意：更换机器、用户账户或 `XDG_CACHE_HOME` 后，缓存位置也会改变，需要重新下载或复制缓存文件。Windows 未设置 `XDG_CACHE_HOME` 时，默认使用 `%LOCALAPPDATA%`。
 
 ## 6. 配置
 
