@@ -2,8 +2,8 @@
 
 `trn` 是一个在本机运行的中文、日语、英语翻译 CLI。发行版是单个可执行文件，不要求安装 Go、Python、llama.cpp、编译器或 API Key。第一次翻译时，它会自动下载并验证所需文件；之后可以离线翻译。
 
-- 当前版本：[`0.3.2-go`](../VERSION)
-- [下载页](https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.2-go)
+- 当前版本：[`0.3.3-go`](../VERSION)
+- [下载页](https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.3-go)
 - [中英日实测报告](go-translation-report-0.3.2.md)
 - [项目网站](https://trn.iamcheyan.com/)
 
@@ -23,6 +23,17 @@
 下载对应压缩包，解压后运行其中的 `trn`（Windows 为 `trn.exe`）。建议将可执行文件放在 PATH 目录，这样可以从任意目录调用。也可从资产中下载 `SHA256SUMS`，用系统自带的 `sha256sum` 校验对应压缩包。
 
 Linux 当前构建要求 glibc 2.34 或更新版本（例如 Debian 12、Ubuntu 22.04）。
+
+### 更新程序
+
+```sh
+trn update --check  # 只检查，不下载安装包
+trn update          # 下载并更新当前的 trn 或 trn.exe
+```
+
+从 `0.3.3-go` 起，`trn update` 会从项目的 GitHub Releases 查找更高版本的 `vX.Y.Z-go`，包括 Go 版预发行，但跳过草稿和未编号的构建。程序自动选择系统和架构，检查安装包大小及对应的 `.SHA256SUMS`，校验通过后才替换旧文件。Linux/macOS 保留普通文件权限并确保所有者可执行；Windows 会保留旧 `.exe` 的备份，命令退出后可删除提示中的备份目录。
+
+更新只在主动执行时联网，不需要 GitHub 登录或 API Key。它不修改模型缓存，不会使用 `sudo` 或自动请求管理员权限。若安装目录不可写，请按原安装方式手动更新，或将 `trn` 安装到你有权限的目录。通过包管理器安装的版本，请继续用包管理器升级。`0.3.2-go` 及更早版本没有此命令，第一次需手动下载新版。
 
 ## 2. 第一次使用：自动准备模型
 

@@ -6,6 +6,18 @@ on:
 permissions:
   contents: write
 jobs:
+  windows-update-test:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Test the updater on Windows
+        run: go test ./...
   build:
     strategy:
       fail-fast: false
@@ -26,9 +38,7 @@ jobs:
         with:
           go-version-file: go.mod
           cache: true
-      - name: Resolve Go modules
-        run: go mod tidy
-      - name: Verify language-code mapping
+      - name: Run Go tests
         run: go test ./...
       - name: Build and package
         shell: bash
@@ -51,10 +61,10 @@ jobs:
           (cd dist && sha256sum "$name".* > "$name.SHA256SUMS")
       - uses: actions/upload-artifact@v4
         with:
-          name: bundle-${{ matrix.goos }}-${{ matrix.goarch }}
+          name: bundle-${{ matrix.goos }}-${{ matrix.goarch }}-${{ github.sha }}
           path: dist/trn-*
   publish:
-    needs: build
+    needs: [build, windows-update-test]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -95,4 +105,4 @@ jobs:
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-go$ ]]
           tag="v$version"
           gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "trn $version" \
-            --notes "trn $version from commit $GITHUB_SHA. On first use it downloads and verifies the matching CPU inference runtime and model; after setup translation works offline." dist/trn-*
+            --notes "trn $version from commit $GITHUB_SHA. On first use it downloads and verifies the matching CPU inference runtime and model; after setup translation works offline. Starting with 0.3.3-go, use trn update --check to check for newer Go releases and trn update to install them." dist/trn-*

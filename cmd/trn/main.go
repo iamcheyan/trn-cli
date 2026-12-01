@@ -29,9 +29,16 @@ var models = map[string]model{
 }
 func main() { if err := run(os.Args[1:]); err != nil { fmt.Fprintln(os.Stderr, "错误：", err); os.Exit(1) } }
 func run(args []string) error {
+	if len(args) > 0 && args[0] == "update" {
+		return runUpdate(args[1:])
+	}
 	if len(args)>0 { switch args[0] { case "--version", "version": fmt.Println("trn",version); return nil; case "models": keys:=[]string{"fast","quality"}; sort.Strings(keys); for _,key:=range keys {m:=models[key]; fmt.Printf("%s: %s (%s)\n",key,m.name,modelPath(key)) }; return nil; case "remove": key:=profile(args[1:]); _=stopServer(); e:=os.Remove(modelPath(key)); if errors.Is(e,os.ErrNotExist){fmt.Println("模型文件不存在");return nil}; return e; case "download": key:=profile(args[1:]); runtimePath,e:=ensureRuntime(); if e!=nil{return e}; modelFile,e:=ensureModel(key); if e==nil { fmt.Printf("推理运行时已就绪：%s\n模型已校验：%s\n",runtimePath,modelFile) }; return e; case "status": if healthy(){fmt.Println("本地翻译服务正在运行")}else{fmt.Println("本地翻译服务未运行")}; return nil; case "stop": return stopServer(); case "start": return startServer(profile(args[1:])) } }
 	fs:=flag.NewFlagSet("trn",flag.ContinueOnError); target:=fs.String("t","","目标语言 zh、ja 或 en"); source:=fs.String("from","","源语言 zh、ja 或 en"); file:=fs.String("file","","UTF-8 输入文件"); fast:=fs.Bool("fast",false,"使用 TranslateGemma 4B（默认）"); quality:=fs.Bool("quality",false,"使用 TranslateGemma 12B"); noKana:=fs.Bool("no-kana",false,"不添加日语假名注音"); _=noKana
-	if err:=fs.Parse(args);err!=nil{return err}; if *target=="" {return errors.New("请指定 -t zh|ja|en")}; if !validLang(*target)||(*source!=""&&!validLang(*source)){return errors.New("语言代码仅支持 zh、ja、en")}; if *fast&&*quality{return errors.New("--fast 与 --quality 不能同时使用")}
+	fs.Usage = func() {
+		fmt.Fprintln(fs.Output(), "用法：trn -t zh|ja|en [选项] [文本]\n更新：trn update [--check]")
+		fs.PrintDefaults()
+	}
+	if err:=fs.Parse(args);err!=nil{if errors.Is(err,flag.ErrHelp){return nil};return err}; if *target=="" {return errors.New("请指定 -t zh|ja|en")}; if !validLang(*target)||(*source!=""&&!validLang(*source)){return errors.New("语言代码仅支持 zh、ja、en")}; if *fast&&*quality{return errors.New("--fast 与 --quality 不能同时使用")}
 	text:=strings.Join(fs.Args()," "); if *file!="" {b,e:=os.ReadFile(*file);if e!=nil{return e};text=string(b)} else if text=="" {st,_:=os.Stdin.Stat();if st!=nil&&st.Mode()&os.ModeCharDevice!=0{fmt.Fprint(os.Stderr,"文本：");b,e:=io.ReadAll(os.Stdin);if e!=nil{return e};text=string(b)}else{b,e:=io.ReadAll(os.Stdin);if e!=nil{return e};text=string(b)}}; if strings.TrimSpace(text)=="" {return errors.New("输入文本为空")}
 	if *source=="" {*source=detect(text)}; if *source==*target{return errors.New("源语言与目标语言相同")};key:="fast";if *quality{key="quality"};if err:=startServer(key);err!=nil{return err}
 	out,err:=translateLong(text,*source,*target);if err!=nil{return err};if *target=="ja"&&!*noKana{out=addKana(out,stdoutIsTerminal()&&os.Getenv("NO_COLOR")==""&&os.Getenv("TERM")!=""&&os.Getenv("TERM")!="dumb")};fmt.Println(out);return nil
