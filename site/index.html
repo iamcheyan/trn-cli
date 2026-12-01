@@ -27,7 +27,7 @@
   <main id="main" class="wrap">
     <section class="hero" aria-labelledby="headline">
       <div>
-        <p class="label"><span class="dot" aria-hidden="true"></span> 本地命令行工具 <span class="version">v0.3.2-go</span></p>
+        <p class="label"><span class="dot" aria-hidden="true"></span> 本地命令行工具 <span class="version">v0.3.3-go</span></p>
         <h1 id="headline">在终端，<br>离线翻译。</h1>
         <p class="lede">中文、日语、英语任意两种语言互译。首次联网下载运行时和模型，之后在本机用 CPU 翻译。文本不上传，也不需要 API Key。</p>
         <div class="actions">
@@ -52,25 +52,26 @@
       <div class="section-intro">
         <p class="label">01 / DOWNLOAD</p>
         <h2 id="download-title">下载 trn</h2>
-        <p>Go 版预发行 <code>v0.3.2-go</code>。安装包约 14–15 MB，包含单个可执行文件，不含模型。</p>
-        <a class="text-link" href="https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.2-go">GitHub 发布说明与 SHA-256 <span aria-hidden="true">↗</span></a>
+        <p>Go 版预发行 <code>v0.3.3-go</code>。安装包约 14–15 MB，包含单个可执行文件，不含模型。</p>
+        <a class="text-link" href="https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.3-go">GitHub 发布说明与 SHA-256 <span aria-hidden="true">↗</span></a>
       </div>
       <div class="download-list">
         <article class="platform" aria-labelledby="linux">
           <div><h3 id="linux">Linux</h3><p>glibc 2.34 或更新版本</p></div>
-          <a class="package" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.2-go/trn-linux-amd64.tar.gz" aria-label="下载 Linux x86-64 (amd64) .tar.gz"><strong>x86-64</strong><span>amd64 · .tar.gz</span></a>
-          <a class="package" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.2-go/trn-linux-arm64.tar.gz" aria-label="下载 Linux ARM 64 位 (arm64) .tar.gz"><strong>ARM 64 位</strong><span>arm64 · .tar.gz</span></a>
+          <a class="package" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.3-go/trn-linux-amd64.tar.gz" aria-label="下载 Linux x86-64 (amd64) .tar.gz"><strong>x86-64</strong><span>amd64 · .tar.gz</span></a>
+          <a class="package" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.3-go/trn-linux-arm64.tar.gz" aria-label="下载 Linux ARM 64 位 (arm64) .tar.gz"><strong>ARM 64 位</strong><span>arm64 · .tar.gz</span></a>
         </article>
         <article class="platform" aria-labelledby="macos">
           <div><h3 id="macos">macOS</h3><p>Intel 与 Apple 芯片</p></div>
-          <a class="package" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.2-go/trn-darwin-amd64.tar.gz" aria-label="下载 macOS Intel (amd64) .tar.gz"><strong>Intel</strong><span>amd64 · .tar.gz</span></a>
-          <a class="package" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.2-go/trn-darwin-arm64.tar.gz" aria-label="下载 macOS Apple 芯片 (arm64) .tar.gz"><strong>Apple 芯片</strong><span>arm64 · .tar.gz</span></a>
+          <a class="package" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.3-go/trn-darwin-amd64.tar.gz" aria-label="下载 macOS Intel (amd64) .tar.gz"><strong>Intel</strong><span>amd64 · .tar.gz</span></a>
+          <a class="package" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.3-go/trn-darwin-arm64.tar.gz" aria-label="下载 macOS Apple 芯片 (arm64) .tar.gz"><strong>Apple 芯片</strong><span>arm64 · .tar.gz</span></a>
         </article>
         <article class="platform" aria-labelledby="windows">
           <div><h3 id="windows">Windows</h3><p>解压后运行 trn.exe</p></div>
-          <a class="package" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.2-go/trn-windows-amd64.zip" aria-label="下载 Windows x86-64 (amd64) .zip"><strong>x86-64</strong><span>amd64 · .zip</span></a>
-          <a class="package" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.2-go/trn-windows-arm64.zip" aria-label="下载 Windows ARM 64 位 (arm64) .zip"><strong>ARM 64 位</strong><span>arm64 · .zip</span></a>
+          <a class="package" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.3-go/trn-windows-amd64.zip" aria-label="下载 Windows x86-64 (amd64) .zip"><strong>x86-64</strong><span>amd64 · .zip</span></a>
+          <a class="package" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.3-go/trn-windows-arm64.zip" aria-label="下载 Windows ARM 64 位 (arm64) .zip"><strong>ARM 64 位</strong><span>arm64 · .zip</span></a>
         </article>
+        <p class="note">首次安装请下载并解压。已有 <code>0.3.3-go</code> 或更新版本？运行 <code>trn update</code> 从 GitHub 安装新版，或用 <code>trn update --check</code> 仅检查。<a href="https://github.com/iamcheyan/trn-cli/blob/main/docs/guide-go.zh-CN.md#更新程序">查看更新说明</a>。</p>
       </div>
     </section>
 
@@ -135,7 +136,7 @@ trn --from zh -t en --file notes.txt</code></pre></li>
       <nav aria-label="项目链接">
         <a href="https://github.com/iamcheyan/trn-cli/blob/main/docs/guide-go.zh-CN.md">中文文档 ↗</a>
         <a href="https://github.com/iamcheyan/trn-cli">源代码 ↗</a>
-        <a href="https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.2-go">Release ↗</a>
+        <a href="https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.3-go">Release ↗</a>
       </nav>
     </div>
   </footer>
