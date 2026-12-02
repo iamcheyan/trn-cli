@@ -5,7 +5,7 @@
 `trn` is a command-line tool for translating between Chinese, Japanese and English on your own computer. It ships as a single executable. You can run it without installing Go, Python, llama.cpp or a compiler, and it needs no API key. The first translation downloads and verifies the runtime and model. Once those are cached, you can translate offline.
 
 - [Current version (`VERSION`)](../VERSION)
-- [Download v0.3.3-go](https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.3-go)
+- [Download v0.3.4-go](https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.4-go)
 - [Translation test report (Chinese)](go-translation-report-0.3.2.md)
 
 ## 1. Install
@@ -121,7 +121,7 @@ After switching computers or user accounts, or changing `XDG_CACHE_HOME`, prepar
 
 ## 7. Source language detection
 
-By default, `trn` uses character-based rules. Kana signals Japanese. Latin letters without Han characters signal English. The remaining input defaults to Chinese. For Japanese written entirely in kanji, mixed-language text or important translations, specify the source with `--from zh`, `--from ja` or `--from en`.
+By default, `trn` uses character-based rules. Kana letters (including half-width katakana) signal Japanese. Otherwise, Latin letters without Han characters signal English, and the remaining input defaults to Chinese. Symbols such as `・`, `･` and `ー` do not count as kana and are preserved in the input. For Japanese written entirely in kanji, mixed-language text or important translations, specify the source with `--from zh`, `--from ja` or `--from en`.
 
 ## 8. Troubleshooting
 

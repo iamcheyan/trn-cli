@@ -19,6 +19,21 @@ def test_defaults_han_only_text_to_chinese() -> None:
     assert detect_language("今日工作") == "zh"
 
 
+def test_punctuation_does_not_look_like_japanese_kana() -> None:
+    for text in ("北京・上海", "你好ー！", "客户名单（A・B）。"):
+        assert detect_language(text) == "zh"
+
+
+def test_real_kana_still_detects_japanese() -> None:
+    for text in ("会議は明日です。", "ｺｰﾋｰをください！", "ㇰ"):
+        assert detect_language(text) == "ja"
+
+
+def test_latin_letters_with_punctuation_still_detect_english() -> None:
+    for text in ("Hello・world!", "Ｈｅｌｌｏ！", "Été"):
+        assert detect_language(text) == "en"
+
+
 def test_splits_long_text_without_losing_characters() -> None:
     text = "第一句。" * 20 + "\n\n" + "Second sentence. " * 20
     chunks = split_by_token_budget(CharacterTokenizer(), text, budget=32)

@@ -45,7 +45,6 @@ func run(args []string) error {
 }
 func profile(args []string) string { for _,a:=range args {if a=="--quality" {return "quality"}};return "fast" }
 func validLang(s string)bool{return s=="zh"||s=="ja"||s=="en"}
-func detect(s string)string {for _,r:=range s {if r>=0x3040&&r<=0x30ff{return "ja"}};hasLatin,hasHan:=false,false;for _,r:=range s {if r>='A'&&r<='z'{hasLatin=true};if r>=0x4e00&&r<=0x9fff{hasHan=true}};if hasLatin&&!hasHan{return "en"};return "zh"}
 func cacheRoot()string {if x:=os.Getenv("XDG_CACHE_HOME");x!=""{return filepath.Join(x,"trn","models")};if runtime.GOOS=="windows"&&os.Getenv("LOCALAPPDATA")!=""{return filepath.Join(os.Getenv("LOCALAPPDATA"),"trn","models")};h,_:=os.UserHomeDir();return filepath.Join(h,".cache","trn","models")}
 func modelPath(key string)string {if p:=os.Getenv("TRN_MODEL_PATH");p!=""{return p};m:=models[key];return filepath.Join(cacheRoot(),key,m.file)}
 func ensureModel(key string)(string,error){m,ok:=models[key];if !ok{return "",fmt.Errorf("未知模型档位 %q",key)};path:=modelPath(key);url:=fmt.Sprintf("https://huggingface.co/%s/resolve/%s/%s?download=true",m.repo,m.revision,m.file);if err:=downloadVerified(url,path,m.size,m.hash);err!=nil{return "",err};return path,nil}

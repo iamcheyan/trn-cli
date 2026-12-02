@@ -4,8 +4,8 @@
 
 `trn` 是一个在本机运行的中文、日语、英语翻译 CLI。发行版是单个可执行文件，不要求安装 Go、Python、llama.cpp、编译器或 API Key。第一次翻译时，它会自动下载并验证所需文件；之后可以离线翻译。
 
-- 当前版本：[`0.3.3-go`](../VERSION)
-- [下载页](https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.3-go)
+- 当前版本：[`0.3.4-go`](../VERSION)
+- [下载页](https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.4-go)
 - [中英日实测报告](go-translation-report-0.3.2.md)
 - [项目网站](https://trn.iamcheyan.com/)
 
@@ -126,7 +126,7 @@ trn version
 
 ## 7. 源语言检测
 
-自动检测是启发式规则：发现日文假名就判为日语；有拉丁字母且没有汉字时判为英语；其他情况判为中文。因此纯汉字的日文、中文和夹杂英文的内容可能误判。处理混合文本或重要内容时，使用 `--from zh`、`--from ja` 或 `--from en` 明确给出源语言。
+自动检测按文字类型判断：有实际假名（包括半角片假名）判为日语；没有假名、有拉丁字母且没有汉字时判为英语；其余默认中文。`・`、`･`、`ー` 等符号不再被当成假名，仍原样送去翻译。只写汉字的日语和夹有实际日语假名的中文仍可能误判；可用 `--from zh`、`--from ja` 或 `--from en` 指定源语言。
 
 ## 8. 故障排查
 

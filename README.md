@@ -2,15 +2,15 @@
 
 `trn` 是一个面向终端的本地翻译工具，支持中文、日语和英语互译。当前主线使用 Go 构建的单文件程序：下载后即可运行；首次翻译时自动获取推理运行时和模型，并校验文件大小与 SHA-256。准备完成后，翻译在本机运行，不需要 API Key，也不需要联网。
 
-**当前版本：`0.3.3-go`**（见 [`VERSION`](VERSION)，程序运行 `trn version` 也会显示）。发布包适用于 Linux、macOS、Windows 的 amd64 和 arm64。
+**当前版本：`0.3.4-go`**（见 [`VERSION`](VERSION)，程序运行 `trn version` 也会显示）。发布包适用于 Linux、macOS、Windows 的 amd64 和 arm64。
 
-[下载最新版](https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.3-go) · [翻译质量实测](docs/go-translation-report-0.3.2.md) · [项目网站](https://trn.iamcheyan.com/)
+[下载最新版](https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.4-go) · [翻译质量实测](docs/go-translation-report-0.3.2.md) · [项目网站](https://trn.iamcheyan.com/)
 
 使用指南：[简体中文](docs/guide-go.zh-CN.md) · [English](docs/guide-go.en.md) · [日本語](docs/guide-go.ja.md)
 
 ## 快速开始
 
-1. 从 [v0.3.3-go 发布页](https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.3-go) 下载与你的系统、处理器架构对应的压缩包，解压并运行 `trn`。Linux/macOS 可将二进制放入 PATH；Windows 将 `trn.exe` 放入 PATH。
+1. 从 [v0.3.4-go 发布页](https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.4-go) 下载与你的系统、处理器架构对应的压缩包，解压并运行 `trn`。Linux/macOS 可将二进制放入 PATH；Windows 将 `trn.exe` 放入 PATH。
 2. 第一次执行翻译时保持联网。程序会自动下载约 13–25 MB 的 CPU 推理运行时和默认的 TranslateGemma 4B Q4_K_M 模型（约 2.49 GB），然后校验并启动。模型只下载一次。
 3. 后续可以断网使用：
 

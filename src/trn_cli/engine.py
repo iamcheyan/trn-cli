@@ -15,9 +15,11 @@ MAX_OUTPUT_TOKENS = 2200
 
 
 def detect_language(text: str) -> str:
-    if re.search(r"[\u3040-\u30ff]", text):
+    # Unicode blocks include punctuation and marks. Count script letters only,
+    # otherwise characters such as ・ and ー make Chinese look Japanese.
+    if re.search(r"[\u3041-\u3096\u30a1-\u30fa\u31f0-\u31ff\uff66-\uff9d]", text):
         return "ja"
-    if re.search(r"[A-Za-z]", text) and not re.search(r"[\u4e00-\u9fff]", text):
+    if re.search(r"[A-Za-zÀ-ÖØ-öø-ÿＡ-Ｚａ-ｚ]", text) and not re.search(r"[\u4e00-\u9fff]", text):
         return "en"
     return "zh"
 
