@@ -1,4 +1,4 @@
-name: Go binaries
+name: CLI release
 on:
   push:
     branches: [main]
@@ -47,11 +47,11 @@ jobs:
           GOARCH: ${{ matrix.goarch }}
         run: |
           version=$(tr -d '\r\n' < VERSION)
-          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-go$ ]]
+          [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
           mkdir -p dist
           exe=trn
           if [[ "$GOOS" == windows ]]; then exe=trn.exe; fi
-          name="trn-${GOOS}-${GOARCH}"
+          name="trn-${version}-${GOOS}-${GOARCH}"
           CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.version=$version" -o "dist/$exe" ./cmd/trn
           if [[ "$GOOS" == windows ]]; then
             (cd dist && zip -j "$name.zip" "$exe")
@@ -102,7 +102,31 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           version=$(tr -d '\r\n' < VERSION)
-          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-go$ ]]
           tag="v$version"
           gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "trn $version" \
-            --notes "trn $version from commit $GITHUB_SHA. On first use it downloads and verifies the matching CPU inference runtime and model; after setup translation works offline. Starting with 0.3.3-go, use trn update --check to check for newer Go releases and trn update to install them." dist/trn-*
+            --notes "trn $version. Release filenames include the version and platform. Run trn update to upgrade or trn update --check to check only." dist/trn-*
+      - name: Publish the one-time updater compatibility release
+        # Older updaters only recognize -go tags and unversioned assets.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          version=$(tr -d '\r\n' < VERSION)
+          [[ "$version" == 0.3.5 ]] || exit 0
+          [[ '${{ steps.version.outputs.publish }}' == true || '${{ github.event_name }}' == workflow_dispatch ]] || exit 0
+          tag="v$version-go"
+          if gh release view "$tag" --repo "$GH_REPO" >/dev/null 2>&1; then exit 0; fi
+          target=$(gh api "repos/$GH_REPO/git/ref/tags/v$version" --jq '.object.sha')
+          if [[ "$target" != "$GITHUB_SHA" ]]; then
+            echo 'Run the release workflow at the canonical release commit to publish the bridge.'
+            exit 1
+          fi
+          mkdir -p bridge
+          for file in dist/*.tar.gz dist/*.zip; do
+            legacy="trn-${file#dist/trn-$version-}"
+            cp "$file" "bridge/$legacy"
+            (cd bridge && sha256sum "$legacy" > "${legacy%%.*}.SHA256SUMS")
+          done
+          gh release create "$tag" --target "$target" --prerelease --latest=false \
+            --title "trn $version (legacy updater bridge)" \
+            --notes "Compatibility only for trn update on v0.3.3-go and v0.3.4-go. For manual downloads use https://github.com/$GH_REPO/releases/tag/v$version." bridge/trn-*

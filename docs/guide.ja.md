@@ -1,12 +1,12 @@
-# trn-cli Go 版 利用ガイド
+# trn-cli 利用ガイド
 
-[简体中文](guide-go.zh-CN.md) · [English](guide-go.en.md) · **日本語**
+[简体中文](guide.zh-CN.md) · [English](guide.en.md) · **日本語**
 
 `trn` は、中国語・日本語・英語を手元のコンピューターで相互に翻訳するコマンドラインツールです。配布物は単体の実行ファイルです。Go、Python、llama.cpp、コンパイラーの事前インストールや API キーは不要です。初回の翻訳時にランタイムとモデルをダウンロードして検証します。キャッシュの準備ができれば、以降はオフラインで翻訳できます。
 
 - [現在のバージョン（`VERSION`）](../VERSION)
-- [v0.3.4-go のダウンロード](https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.4-go)
-- [翻訳の実測レポート（中国語）](go-translation-report-0.3.2.md)
+- [v0.3.5 のダウンロード](https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.5)
+- [翻訳の実測レポート（中国語）](translation-report-0.3.2.md)
 
 ## 1. インストール
 
@@ -14,12 +14,12 @@
 
 | OS | アーキテクチャ | 配布ファイル |
 |---|---|---|
-| Linux | x86-64 | `trn-linux-amd64.tar.gz` |
-| Linux | ARM64 | `trn-linux-arm64.tar.gz` |
-| macOS | Intel | `trn-darwin-amd64.tar.gz` |
-| macOS | Apple シリコン | `trn-darwin-arm64.tar.gz` |
-| Windows | x86-64 | `trn-windows-amd64.zip` |
-| Windows | ARM64 | `trn-windows-arm64.zip` |
+| Linux | x86-64 | `trn-0.3.5-linux-amd64.tar.gz` |
+| Linux | ARM64 | `trn-0.3.5-linux-arm64.tar.gz` |
+| macOS | Intel | `trn-0.3.5-darwin-amd64.tar.gz` |
+| macOS | Apple シリコン | `trn-0.3.5-darwin-arm64.tar.gz` |
+| Windows | x86-64 | `trn-0.3.5-windows-amd64.zip` |
+| Windows | ARM64 | `trn-0.3.5-windows-arm64.zip` |
 
 展開した `trn`（Windows では `trn.exe`）を実行します。どのディレクトリからでも呼び出せるように、実行ファイルを `PATH` の通った場所に置いてください。リリースには各配布ファイルに対応する `.SHA256SUMS` が付属します。Linux では `sha256sum`、macOS では `shasum -a 256`、PowerShell では `Get-FileHash -Algorithm SHA256` に配布ファイル名を渡し、結果を照合できます。
 
@@ -32,7 +32,7 @@ trn update --check  # 新版の有無だけを確認
 trn update          # 新版をダウンロードして実行ファイルを置き換える
 ```
 
-`0.3.3-go` 以降の `trn update` は、GitHub Releases から新しい `vX.Y.Z-go` タグのリリースを探します。Go 版のプレリリースも対象です。下書きとバージョン番号のないビルドは除外します。OS と CPU に合う配布ファイルを選び、サイズと SHA-256 を検証してから実行ファイルを置き換えます。Linux と macOS では通常のファイル権限を維持し、所有者の実行権限を確保します。Windows では旧 `.exe` をバックアップします。コマンド終了後は、表示されたバックアップ先のディレクトリを削除できます。
+`trn update` は、GitHub Releases から新しいバージョンを探します。プレリリースも対象ですが、下書きとバージョン番号のないビルドは除外します。`0.3.5` 以降は `vX.Y.Z` タグを使います。`0.3.3-go` と `0.3.4-go` からも、移行用のリリース経由で自動更新できます。OS と CPU に合う配布ファイルを選び、サイズと SHA-256 を検証してから実行ファイルを置き換えます。Linux と macOS では通常のファイル権限を維持し、所有者の実行権限を確保します。Windows では旧 `.exe` をバックアップします。コマンド終了後は、表示されたバックアップ先のディレクトリを削除できます。
 
 更新にはネット接続とインストール先への書き込み権限が必要です。GitHub ログインや API キーは不要です。コマンドは現在の権限で実行され、モデルのキャッシュはそのまま利用できます。インストール先に書き込めない場合は、元の手順で手動更新するか、書き込めるディレクトリに `trn` を置いてください。パッケージマネージャーでインストールした場合は、同じ方法で更新してください。`0.3.2-go` 以前をお使いの場合は、新版を一度手動でダウンロードして展開してください。
 
@@ -138,4 +138,4 @@ CLI のソースコードには [MIT ライセンス](../LICENSE) が適用さ�
 
 ## 10. 翻訳の実測レポート
 
-`0.3.2-go` のレポートは、3 言語の全 6 方向について、短文から複数段落の文章まで、原文と加工していない出力、各回の処理時間、所見を記録しています。意味が変わった箇所も確認できます。[実測レポートを読む（中国語）](go-translation-report-0.3.2.md)
+`0.3.2-go` のレポートは、3 言語の全 6 方向について、短文から複数段落の文章まで、原文と加工していない出力、各回の処理時間、所見を記録しています。意味が変わった箇所も確認できます。[実測レポートを読む（中国語）](translation-report-0.3.2.md)

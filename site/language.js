@@ -13,7 +13,7 @@
       get: 'Get trn', guide: 'User guide', sample: 'Translation sample', command: 'Terminal input',
       output: 'Model output', local: 'Local inference', caption: 'Unedited output. This page does not run the model.',
       sampleLink: 'See the 0.3.2-go sample (Chinese)',
-      downloadTitle: 'Download trn', downloadIntro: 'Go prerelease v0.3.4-go. Each archive is about 14–15 MB and contains one executable. Models are not included.',
+      downloadTitle: 'Download trn', downloadIntro: 'Prerelease v0.3.5. Each archive is about 14–15 MB and contains one executable. Models are not included.',
       releaseNotes: 'Release notes and SHA-256', linux: 'glibc 2.34 or newer', macos: 'Intel and Apple silicon', apple: 'Apple silicon', windows: 'Extract and run trn.exe',
       linuxAMD: 'Download Linux x86-64 (amd64) .tar.gz', linuxARM: 'Download Linux ARM64 (arm64) .tar.gz',
       macAMD: 'Download macOS Intel (amd64) .tar.gz', macARM: 'Download macOS Apple silicon (arm64) .tar.gz',
@@ -48,7 +48,7 @@
       get: 'trn をダウンロード', guide: '利用ガイド', sample: '翻訳サンプル', command: 'ターミナル入力',
       output: 'モデルの出力', local: 'ローカル推論', caption: 'モデル出力をそのまま掲載。このページではモデルは動作しません。',
       sampleLink: '0.3.2-go のサンプルを見る（中国語）',
-      downloadTitle: 'trn のダウンロード', downloadIntro: 'Go 版のプレリリース v0.3.4-go。配布ファイルは約 14–15 MB で、実行ファイルは 1 つ。モデルは同梱されません。',
+      downloadTitle: 'trn のダウンロード', downloadIntro: 'プレリリース v0.3.5。配布ファイルは約 14–15 MB で、実行ファイルは 1 つ。モデルは同梱されません。',
       releaseNotes: 'リリースノートと SHA-256', linux: 'glibc 2.34 以降', macos: 'Intel / Apple シリコン', apple: 'Apple シリコン', windows: '展開して trn.exe を実行',
       linuxAMD: 'Linux x86-64 (amd64) .tar.gz をダウンロード', linuxARM: 'Linux ARM64 (arm64) .tar.gz をダウンロード',
       macAMD: 'macOS Intel (amd64) .tar.gz をダウンロード', macARM: 'macOS Apple シリコン (arm64) .tar.gz をダウンロード',
@@ -84,9 +84,9 @@
   });
 
   const guides = {
-    'zh-CN': { file: 'guide-go.zh-CN.md', update: '更新程序' },
-    en: { file: 'guide-go.en.md', update: 'update-trn' },
-    ja: { file: 'guide-go.ja.md', update: 'trn-の更新' },
+    'zh-CN': { file: 'guide.zh-CN.md', update: '更新程序' },
+    en: { file: 'guide.en.md', update: 'update-trn' },
+    ja: { file: 'guide.ja.md', update: 'trn-の更新' },
   };
   const guideLinks = [...document.querySelectorAll('a[data-guide]')];
   const guideDirectory = new URL('.', guideLinks[0].href);

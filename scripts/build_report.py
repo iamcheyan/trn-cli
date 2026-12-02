@@ -10,7 +10,7 @@ from string import Template
 from urllib.parse import quote, urljoin, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-REPORT = 'docs/go-translation-report-0.3.2.md'
+REPORT = 'docs/translation-report-0.3.2.md'
 LONG_TEXT = 'benchmarks/long_zh.txt'
 REPO = 'https://github.com/iamcheyan/trn-cli/blob/main/'
 GROUPS = {'S': ('短句', 'short'), 'L': ('长句', 'sentence'), 'P': ('单段', 'paragraph'), 'D': ('四段长文', 'long')}

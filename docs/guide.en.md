@@ -1,12 +1,12 @@
-# trn-cli Go user guide
+# trn-cli user guide
 
-[简体中文](guide-go.zh-CN.md) · **English** · [日本語](guide-go.ja.md)
+[简体中文](guide.zh-CN.md) · **English** · [日本語](guide.ja.md)
 
 `trn` is a command-line tool for translating between Chinese, Japanese and English on your own computer. It ships as a single executable. You can run it without installing Go, Python, llama.cpp or a compiler, and it needs no API key. The first translation downloads and verifies the runtime and model. Once those are cached, you can translate offline.
 
 - [Current version (`VERSION`)](../VERSION)
-- [Download v0.3.4-go](https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.4-go)
-- [Translation test report (Chinese)](go-translation-report-0.3.2.md)
+- [Download v0.3.5](https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.5)
+- [Translation test report (Chinese)](translation-report-0.3.2.md)
 
 ## 1. Install
 
@@ -14,12 +14,12 @@ On the release page, pick the archive that matches your operating system and CPU
 
 | OS | Architecture | Archive |
 |---|---|---|
-| Linux | x86-64 | `trn-linux-amd64.tar.gz` |
-| Linux | ARM64 | `trn-linux-arm64.tar.gz` |
-| macOS | Intel | `trn-darwin-amd64.tar.gz` |
-| macOS | Apple silicon | `trn-darwin-arm64.tar.gz` |
-| Windows | x86-64 | `trn-windows-amd64.zip` |
-| Windows | ARM64 | `trn-windows-arm64.zip` |
+| Linux | x86-64 | `trn-0.3.5-linux-amd64.tar.gz` |
+| Linux | ARM64 | `trn-0.3.5-linux-arm64.tar.gz` |
+| macOS | Intel | `trn-0.3.5-darwin-amd64.tar.gz` |
+| macOS | Apple silicon | `trn-0.3.5-darwin-arm64.tar.gz` |
+| Windows | x86-64 | `trn-0.3.5-windows-amd64.zip` |
+| Windows | ARM64 | `trn-0.3.5-windows-arm64.zip` |
 
 Extract the archive and run `trn` (`trn.exe` on Windows). Put the executable in a directory on your `PATH` to run it from anywhere. The release includes a matching `.SHA256SUMS` file for each archive. Compare its SHA-256 hash with the output of `sha256sum` on Linux, `shasum -a 256` on macOS, or `Get-FileHash -Algorithm SHA256` in PowerShell, passing the archive filename to the command.
 
@@ -32,7 +32,7 @@ trn update --check  # Check for an update without downloading the archive
 trn update          # Download and replace the current executable
 ```
 
-Starting with `0.3.3-go`, `trn update` looks for a newer `vX.Y.Z-go` tag on GitHub Releases. It includes Go prereleases and skips drafts and unversioned builds. It selects the archive for your platform and verifies the file size and SHA-256 checksum before replacing the executable. On Linux and macOS, it preserves the regular permission bits and ensures that the owner can execute the file. On Windows, it keeps a backup of the previous `.exe`. After the command exits, you can remove the backup directory shown in the output.
+`trn update` checks GitHub Releases for newer versions, including prereleases but excluding drafts and unversioned builds. Releases use `vX.Y.Z` tags starting with `0.3.5`. A one-time compatibility release lets `0.3.3-go` and `0.3.4-go` update automatically. It selects the archive for your platform and verifies the file size and SHA-256 checksum before replacing the executable. On Linux and macOS, it preserves the regular permission bits and ensures that the owner can execute the file. On Windows, it keeps a backup of the previous `.exe`. After the command exits, you can remove the backup directory shown in the output.
 
 Run the update command while online with write access to the installation directory. You can update without a GitHub login or API key. The command leaves your model cache intact and runs with your current permissions. If the directory is unwritable, update manually using your original installation method or install `trn` in a directory you can write to. Continue to use your package manager if you installed `trn` that way. For `0.3.2-go` or earlier, download and extract the new version manually once.
 
@@ -138,4 +138,4 @@ The CLI source uses the [MIT License](../LICENSE). TranslateGemma weights are di
 
 ## 10. Translation test report
 
-The `0.3.2-go` report records source texts, raw model output, single-run times and review notes. It covers all six language directions, with examples ranging from short sentences to a multi-paragraph text. The notes show where the model changed the meaning. [Read the report (Chinese)](go-translation-report-0.3.2.md)
+The `0.3.2-go` report records source texts, raw model output, single-run times and review notes. It covers all six language directions, with examples ranging from short sentences to a multi-paragraph text. The notes show where the model changed the meaning. [Read the report (Chinese)](translation-report-0.3.2.md)

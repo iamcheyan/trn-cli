@@ -29,7 +29,7 @@ const (
 	maxUpdateSize      = 128 << 20
 )
 
-var releaseVersion = regexp.MustCompile(`^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)-go$`)
+var releaseVersion = regexp.MustCompile(`^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-go)?$`)
 
 type updateAsset struct {
 	Name string `json:"name"`
@@ -107,7 +107,7 @@ func newerVersion(a, b [3]uint64) bool {
 func newestRelease(current string, releases []updateRelease) (updateRelease, error) {
 	best, ok := parseUpdateVersion(current)
 	if !ok {
-		return updateRelease{}, fmt.Errorf("当前版本 %q 不是带版本号的 Go 发布构建，请从 GitHub Releases 安装", current)
+		return updateRelease{}, fmt.Errorf("当前版本 %q 不是带版本号的发布构建，请从 GitHub Releases 安装", current)
 	}
 	var found updateRelease
 	for _, r := range releases {
@@ -115,7 +115,8 @@ func newestRelease(current string, releases []updateRelease) (updateRelease, err
 			continue
 		}
 		v, ok := parseUpdateVersion(r.Tag[1:])
-		if ok && newerVersion(v, best) {
+		// Prefer the canonical tag over a legacy alias of the same new version.
+		if ok && (newerVersion(v, best) || (v == best && strings.HasSuffix(found.Tag, "-go") && !strings.HasSuffix(r.Tag, "-go"))) {
 			best, found = v, r
 		}
 	}
@@ -206,12 +207,17 @@ func (u updater) run(current string, check bool, executable func() (string, erro
 		return err
 	}
 	if r.Tag == "" {
-		fmt.Fprintf(u.out, "当前版本 %s，GitHub 没有更高的 Go 版本。\n", current)
+		fmt.Fprintf(u.out, "当前版本 %s，GitHub 没有更高的版本。\n", current)
 		return nil
 	}
 	sizes := map[string]int64{}
 	for _, asset := range r.Assets {
 		sizes[asset.Name] = asset.Size
+	}
+	if !strings.HasSuffix(r.Tag, "-go") || sizes[archive] == 0 {
+		prefix := "trn-" + strings.TrimSuffix(r.Tag[1:], "-go") + "-"
+		archive = strings.Replace(archive, "trn-", prefix, 1)
+		sum = strings.Replace(sum, "trn-", prefix, 1)
 	}
 	if sizes[archive] <= 0 || sizes[archive] > maxUpdateSize || sizes[sum] <= 0 || sizes[sum] > 4096 {
 		return fmt.Errorf("%s 缺少有效的 %s 或对应的 SHA-256 文件，未修改当前程序", r.Tag, archive)

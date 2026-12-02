@@ -52,8 +52,8 @@ func updateArchive(t *testing.T, platform, name string, contents []byte) []byte 
 }
 
 func TestSelectNewestVersionedRelease(t *testing.T) {
-	releases := []updateRelease{{Tag: "v0.3.9-go"}, {Tag: "v0.3.10-go"}, {Tag: "go-rewrite-f123"}, {Tag: "v9.0.0-go", Draft: true}, {Tag: "v0.3.8-go"}}
-	for _, tt := range []struct{ current, want string }{{"0.3.2-go", "v0.3.10-go"}, {"0.3.10-go", ""}, {"0.4.0-go", ""}} {
+	releases := []updateRelease{{Tag: "v0.3.9-go"}, {Tag: "v0.3.10-go"}, {Tag: "v0.3.10"}, {Tag: "go-rewrite-f123"}, {Tag: "v9.0.0", Draft: true}, {Tag: "v0.3.8-go"}}
+	for _, tt := range []struct{ current, want string }{{"0.3.2-go", "v0.3.10"}, {"0.3.9", "v0.3.10"}, {"0.3.10-go", ""}, {"0.3.10", ""}, {"0.4.0-go", ""}} {
 		r, err := newestRelease(tt.current, releases)
 		if err != nil || r.Tag != tt.want {
 			t.Fatalf("current %q: got %q, %v", tt.current, r.Tag, err)
@@ -74,12 +74,20 @@ func TestRunUpdateHelp(t *testing.T) {
 }
 
 func TestDownloadAndReplaceUpdate(t *testing.T) {
-	for _, scenario := range []string{"install", "check", "up-to-date", "bad-checksum", "missing-asset", "unexpected-entry"} {
+	for _, scenario := range []string{"install", "versioned-install", "bridge-install", "check", "up-to-date", "bad-checksum", "missing-asset", "unexpected-entry"} {
 		t.Run(scenario, func(t *testing.T) {
 			platform, arch := runtime.GOOS, runtime.GOARCH
 			pkg, sum, exe, err := updateNames(platform, arch)
 			if err != nil {
 				t.Fatal(err)
+			}
+			tag := "v0.3.11-go"
+			if scenario == "versioned-install" || scenario == "bridge-install" {
+				pkg = strings.Replace(pkg, "trn-", "trn-0.3.11-", 1)
+				sum = strings.Replace(sum, "trn-", "trn-0.3.11-", 1)
+			}
+			if scenario == "versioned-install" {
+				tag = "v0.3.11"
 			}
 			installPath := filepath.Join(t.TempDir(), exe)
 			if err := os.WriteFile(installPath, []byte("old"), 0700); err != nil {
@@ -103,10 +111,10 @@ func TestDownloadAndReplaceUpdate(t *testing.T) {
 					if scenario == "missing-asset" {
 						assets = assets[:1]
 					}
-					_ = json.NewEncoder(w).Encode([]updateRelease{{Tag: "v0.3.11-go", Assets: assets}})
-				case "/download/v0.3.11-go/" + pkg:
+					_ = json.NewEncoder(w).Encode([]updateRelease{{Tag: tag, Assets: assets}})
+				case "/download/" + tag + "/" + pkg:
 					_, _ = w.Write(data)
-				case "/download/v0.3.11-go/" + sum:
+				case "/download/" + tag + "/" + sum:
 					_, _ = fmt.Fprint(w, checksum)
 				default:
 					http.NotFound(w, r)
@@ -129,16 +137,17 @@ func TestDownloadAndReplaceUpdate(t *testing.T) {
 				t.Fatal(err)
 			}
 			want := "old"
-			if scenario == "install" {
+			installed := strings.HasSuffix(scenario, "install")
+			if installed {
 				want = "replacement"
-				if !strings.Contains(out.String(), "0.3.11-go") {
+				if !strings.Contains(out.String(), "0.3.11") {
 					t.Fatal(out.String())
 				}
 			}
 			if string(got) != want {
 				t.Fatalf("file content=%q, want %q", got, want)
 			}
-			if scenario == "install" && platform != "windows" {
+			if installed && platform != "windows" {
 				st, err := os.Stat(installPath)
 				if err != nil {
 					t.Fatal(err)

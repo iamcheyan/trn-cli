@@ -6,7 +6,7 @@ on:
       - 'site/**'
       - 'scripts/build_report.py'
       - 'scripts/report/**'
-      - 'docs/go-translation-report-0.3.2.md'
+      - 'docs/translation-report-0.3.2.md'
       - 'benchmarks/long_zh.txt'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
