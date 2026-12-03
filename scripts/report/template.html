@@ -15,29 +15,16 @@ $theme
   </script>
   <style>
 $palette
+$layout
 $css
   </style>
 </head>
 <body id="top">
   <a class="skip" href="#main">$skip</a>
-  <header class="site-header">
-    <nav class="wrap topbar" aria-label="$nav">
-      <a class="brand" href="$homepage"><img src="$icon" width="32" height="32" alt="">trn-cli</a>
-      <div class="report-actions">
-        <div class="report-languages" role="group" aria-label="$language">
-          $language_links
-        </div>
-        <button class="theme" type="button" aria-label="$theme_label" aria-pressed="false" hidden>
-          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
-            <path class="moon" d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/>
-            <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></g>
-          </svg>
-        </button>
-      </div>
-    </nav>
-  </header>
+$header
   <main class="wrap" id="main" tabindex="-1">
-    <header class="hero">
+    <noscript><nav class="report-languages" aria-label="$language">$language_links</nav></noscript>
+    <header class="report-hero">
       <p class="eyebrow">REPORT <span>/</span> v0.3.2-go</p>
       <h1>$title</h1>
       <p class="intro">$intro</p>
@@ -84,7 +71,7 @@ $css
   </main>
   <footer class="site-footer">
     <div class="wrap footbar">
-      <a href="$homepage">← $home</a>
+      <a href="$homepage" data-home>← $home</a>
       <a href="$report_url" hreflang="zh-CN">$original_report ↗</a>
       <a href="#top">$top ↑</a>
     </div>

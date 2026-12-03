@@ -120,6 +120,26 @@ def format_timing(value, labels):
     return labels['duration'].format(**dict(zip(('total', 'minutes', 'seconds'), match.groups())))
 
 
+def render_header(locale, homepage, labels, icon):
+    # Reuse the homepage header so its markup and controls stay in sync.
+    index = (ROOT / 'site/index.html').read_text(encoding='utf-8')
+    header = re.search(r'<header class="wrap site-header">.*?</header>', index, re.S)
+    if header is None:
+        raise ValueError('Homepage header is missing')
+    header = header[0]
+    header = header.replace('href="#top"', f'href="{homepage}"', 1)
+    header = re.sub(r'src="\./mark\.svg(?:\?[^\"]*)?"', lambda _: f'src="{icon}"', header, count=1)
+    header = re.sub(r'href="#(download|browser-extension|start)"', rf'href="{homepage}#\1"', header)
+    header = header.replace('href="./report/" data-report hreflang="zh-CN"',
+                            f'href="./" hreflang="{locale}" aria-current="page"')
+    for key in ('download', 'extensionNav', 'start', 'report', 'language'):
+        header = re.sub(rf'(data-copy="{key}">)[^<]+',
+                        lambda match: match[1] + escape(labels[key]), header)
+    header = header.replace('aria-label="主导航"', f'aria-label="{escape(labels["nav"])}"')
+    header = header.replace('aria-label="深色主题"', f'aria-label="{escape(labels["theme"])}"')
+    return header
+
+
 def build(locale='zh-CN'):
     path, _ = LOCALES[locale]
     labels = json.loads((ASSETS / 'labels.json').read_text(encoding='utf-8'))[locale]
@@ -170,17 +190,23 @@ def build(locale='zh-CN'):
         current = ' aria-current="page"' if lang == locale else ''
         language_links.append(f'<a href="{base}{directory}" lang="{lang}" hreflang="{lang}"{current}>{name}</a>')
         alternate_links.append(f'<link rel="alternate" hreflang="{lang}" href="https://trn.iamcheyan.com/report/{directory}">')
+    homepage = '../../' if path else '../'
+    icon = 'data:image/svg+xml,' + quote((ROOT / 'site/mark.svg').read_text(encoding='utf-8').strip(), safe='')
     return template.substitute(
         {key: escape(value) for key, value in labels.items() if isinstance(value, str)},
-        locale=locale, locale_path=path, homepage='../../' if path else '../',
-        theme_label=escape(labels['theme']),
+        locale=locale, locale_path=path, homepage=homepage,
+        header=render_header(locale, homepage, labels, icon),
+
         sample_count=escape(labels['count'].format(n=len(samples))),
         language_links='\n'.join(language_links), alternate_links='\n'.join(alternate_links),
-        language_script=(ASSETS / 'language.js').read_text(encoding='utf-8').strip(),
+        language_script=Template((ASSETS / 'language.js').read_text(encoding='utf-8').strip()).substitute(
+            routes=json.dumps({lang: base + directory for lang, (directory, _) in LOCALES.items()}),
+        ),
         css=(ROOT / 'scripts/report/style.css').read_text(encoding='utf-8').strip(),
         palette=(ROOT / 'site/palette.css').read_text(encoding='utf-8').strip(),
+        layout=(ROOT / 'site/layout.css').read_text(encoding='utf-8').strip(),
         theme=(ROOT / 'site/theme.js').read_text(encoding='utf-8').strip(),
-        icon='data:image/svg+xml,' + quote((ROOT / 'site/mark.svg').read_text(encoding='utf-8').strip(), safe=''),
+        icon=icon,
         report_url=REPO + REPORT, summary=inline(content['summary']), technical=inline(content['technical']),
         environment=environment_list, timing_heading=timing_heading, timing_rows='\n'.join(timing_rows),
         groups='\n'.join(groups), toc='\n'.join(toc), regression=prose(content['regression']),

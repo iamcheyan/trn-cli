@@ -1,15 +1,21 @@
 (() => {
-  const links = document.querySelectorAll('.report-languages a');
-  function preserveAnchor() {
-    for (const link of links) link.hash = location.hash;
-  }
-  preserveAnchor();
-  window.addEventListener('hashchange', preserveAnchor);
+  const select = document.querySelector('#language');
+  const routes = $routes;
+  const locale = document.documentElement.lang;
+  select.value = locale;
+  select.closest('.locale').hidden = false;
 
-  for (const link of links) {
-    link.addEventListener('click', () => {
-      try { localStorage.setItem('trn-language', link.hreflang); }
-      catch { /* Language links also work without storage. */ }
-    });
+  function remember(language) {
+    try { localStorage.setItem('trn-language', language); }
+    catch { /* Navigation works without storage. */ }
   }
+
+  select.addEventListener('change', () => {
+    remember(select.value);
+    location.assign(routes[select.value] + location.hash);
+  });
+  for (const link of document.querySelectorAll('.site-header .brand, .main-nav a:not([aria-current]), .footbar a[data-home]')) {
+    link.addEventListener('click', () => remember(locale));
+  }
+  window.addEventListener('pageshow', () => { select.value = locale; });
 })();

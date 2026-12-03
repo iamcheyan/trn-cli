@@ -11,7 +11,7 @@ python3 scripts/build_report.py
 python3 -m http.server --bind 127.0.0.1 --directory site 8000
 ```
 
-首页的中文原文在 `site/index.html`，英文和日文用 `site/language.js` 的同名键维护。命令、数字和实测原文不随页面语言改写。关闭 JavaScript 时首页仍显示中文和完整链接。使用指南在 `docs/guide.zh-CN.md`、`docs/guide.en.md` 和 `docs/guide.ja.md`。首页按当前语言链接到对应指南、更新章节和实测报告。报告页可在顶部直接切换三种语言，保留样本链接的锚点，并在页脚提供中文 Markdown 原版。首页和报告共用 `site/palette.css`、`site/theme.js` 和 `site/mark.svg`；构建脚本会把这些资源内嵌到报告，保留单文件阅读体验。社交分享图 `site/cover.png` 为 `scripts/report/cover.svg` 的 1200 × 630 导出，修改标志时同步重导出。
+首页的中文原文在 `site/index.html`，英文和日文用 `site/language.js` 的同名键维护。命令、数字和实测原文不随页面语言改写。关闭 JavaScript 时首页仍显示中文和完整链接。使用指南在 `docs/guide.zh-CN.md`、`docs/guide.en.md` 和 `docs/guide.ja.md`。首页按当前语言链接到对应指南、更新章节和实测报告。报告页可在顶部直接切换三种语言，保留样本链接的锚点，并在页脚提供中文 Markdown 原版。报告从 `site/index.html` 复用页头，并内嵌首页共用的 `site/layout.css`、`site/palette.css`、`site/theme.js` 和 `site/mark.svg`，保留单文件阅读体验。修改导航项目时，请同步更新报告的导航译文和构建逻辑（`scripts/report/labels.json`、`scripts/build_report.py`）。社交分享图 `site/cover.png` 为 `scripts/report/cover.svg` 的 1200 × 630 导出，修改标志时同步重导出。
 
 在 `http://127.0.0.1:8000/` 与 `http://127.0.0.1:8000/report/` 检查桌面、320px 和 390px 手机宽度；测试三语切换、系统亮暗主题、键盘操作、刷新后保留人工选择，以及禁用 JavaScript 后的首页。修改首页的 CSS、脚本或图标后，同步更新其 URL 上的版本号，避免缓存旧资源。更新版本时，请根据 Release 中实际上传的资产同步首页三语的版本、下载入口和文档链接，不要使用可能跳过预发行版的 `releases/latest`。
 
