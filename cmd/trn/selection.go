@@ -60,10 +60,14 @@ func writeSelection(path, key string) error {
 	if !validModel(key) {
 		return fmt.Errorf("未知模型 %q", key)
 	}
+	return writeConfig(path, selectionConfig{Model: key})
+}
+
+func writeConfig(path string, config any) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
 		return err
 	}
-	data, err := json.Marshal(selectionConfig{Model: key})
+	data, err := json.Marshal(config)
 	if err != nil {
 		return err
 	}

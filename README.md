@@ -32,6 +32,10 @@ trn update          # 从 GitHub 下载、校验并替换当前程序
 
 `trn update` 从 `0.3.3-go` 开始提供。更早的版本需先手动下载并解压一次。更新需要联网和安装目录的写权限；不会自动提权，也不会改动模型缓存。详见[更新说明](docs/guide.zh-CN.md#更新程序)。
 
+## CLI 设置
+
+使用 `trn settings` 查看设置。用 `trn settings set kana on|off` 切换假名注音，或用 `trn settings set target zh|ja|en|none` 设置默认目标语言。假名开启时，中译日在译文上注音，日译中显示带注音的日语原文和中文译文。详见[设置说明](docs/guide.zh-CN.md#保存-cli-设置)。
+
 ## 模型管理命令
 
 ```sh

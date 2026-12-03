@@ -51,6 +51,8 @@ func run(args []string) error {
 	}
 	if len(args) > 0 {
 		switch args[0] {
+		case "settings":
+			return runSettings(args[1:])
 		case "-model", "--model":
 			return runModelSelection(args[1:])
 		case "-v", "version", "--version", "models", "remove", "download", "start", "status", "stop":
@@ -61,12 +63,12 @@ func run(args []string) error {
 		}
 	}
 	fs := flag.NewFlagSet("trn", flag.ContinueOnError)
-	target := fs.String("t", "", "目标语言 zh、ja 或 en")
+	target := fs.String("t", "", "目标语言 zh、ja 或 en（覆盖默认设置）")
 	source := fs.String("from", "", "源语言 zh、ja 或 en")
 	file := fs.String("file", "", "UTF-8 输入文件")
-	noKana := fs.Bool("no-kana", false, "不添加日语假名注音")
+	noKana := fs.Bool("no-kana", false, "本次不显示日语假名注音")
 	fs.Usage = func() {
-		fmt.Fprintln(fs.Output(), "用法：trn -t zh|ja|en [选项] [文本]\n选模：trn -model [ID]（模型列表：trn models）\n信息：trn -v\n管理：trn download|remove|start [-model ID]；trn status；trn stop\n更新：trn update [--check]")
+		fmt.Fprintln(fs.Output(), "用法：trn -t zh|ja|en [选项] [文本]\n设置：trn settings [list|set]\n选模：trn -model [ID]（模型列表：trn models）\n信息：trn -v\n管理：trn download|remove|start [-model ID]；trn status；trn stop\n更新：trn update [--check]")
 		fs.PrintDefaults()
 	}
 	if err := fs.Parse(args); err != nil {
@@ -75,8 +77,15 @@ func run(args []string) error {
 		}
 		return err
 	}
+	settings, err := readSettings(settingsPath())
+	if err != nil {
+		return err
+	}
 	if *target == "" {
-		return errors.New("请指定 -t zh|ja|en")
+		*target = settings.Target
+	}
+	if *target == "" {
+		return errors.New("请指定 -t zh|ja|en，或用 trn settings set target 保存默认目标语言")
 	}
 	if !validLang(*target) || (*source != "" && !validLang(*source)) {
 		return errors.New("语言代码仅支持 zh、ja、en")
@@ -136,8 +145,16 @@ func run(args []string) error {
 			return err
 		}
 	}
-	if *target == "ja" && !*noKana {
-		out = addKana(out, stdoutIsTerminal() && os.Getenv("NO_COLOR") == "" && os.Getenv("TERM") != "" && os.Getenv("TERM") != "dumb")
+	if settings.Kana && !*noKana {
+		term := os.Getenv("TERM")
+		color := os.Getenv("NO_COLOR") == "" && term != "" && term != "dumb"
+		if *target == "ja" {
+			out = addKana(out, color && fileIsTerminal(os.Stdout))
+		}
+		if *source == "ja" && *target == "zh" {
+			fmt.Fprintln(os.Stderr, "日语原文：")
+			fmt.Fprintln(os.Stderr, addKana(text, color && fileIsTerminal(os.Stderr)))
+		}
 	}
 	fmt.Println(out)
 	return nil
@@ -315,7 +332,7 @@ func stopServer() error {
 	return nil
 }
 
-func stdoutIsTerminal() bool {
-	st, e := os.Stdout.Stat()
+func fileIsTerminal(file *os.File) bool {
+	st, e := file.Stat()
 	return e == nil && st.Mode()&os.ModeCharDevice != 0
 }

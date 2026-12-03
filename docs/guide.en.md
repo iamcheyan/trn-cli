@@ -95,9 +95,13 @@ Without an ID, `trn -model` uses the CLI’s standard-input prompt in the termin
 | `-t` | Required target language: `zh`, `ja` or `en`. |
 | `--from` | Optional source language: `zh`, `ja` or `en`. Set this explicitly for mixed-language input. |
 | `--file` | Read text from a UTF-8 file. |
-| `--no-kana` | Omit kana readings in Japanese output. |
+| `--no-kana` | Turn off kana readings for this invocation. |
 
-Japanese output includes kana readings after kanji by default. Supported terminals display readings in gray. Use `--no-kana` for plain output.
+### Save CLI settings
+
+`trn settings` lists the saved options. Use `trn settings set kana on` or `trn settings set kana off` to control readings. Kana is on by default. Japanese translations include readings after kanji. When translating Japanese into Chinese, the annotated Japanese original goes to stderr and the Chinese translation goes to stdout. Use `--no-kana` to turn readings off for one invocation.
+
+Use `trn settings set target ja` to save a default target. Choose `zh`, `ja`, or `en`, or use `none` to clear it. An explicit `-t` takes precedence.
 
 ## 4. Models and hardware
 

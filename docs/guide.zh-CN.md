@@ -100,9 +100,21 @@ trn stop
 | `-t` | 必填的目标语言：`zh`、`ja` 或 `en` |
 | `--from` | 可选源语言：`zh`、`ja` 或 `en`。未指定时按字符启发式检测；混合文本建议明确指定 |
 | `--file` | 从 UTF-8 文本文件读取输入 |
-| `--no-kana` | 日语目标不添加假名读音 |
+| `--no-kana` | 本次关闭假名读音 |
 
-目标语言为日语时，默认会在译文汉字后标注假名；`--no-kana` 可关闭。终端支持颜色时，读音以灰色显示。
+### 保存 CLI 设置
+
+```sh
+trn settings
+trn settings set kana off
+trn settings set kana on
+trn settings set target ja
+trn settings set target none
+```
+
+`kana` 默认开启。译成日语时，假名标在译文的汉字后。日译中时，带假名的日语原文显示在标准错误流，中文译文仍写入标准输出，方便用管道或重定向取译文。`--no-kana` 仅关闭本次注音。
+
+`target` 可保存默认目标语言（`zh`、`ja` 或 `en`）。命令中的 `-t` 优先，设为 `none` 可清除默认值。
 
 ## 4. 模型选择和硬件
 
