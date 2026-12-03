@@ -19,7 +19,7 @@
   <script src="./theme.js?v=3"></script>
   <link rel="stylesheet" href="./palette.css?v=4">
   <link rel="stylesheet" href="./layout.css?v=1">
-  <link rel="stylesheet" href="./style.css?v=9">
+  <link rel="stylesheet" href="./style.css?v=10">
   <script src="./language.js?v=19" defer></script>
 </head>
 <body id="top">
@@ -85,17 +85,43 @@
       </div>
       <div class="downloads">
         <article class="platform" aria-labelledby="linux">
-          <div><h3 id="linux">Linux</h3><p data-copy="linux">glibc 2.34 或更新版本</p></div>
+          <div>
+            <h3 id="linux">
+              <svg class="platform-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M5.7 16.6c-1-1.8-.4-4.3 1.3-6.4l.4-3.5a4.6 4.6 0 0 1 9.2 0l.4 3.5c1.7 2.1 2.3 4.6 1.3 6.4M8.3 20.2a9 9 0 0 0 7.4 0"/>
+                <path d="M9 19c-.6-1.5-1.7-2.2-3-2.2-1.9 0-3.1 1.4-3.1 3 1.2.8 3.5 1 5.6.4L9 19Zm6 0c.6-1.5 1.7-2.2 3-2.2 1.9 0 3.1 1.4 3.1 3-1.2.8-3.5 1-5.6.4L15 19ZM9.6 14.4c.8-1.5 1.6-2.2 2.4-2.2s1.6.7 2.4 2.2M9.8 6.8h.1m4.2 0h.1m-4 2.4 1.8 1 1.8-1"/>
+              </svg>
+              Linux
+            </h3>
+            <p data-copy="linux">glibc 2.34 或更新版本</p>
+          </div>
           <a class="package" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.9/trn-0.3.9-linux-amd64.tar.gz" aria-label="下载 Linux x86-64 (amd64) .tar.gz" data-copy="linuxAMD" data-attr="aria-label"><strong>x86-64</strong><span>amd64 · .tar.gz</span><span class="arrow" aria-hidden="true">↓</span></a>
           <a class="package" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.9/trn-0.3.9-linux-arm64.tar.gz" aria-label="下载 Linux ARM 64 位 (arm64) .tar.gz" data-copy="linuxARM" data-attr="aria-label"><strong>ARM64</strong><span>arm64 · .tar.gz</span><span class="arrow" aria-hidden="true">↓</span></a>
         </article>
         <article class="platform" aria-labelledby="macos">
-          <div><h3 id="macos">macOS</h3><p data-copy="macos">Intel 与 Apple 芯片</p></div>
+          <div>
+            <h3 id="macos">
+              <svg class="platform-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M12.3 6.4c0-1.9 1.4-3.5 3.2-3.8.1 1.9-1.3 3.6-3.2 3.8ZM12 8.2c1.1 0 2.1-1 3.7-1 1.2 0 2.3.5 3.2 1.5-3.3 2-3 6 .5 7.4-.6 1.6-2.1 4.8-3.8 4.8-1.3 0-1.9-.8-3.5-.8s-2.2.8-3.5.8c-2.1 0-4.1-4-4.1-7.8 0-3.5 1.9-5.9 4.3-5.9 1.5 0 2.3 1 3.2 1Z"/>
+              </svg>
+              macOS
+            </h3>
+            <p data-copy="macos">Intel 与 Apple 芯片</p>
+          </div>
           <a class="package" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.9/trn-0.3.9-darwin-amd64.tar.gz" aria-label="下载 macOS Intel (amd64) .tar.gz" data-copy="macAMD" data-attr="aria-label"><strong>Intel</strong><span>amd64 · .tar.gz</span><span class="arrow" aria-hidden="true">↓</span></a>
           <a class="package" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.9/trn-0.3.9-darwin-arm64.tar.gz" aria-label="下载 macOS Apple 芯片 (arm64) .tar.gz" data-copy="macARM" data-attr="aria-label"><strong data-copy="apple">Apple 芯片</strong><span>arm64 · .tar.gz</span><span class="arrow" aria-hidden="true">↓</span></a>
         </article>
         <article class="platform" aria-labelledby="windows">
-          <div><h3 id="windows">Windows</h3><p data-copy="windows">解压后运行 trn.exe</p></div>
+          <div>
+            <h3 id="windows">
+              <svg class="platform-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <rect x="4" y="4" width="16" height="16" rx="1"/>
+                <path d="M12 4v16M4 12h16"/>
+              </svg>
+              Windows
+            </h3>
+            <p data-copy="windows">解压后运行 trn.exe</p>
+          </div>
           <a class="package" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.9/trn-0.3.9-windows-amd64.zip" aria-label="下载 Windows x86-64 (amd64) .zip" data-copy="winAMD" data-attr="aria-label"><strong>x86-64</strong><span>amd64 · .zip</span><span class="arrow" aria-hidden="true">↓</span></a>
           <a class="package" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.9/trn-0.3.9-windows-arm64.zip" aria-label="下载 Windows ARM 64 位 (arm64) .zip" data-copy="winARM" data-attr="aria-label"><strong>ARM64</strong><span>arm64 · .zip</span><span class="arrow" aria-hidden="true">↓</span></a>
         </article>

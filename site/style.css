@@ -45,8 +45,8 @@ figcaption { margin-top: 16px; color: var(--muted); font-size: .82rem; }
 .package span:not(.arrow) { grid-row: 2; color: var(--muted); font: .7rem/1.3 var(--mono); }
 .arrow { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
 .extension-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; gap: 4px 12px; padding-block: 12px; border-bottom: 1px solid var(--rule); }
-.extension-row h3 { display: flex; align-items: center; gap: 8px; }
-.browser-icon {
+.platform h3, .extension-row h3 { display: flex; align-items: center; gap: 8px; }
+.platform-icon, .browser-icon {
   display: block;
   flex: none;
   width: 24px;
