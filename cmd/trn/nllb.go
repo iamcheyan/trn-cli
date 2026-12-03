@@ -81,6 +81,17 @@ func nllbPython() string {
 	return "python3"
 }
 
+// lastOutputLine keeps the useful part of a Python traceback in error messages.
+func lastOutputLine(out []byte) string {
+	lines := strings.Split(strings.TrimSpace(string(out)), "\n")
+	for i := len(lines) - 1; i >= 0; i-- {
+		if line := strings.TrimSpace(lines[i]); line != "" {
+			return line
+		}
+	}
+	return ""
+}
+
 func checkNLLBRuntime() error {
 	return checkNLLBRuntimeContext(context.Background())
 }
@@ -91,7 +102,7 @@ func checkNLLBRuntimeContext(ctx context.Context) error {
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
-		return fmt.Errorf("NLLB requires Python with ctranslate2==4.9.1 and sentencepiece==0.2.1. Install them in a virtual environment and set TRN_PYTHON to its interpreter: %w %s", err, strings.TrimSpace(string(out)))
+		return fmt.Errorf("NLLB 翻译需要 Python 环境中的 ctranslate2==4.9.1 和 sentencepiece==0.2.1。\n先建立环境：python3 -m venv ~/.local/share/trn/nllb-venv && ~/.local/share/trn/nllb-venv/bin/pip install ctranslate2==4.9.1 sentencepiece==0.2.1\n再用 TRN_PYTHON 指向该环境的解释器（Windows 为 Scripts\\python.exe）。\n%w: %s", err, lastOutputLine(out))
 	}
 	return nil
 }

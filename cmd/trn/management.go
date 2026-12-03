@@ -72,12 +72,11 @@ func ensureModel(key string) (string, error) {
 	return path, downloadVerified(url, path, m.size, m.hash)
 }
 
+// prepareModel downloads and verifies model files. NLLB's Python dependencies
+// are checked when translating, so a missing interpreter does not block a
+// download that may take a long time to complete.
 func prepareModel(key string) error {
-	if _, ok := nllbModels[key]; ok {
-		if err := checkNLLBRuntime(); err != nil {
-			return err
-		}
-	} else {
+	if _, ok := nllbModels[key]; !ok {
 		if _, err := ensureRuntime(); err != nil {
 			return err
 		}
@@ -86,16 +85,27 @@ func prepareModel(key string) error {
 	return err
 }
 
+// modelRuntimeHint reports a non-fatal reminder after NLLB is prepared.
+func modelRuntimeHint(key string) string {
+	if _, ok := nllbModels[key]; !ok {
+		return ""
+	}
+	if err := checkNLLBRuntime(); err == nil {
+		return ""
+	}
+	return "提示：NLLB 模型已就绪，但翻译还需要 ctranslate2==4.9.1、sentencepiece==0.2.1 和 TRN_PYTHON；详见 trn 使用说明。"
+}
+
 func runModelSelection(args []string) error {
 	if len(args) > 1 || (len(args) == 1 && !validModel(args[0])) {
-		return errors.New("用法：trn -model [ID]；运行 trn models 查看模型列表")
+		return errors.New("用法：trn model [ID]；运行 trn models 查看模型列表")
 	}
 	path := configPath()
 	var key string
 	if len(args) == 0 {
 		st, err := os.Stdin.Stat()
 		if err != nil || st.Mode()&os.ModeCharDevice == 0 {
-			return errors.New("非交互环境请使用 trn -model ID")
+			return errors.New("非交互环境请使用 trn model ID")
 		}
 		current, err := readSelection(path)
 		if err != nil {
@@ -112,6 +122,9 @@ func runModelSelection(args []string) error {
 		return err
 	}
 	fmt.Printf("当前模型：%s (%s)\n", key, modelName(key))
+	if hint := modelRuntimeHint(key); hint != "" {
+		fmt.Fprintln(os.Stderr, hint)
+	}
 	return nil
 }
 
@@ -126,11 +139,21 @@ func runManagement(command string, args []string) error {
 			}
 			return err
 		}
-		if fs.NArg() != 0 {
-			return fmt.Errorf("用法：trn %s [-model ID]", command)
+		if fs.NArg() > 1 {
+			return fmt.Errorf("用法：trn %s [ID]", command)
+		}
+		positional := ""
+		if fs.NArg() == 1 {
+			positional = fs.Arg(0)
+		}
+		if positional != "" && *id != "" {
+			return fmt.Errorf("用法：trn %s [ID]", command)
+		}
+		if positional != "" {
+			*id = positional
 		}
 		key := canonicalModel(*id)
-		if fs.NFlag() == 0 {
+		if *id == "" {
 			var err error
 			key, err = readSelection(configPath())
 			if err != nil {
@@ -145,7 +168,14 @@ func runManagement(command string, args []string) error {
 			if err := prepareModel(key); err != nil {
 				return err
 			}
-			fmt.Printf("推理运行时已就绪，模型已校验：%q\n", modelPath(key))
+			if _, ok := nllbModels[key]; ok {
+				fmt.Printf("NLLB 模型已校验：%q\n", modelPath(key))
+			} else {
+				fmt.Printf("推理运行时已就绪，模型已校验：%q\n", modelPath(key))
+			}
+			if hint := modelRuntimeHint(key); hint != "" {
+				fmt.Fprintln(os.Stderr, hint)
+			}
 			return nil
 		case "remove":
 			return removeModel(key)
@@ -160,10 +190,8 @@ func runManagement(command string, args []string) error {
 		return fmt.Errorf("trn %s 不接受参数", command)
 	}
 	switch command {
-	case "-v":
+	case "-v", "version", "--version":
 		return printInfo()
-	case "version", "--version":
-		fmt.Println("trn", version)
 	case "models":
 		for _, key := range modelKeys {
 			fmt.Printf("%s: %s (%q)\n", key, modelName(key), modelPath(key))

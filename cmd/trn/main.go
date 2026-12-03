@@ -53,12 +53,12 @@ func run(args []string) error {
 		switch args[0] {
 		case "settings":
 			return runSettings(args[1:])
-		case "-model", "--model":
+		case "model", "-model", "--model":
 			return runModelSelection(args[1:])
 		case "-v", "version", "--version", "models", "remove", "download", "start", "status", "stop":
 			return runManagement(args[0], args[1:])
 		}
-		if name, value, ok := strings.Cut(args[0], "="); ok && (name == "-model" || name == "--model") {
+		if name, value, ok := strings.Cut(args[0], "="); ok && (name == "model" || name == "-model" || name == "--model") {
 			return runModelSelection(append([]string{value}, args[1:]...))
 		}
 	}
@@ -68,7 +68,7 @@ func run(args []string) error {
 	file := fs.String("file", "", "UTF-8 输入文件")
 	noKana := fs.Bool("no-kana", false, "本次不显示日语假名注音")
 	fs.Usage = func() {
-		fmt.Fprintln(fs.Output(), "用法：trn -t zh|ja|en [选项] [文本]\n设置：trn settings [list|set]\n选模：trn -model [ID]（模型列表：trn models）\n信息：trn -v\n管理：trn download|remove|start [-model ID]；trn status；trn stop\n更新：trn update [--check]")
+		fmt.Fprintln(fs.Output(), "用法：trn -t zh|ja|en [选项] [文本]\n设置：trn settings [list|set 名称 值]\n模型：trn model [ID]；trn models\n下载：trn download [ID]\n服务：trn start [ID]；trn status；trn stop\n移除：trn remove [ID]\n信息：trn version\n更新：trn update [--check]")
 		fs.PrintDefaults()
 	}
 	if err := fs.Parse(args); err != nil {

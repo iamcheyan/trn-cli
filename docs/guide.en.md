@@ -64,29 +64,31 @@ trn --from en -t zh --file article.txt
 cat article.txt | trn --from zh -t en
 
 # Select a model interactively, or select the 12B model directly
-trn -model
-trn -model gemma-12b          # Equivalent: trn -model=gemma-12b
+trn model
+trn model gemma-12b
 
 # List models and cache paths, or show local metadata without downloading
 trn models
-trn -v
+trn version
 
 # Prepare the selected model or an explicit model without changing the selection
 trn download
-trn download -model nllb-600m
+trn download nllb-600m
 
 # Remove the selected model's cache or the cache for an explicit ID
 trn remove
-trn remove -model nllb-600m
+trn remove nllb-600m
 
 # Start the selected Gemma model or an explicit Gemma model
 trn start
-trn start -model gemma-4b
+trn start gemma-4b
 trn status
 trn stop
 ```
 
-Without an ID, `trn -model` uses the CLI’s standard-input prompt in the terminal: enter the number next to the model you want. The selection is saved only after model preparation succeeds, whether you enter a number or pass an ID. Selecting or downloading a model prepares its files and runtime without starting a service. Gemma starts automatically on translation or explicitly via `trn start`. `status` and `stop` manage only the Gemma service; NLLB does not start one.
+Every subcommand omits a leading dash: `trn model`, `trn download`, `trn start`, `trn update`, `trn settings`. The older `trn -model`, `trn -v` and `trn download -model ID` forms still work, but the documentation uses subcommands.
+
+Without an ID, `trn model` uses the CLI’s standard-input prompt in the terminal: enter the number next to the model you want. The selection is saved only after model preparation succeeds, whether you enter a number or pass an ID. Selecting or downloading a model prepares its files without starting a service. NLLB weights download and verify without the Python dependencies; a missing interpreter is reported when translating. Gemma starts automatically on translation or explicitly via `trn start`. `status` and `stop` manage only the Gemma service; NLLB does not start one.
 
 ### Translation options
 
@@ -135,11 +137,11 @@ $env:TRN_PYTHON = "$env:USERPROFILE\.venvs\trn-nllb\Scripts\python.exe"
 & $env:TRN_PYTHON -m pip install ctranslate2==4.9.1 sentencepiece==0.2.1
 ```
 
-Run `trn -model nllb-600m` (or `trn -model nllb-1.3b`) while online to prepare and select it. Then run a translation as usual, without `trn start`.
+Run `trn model nllb-600m` (or `trn model nllb-1.3b`) while online to prepare and select it. Then run a translation as usual, without `trn start`.
 
 ## 5. Prepare for offline use
 
-While online, run `trn download` for the selected model or `trn download -model gemma-12b` to prepare 12B without switching. Wait for preparation and verification to finish. For NLLB, the Python dependencies must also be ready before going offline (see [Set up NLLB](#set-up-nllb)). Use `trn models` to see the cache paths. If a download is interrupted, rerun the same command.
+While online, run `trn download` for the selected model or `trn download gemma-12b` to prepare 12B without switching. Wait for preparation and verification to finish. For NLLB, the Python dependencies must also be ready before going offline (see [Set up NLLB](#set-up-nllb)). Use `trn models` to see the cache paths. If a download is interrupted, rerun the same command.
 
 After switching computers or user accounts, or changing `XDG_CACHE_HOME`, prepare the cache again or copy the cached files to the corresponding location. Windows uses `%LOCALAPPDATA%` by default unless `XDG_CACHE_HOME` is set.
 
@@ -165,7 +167,7 @@ By default, `trn` uses character-based rules. Kana letters (including half-width
 - **The first translation is taking a long time.** The default model requires a download of about 2.49 GB before loading into memory. Check network access, free disk space and the local service log if startup fails.
 - **The download failed.** Check access to GitHub and Hugging Face, then retry `trn download`. If a corporate proxy causes certificate errors, install the trusted CA certificate provided by your organization and keep certificate checks enabled.
 - **The local service is unresponsive or the port is in use.** Run `trn status`, then try `trn stop` and retry the translation. If you change `TRN_PORT`, use the same value for all commands.
-- **The machine is running out of memory.** Stop the Gemma service and switch to `gemma-4b` using `trn -model gemma-4b`.
+- **The machine is running out of memory.** Stop the Gemma service and switch to `gemma-4b` using `trn model gemma-4b`.
 - **The output is in the wrong language.** Set `--from` and `-t` explicitly. The bug that could return English with a Chinese target in `0.3.1-go` was fixed in `0.3.2-go`. Try `trn --from ja -t zh "お先に失礼します。"` to check.
 - **The language is right but the meaning is off.** Compare the translation with the source, especially tone, dates, amounts, negation and conditions.
 

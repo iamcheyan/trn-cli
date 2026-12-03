@@ -38,17 +38,19 @@ trn update          # 从 GitHub 下载、校验并替换当前程序
 
 ## 模型管理命令
 
+子命令统一不带前导短横线：`trn model`、`trn download`、`trn start`、`trn update`、`trn settings`；旧写法 `trn -model`、`trn -v` 仍兼容。
+
 ```sh
-trn -model                   # 在终端按提示输入模型编号
-trn -model gemma-12b         # 准备成功后保存选择；也可写 -model=gemma-12b
+trn model                   # 在终端按提示输入模型编号
+trn model gemma-12b         # 准备成功后保存选择
 trn models
-trn -v                       # 本地元数据，不联网
+trn version                  # 本地元数据，不联网
 trn download
-trn download -model nllb-600m
+trn download nllb-600m
 trn remove                   # 移除当前选定模型
-trn remove -model gemma-12b
+trn remove gemma-12b
 trn start                    # 启动当前 Gemma 模型的服务
-trn start -model gemma-4b    # 或指定 Gemma 模型
+trn start gemma-4b    # 或指定 Gemma 模型
 trn stop
 trn status
 ```

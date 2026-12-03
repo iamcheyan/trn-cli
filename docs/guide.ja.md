@@ -64,29 +64,31 @@ trn --from en -t zh --file article.txt
 cat article.txt | trn --from zh -t en
 
 # 対話形式でモデルを選ぶか、12B を直接指定する
-trn -model
-trn -model gemma-12b         # trn -model=gemma-12b でも同じ
+trn model
+trn model gemma-12b
 
-# モデルと保存先を一覧表示する。-v はローカルのメタデータのみ表示
+# モデルと保存先、ローカルのメタデータを表示する
 trn models
-trn -v
+trn version
 
 # 選択中のモデルを準備するか、選択を変えずに指定のモデルを準備する
 trn download
-trn download -model nllb-600m
+trn download nllb-600m
 
 # 選択中、または指定したモデルのキャッシュを削除する
 trn remove
-trn remove -model nllb-600m
+trn remove nllb-600m
 
 # 選択中、または指定した Gemma を起動する
 trn start
-trn start -model gemma-4b
+trn start gemma-4b
 trn status
 trn stop
 ```
 
-ID なしの `trn -model` は CLI の標準入力プロンプトを使います。ターミナルでモデルの番号を入力してください。番号でも ID でも、準備が成功した場合にだけ選択が保存されます。モデル選択と `download` はモデルとランタイムの準備まで行います。Gemma サービスは翻訳時に自動で起動します。手動で起動する場合は `trn start` を使います。`start`、`status`、`stop` は Gemma サービス専用です。NLLB は常駐サービスを起動しません。
+サブコマンドは先頭のハイフンを付けません: `trn model`、`trn download`、`trn start`、`trn update`、`trn settings`。以前の `trn -model`、`trn -v`、`trn download -model ID` も動作しますが、ドキュメントはサブコマンド表記に統一しています。
+
+ID なしの `trn model` は CLI の標準入力プロンプトを使います。ターミナルでモデルの番号を入力してください。番号でも ID でも、準備が成功した場合にだけ選択が保存されます。モデル選択と `download` はモデルファイルの準備までを行います。NLLB の重みは Python の依存関係がなくてもダウンロードと検証ができ、依存関係の不足は翻訳時に通知されます。Gemma サービスは翻訳時に自動で起動します。手動で起動する場合は `trn start` を使います。`start`、`status`、`stop` は Gemma サービス専用です。NLLB は常駐サービスを起動しません。
 
 ### 翻訳オプション
 
@@ -135,11 +137,11 @@ $env:TRN_PYTHON = "$env:USERPROFILE\.venvs\trn-nllb\Scripts\python.exe"
 & $env:TRN_PYTHON -m pip install ctranslate2==4.9.1 sentencepiece==0.2.1
 ```
 
-オンラインのまま `trn -model nllb-600m` または `trn -model nllb-1.3b` でモデルを準備して選択します。その後は通常どおり翻訳できます。`trn start` は不要です。
+オンラインのまま `trn model nllb-600m` または `trn model nllb-1.3b` でモデルを準備して選択します。その後は通常どおり翻訳できます。`trn start` は不要です。
 
 ## 5. オフラインで使う準備
 
-オンラインのうちに `trn download` で選択中のモデルを準備します。選択を変えずに 12B を準備するには `trn download -model gemma-12b` を実行します。準備と検証が終わるまで待ってください。NLLB の場合は Python の依存関係も事前に準備します（[NLLB のセットアップ](#nllb-のセットアップ)を参照）。`trn models` で保存先を確認できます。ダウンロードが中断したら同じコマンドを再実行してください。
+オンラインのうちに `trn download` で選択中のモデルを準備します。選択を変えずに 12B を準備するには `trn download gemma-12b` を実行します。準備と検証が終わるまで待ってください。NLLB の場合は Python の依存関係も事前に準備します（[NLLB のセットアップ](#nllb-のセットアップ)を参照）。`trn models` で保存先を確認できます。ダウンロードが中断したら同じコマンドを再実行してください。
 
 コンピューターやユーザーを変えた場合、または `XDG_CACHE_HOME` を変更した場合は、キャッシュを準備し直すか、新しい保存先にコピーします。Windows では `XDG_CACHE_HOME` が未設定なら `%LOCALAPPDATA%` が使われます。
 
@@ -165,7 +167,7 @@ $env:TRN_PYTHON = "$env:USERPROFILE\.venvs\trn-nllb\Scripts\python.exe"
 - **初回の翻訳に時間がかかる。** 既定のモデルは約 2.49 GB あり、ダウンロード後にメモリへ読み込みます。起動できない場合はネット接続、ディスクの空き容量、ローカルサービスのログを確認してください。
 - **ダウンロードに失敗する。** GitHub と Hugging Face への接続を確認して `trn download` を再実行します。組織のプロキシで証明書エラーが出る場合は、組織から提供された信頼済みの CA 証明書を入れ、証明書検証は有効のままにしてください。
 - **ポートが使用中、またはローカルサービスが応答しない。** `trn status` を確認し、必要に応じて `trn stop` の後に翻訳をやり直します。`TRN_PORT` を変更した場合は各コマンドで揃えてください。
-- **メモリが足りない。** Gemma サービスを停止し、`trn -model gemma-4b` で小さいモデルに切り替えます。
+- **メモリが足りない。** Gemma サービスを停止し、`trn model gemma-4b` で小さいモデルに切り替えます。
 - **指定と異なる言語で出力される。** `--from` と `-t` を明示します。`0.3.1-go` では中国語を指定しても英語が返る場合がありました。この不具合は `0.3.2-go` で修正されています。`trn --from ja -t zh "お先に失礼します。"` で確認できます。
 - **言語は合っているが、意味が違う。** 原文と照合し、語調、日付、金額、否定、条件が正しく伝わっているか確認してください。
 
