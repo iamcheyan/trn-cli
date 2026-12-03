@@ -1,5 +1,5 @@
 {
-  "summary": "After the fix, we ran 13 CLI samples covering all six directions among Chinese, English, and Japanese, with short sentences, long sentences, single paragraphs, and one four-paragraph text. Every sample came back in the requested target language. **Target-language routing is working again, but translations can still contain errors in meaning.** For important material, double-check tenses, dates, conditions, and amounts.",
+  "summary": "After the fix, all 13 CLI samples returned output in the requested target language. **Target-language routing is working again, but translations can still contain errors in meaning.** For important material, double-check tenses, dates, conditions, and amounts.",
   "technical": "In 0.3.1-go, the Go client put TranslateGemma’s language metadata in the OpenAI `content` array. The current OpenAI-compatible parser in llama.cpp discards those extra fields, so the model may respond in its default language (English in this test). In 0.3.2-go, the client passes `source_lang_code` and `target_lang_code` via `chat_template_kwargs`. The same Japanese-to-Chinese sample now returns Chinese where it previously returned English. This format follows the language-code requirements in the [official TranslateGemma model card](https://huggingface.co/google/translategemma-4b-it) and the template parameter interface in the [llama.cpp Server API](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md).",
   "environment": [
     "The `trn 0.3.2-go` binary came from the GitHub `v0.3.2-go` release package for Linux amd64.",
@@ -18,7 +18,7 @@
     "S4": "The translation preserves the meaning and sounds natural.",
     "S5": "“我有点迟到了” can suggest the speaker is already late. If the speaker is giving advance notice, “我会晚一点到” (“I’ll be a little late”) is a better fit.",
     "S6": "The full expression of thanks comes through. The earlier version omitted the end of the sentence.",
-    "L1": "The translation retains Friday at 15:00, the requirement for written confirmation, the instruction to ship as originally planned, and the instruction to wait until the inventory check is complete before notifying customers.",
+    "L1": "The translation retains Friday at 15:00, the requirement for written confirmation, the instruction to ship as originally planned, and the instruction to wait until the inventory check is complete before telling customers the new arrival date.",
     "L2": "The translation keeps the original plan and makes clear that errors in the migrated data led to the decision to postpone the switch.",
     "L3": "The translation preserves the dates, the payment deadline, and the condition under which the deposit is nonrefundable. For formal terms, still verify exactly when the cutoffs apply.",
     "P1": "Most details are intact. The translation gives “next week” for “下周一” and omits Monday.",

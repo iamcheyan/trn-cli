@@ -19,19 +19,18 @@ $layout
 $css
   </style>
 </head>
-<body id="top">
+<body id="top" tabindex="-1">
   <a class="skip" href="#main">$skip</a>
 $header
   <main class="wrap" id="main" tabindex="-1">
-    <noscript><nav class="report-languages" aria-label="$language">$language_links</nav></noscript>
     <header class="report-hero">
-      <p class="eyebrow">REPORT <span>/</span> v0.3.2-go</p>
+      <p class="eyebrow">$historical <span>/</span> $version</p>
       <h1>$title</h1>
       <p class="intro">$intro</p>
       <dl class="scope">
         <div><dt>$samples</dt><dd>$sample_count</dd></div>
         <div><dt>$directions</dt><dd>$direction_count</dd></div>
-        <div><dt>$model</dt><dd>TranslateGemma 4B</dd></div>
+        <div><dt>$model</dt><dd>TranslateGemma 4B Q4_K_M</dd></div>
       </dl>
       <div class="takeaway"><p class="eyebrow">$how</p><p>$summary</p></div>
     </header>
@@ -46,7 +45,7 @@ $header
       </aside>
       <div class="content">
         $groups
-        <section id="method" class="method" aria-labelledby="method-title">
+        <section id="method" class="method" tabindex="-1" aria-labelledby="method-title">
           <h2 id="method-title">$method</h2>
           <ul>$environment</ul>
           <table>
@@ -72,7 +71,7 @@ $header
   <footer class="site-footer">
     <div class="wrap footbar">
       <a href="$homepage" data-home>← $home</a>
-      <a href="$report_url" hreflang="zh-CN">$original_report ↗</a>
+      <a href="$report_url" hreflang="zh-CN">$original_report</a>
       <a href="#top">$top ↑</a>
     </div>
   </footer>

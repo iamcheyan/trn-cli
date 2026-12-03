@@ -14,6 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 REPORT = 'docs/translation-report-0.3.2.md'
 LONG_TEXT = 'benchmarks/long_zh.txt'
 REPO = 'https://github.com/iamcheyan/trn-cli/blob/main/'
+REPORT_VERSION = 'v0.3.2-go'
+LONG_SOURCE = REPO.replace('/blob/main/', f'/blob/{REPORT_VERSION}/') + LONG_TEXT
 ASSETS = ROOT / 'scripts/report'
 LOCALES = {'zh-CN': ('', '中文'), 'en': ('en/', 'English'), 'ja': ('ja/', '日本語')}
 GROUPS = {'S': ('短句', 'short'), 'L': ('长句', 'sentence'), 'P': ('单段', 'paragraph'), 'D': ('四段长文', 'long')}
@@ -38,6 +40,8 @@ def inline(text):
         else:
             label, target = part[1:-1].split('](', 1)
             url = urljoin(REPO + REPORT, target)
+            if url == REPO + LONG_TEXT:
+                url = LONG_SOURCE
             if urlsplit(url).scheme != 'https':
                 raise ValueError(f'Unsupported link in report: {target}')
             chunks.append(f'<a href="{escape(url)}">{inline(label)}</a>')
@@ -101,12 +105,13 @@ def render_sample(sample, long_original, labels, review):
         originals, translations = paragraphs(long_original), paragraphs(sample.translation)
         if sample.original != f'{LONG_TEXT} (4 paragraphs)' or len(originals) != 4 or len(translations) != 4:
             raise ValueError('Long sample does not match the four-paragraph fixture')
-        body = f'<p class="raw-link"><a href="{REPO + LONG_TEXT}">{escape(labels['raw'])} ↗</a></p>\n'
+        body = (f'<p class="raw-link"><a href="{LONG_SOURCE}" hreflang="zh-CN">'
+                f'{escape(labels["raw"])}</a></p>\n')
         body += '\n'.join(pair(original, translation, escape(labels['paragraph'].format(n=i)))
                           for i, (original, translation) in enumerate(zip(originals, translations), 1))
     else:
         body = pair(sample.original, sample.translation)
-    return f'''<article class="sample" id="{sid}" aria-labelledby="title-{sid}">
+    return f'''<article class="sample" id="{sid}" tabindex="-1" aria-labelledby="title-{sid}">
   <header class="sample-head">
     <h3 id="title-{sid}"><span class="sample-id">{sample.code}</span> {escape(source)} → {escape(target)}</h3>
     <div class="sample-meta"><span>{escape(labels['seconds'].format(time=sample.time))}</span><a href="#{sid}" aria-label="{escape(labels['sample_link'].format(code=sample.code))}">#</a></div>
@@ -126,7 +131,7 @@ def format_timing(value, labels):
     return labels['duration'].format(**dict(zip(('total', 'minutes', 'seconds'), match.groups())))
 
 
-def render_header(locale, homepage, labels, icon, report_href='./', report_current=True):
+def render_header(locale, homepage, labels, icon, report_href='./', report_current=True, language_nav=None):
     # Reuse the homepage header so its markup and controls stay in sync.
     index = (ROOT / 'site/index.html').read_text(encoding='utf-8')
     header = re.search(r'<header class="wrap site-header">.*?</header>', index, re.S)
@@ -144,6 +149,9 @@ def render_header(locale, homepage, labels, icon, report_href='./', report_curre
                         lambda match: match[1] + escape(labels[key]), header)
     header = header.replace('aria-label="主导航"', f'aria-label="{escape(labels["nav"])}"')
     header = header.replace('aria-label="深色主题"', f'aria-label="{escape(labels["theme"])}"')
+    if language_nav is not None:
+        header = re.sub(r'<div class="locale" hidden>.*?</div>', lambda _: language_nav, header, count=1, flags=re.S)
+        header = header.replace('<span aria-hidden="true">↗</span>', '', 1)
     return header
 
 
@@ -163,8 +171,8 @@ def build(locale='zh-CN'):
     timing_rows = []
     for key, (kind, n, value) in zip(GROUPS, rows, strict=True):
         expected_name = '短句，六方向' if key == 'S' else GROUPS[key][0]
-        if kind != expected_name:
-            raise ValueError(f'Unexpected timing group: {kind}')
+        if kind != expected_name or n != str(sum(s.code.startswith(key) for s in samples)):
+            raise ValueError(f'Unexpected timing group or sample count: {kind}, {n}')
         name = labels['short_timing'] if key == 'S' else labels['groups'][key]
         timing_rows.append(f'<tr><th scope="row">{escape(name)}</th><td>{escape(n)}</td>'
                            f'<td>{escape(format_timing(value, labels))}</td></tr>')
@@ -184,12 +192,16 @@ def build(locale='zh-CN'):
     for key, (_, anchor) in GROUPS.items():
         name = escape(labels['groups'][key])
         members = [s for s in samples if s.code.startswith(key)]
-        toc.append(f'<a href="#{anchor}">{name}<span>{len(members):02d}</span></a>')
+        toc.append(f'<a href="#{anchor}">{name}</a>')
+        directions = dict.fromkeys((s.source, s.target) for s in members)
+        coverage = ' · '.join(f'{labels["languages"][source]} → {labels["languages"][target]}'
+                              for source, target in directions)
         rendered = '\n'.join(render_sample(sample, long_text, labels, content['reviews'][sample.code])
                              for sample in members)
         count = escape(labels['count'].format(n=len(members)))
-        groups.append(f'<section class="sample-group" id="{anchor}" aria-labelledby="title-{anchor}">\n'
-                      f'<h2 id="title-{anchor}">{name} <span>{count}</span></h2>\n{rendered}\n</section>')
+        groups.append(f'<section class="sample-group" id="{anchor}" tabindex="-1" aria-labelledby="title-{anchor}">\n'
+                      f'<h2 id="title-{anchor}">{name} <span>{count}</span></h2>\n'
+                      f'<p class="coverage">{escape(coverage)}</p>\n{rendered}\n</section>')
     template = Template((ASSETS / 'template.html').read_text(encoding='utf-8'))
     base = '../' if path else './'
     language_links, alternate_links = [], []
@@ -197,15 +209,17 @@ def build(locale='zh-CN'):
         current = ' aria-current="page"' if lang == locale else ''
         language_links.append(f'<a href="{base}{directory}" lang="{lang}" hreflang="{lang}"{current}>{name}</a>')
         alternate_links.append(f'<link rel="alternate" hreflang="{lang}" href="https://trn.iamcheyan.com/report/{directory}">')
+    language_nav = f'<nav class="report-languages" aria-label="{escape(labels["language"])}">'
+    language_nav += '\n' + '\n'.join(language_links) + '\n</nav>'
     homepage = '../../' if path else '../'
     icon = 'data:image/svg+xml,' + quote((ROOT / 'site/mark.svg').read_text(encoding='utf-8').strip(), safe='')
     return template.substitute(
         {key: escape(value) for key, value in labels.items() if isinstance(value, str)},
         locale=locale, locale_path=path, homepage=homepage,
-        header=render_header(locale, homepage, labels, icon),
-
-        sample_count=escape(labels['count'].format(n=len(samples))),
-        language_links='\n'.join(language_links), alternate_links='\n'.join(alternate_links),
+        header=render_header(locale, homepage, labels, icon, language_nav=language_nav),
+        version=REPORT_VERSION, sample_count=len(samples),
+        direction_count=len({(s.source, s.target) for s in samples if s.code.startswith('S')}),
+        alternate_links='\n'.join(alternate_links),
         language_script=Template((ASSETS / 'language.js').read_text(encoding='utf-8').strip()).substitute(
             routes=json.dumps({lang: base + directory for lang, (directory, _) in LOCALES.items()}),
         ),

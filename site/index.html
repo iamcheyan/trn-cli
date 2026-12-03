@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="trn-cli 是一款本地中英日翻译工具。首次使用自动准备运行时和模型，之后在终端或浏览器中离线翻译，无需 API Key。" data-copy="description" data-attr="content">
+  <meta name="description" content="trn-cli 是一款本地中英日翻译工具。先通过 trn model 下载模型，之后在终端或浏览器中离线翻译，无需 API Key。" data-copy="description" data-attr="content">
   <title data-copy="title">trn-cli · 本地离线中英日翻译</title>
   <link rel="canonical" href="https://trn.iamcheyan.com/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="trn-cli">
   <meta property="og:title" content="trn-cli · 在终端离线翻译">
-  <meta property="og:description" content="中文、日语、英语互译。模型自动准备，终端和浏览器都能离线使用，无需 API Key。">
+  <meta property="og:description" content="中文、日语、英语互译。下载模型后，终端和浏览器都能离线翻译，无需 API Key。">
   <meta property="og:url" content="https://trn.iamcheyan.com/">
   <meta property="og:image" content="https://trn.iamcheyan.com/cover.png">
   <meta property="og:image:width" content="1200">
@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="./palette.css?v=4">
   <link rel="stylesheet" href="./layout.css?v=2">
   <link rel="stylesheet" href="./style.css?v=11">
-  <script src="./language.js?v=21" defer></script>
+  <script src="./language.js?v=22" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#main" data-copy="skip">跳到正文</a>
@@ -55,7 +55,7 @@
       <div class="hero-copy">
         <p class="eyebrow hero-kicker"><span data-copy="kicker">本地翻译 CLI</span><span class="version">v0.3.10</span></p>
         <h1 id="headline"><span data-copy="hero1">在终端，</span><span data-copy="hero2">离线翻译。</span></h1>
-        <p class="lede" data-copy="lede">中、日、英三语互译。首次使用自动准备运行时和模型，之后用本机 CPU 翻译。文本不上传，也无需 API Key。</p>
+        <p class="lede" data-copy="lede">中、日、英三语互译。首次使用时选择并下载模型，之后用本机 CPU 离线翻译。文本不上传，也无需 API Key。</p>
         <div class="actions">
           <a class="button primary" href="#download"><span data-copy="get">下载安装包</span><span aria-hidden="true">↓</span></a>
           <a class="button secondary" href="https://github.com/iamcheyan/trn-cli/blob/main/docs/guide.zh-CN.md" hreflang="zh-CN" data-guide="main"><span data-copy="guide">使用说明</span><span aria-hidden="true">↗</span></a>
@@ -160,7 +160,7 @@
           </h3>
           <div>
             <p><a class="text-link" data-copy="extensionDev" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.10/trn-extension-0.3.10-chrome-linux-amd64-dev.zip">下载 Linux x86-64 开发包</a></p>
-            <p data-copy="extensionChromium" data-code>解压后在开发者模式加载；先运行 <code>trn start</code>。商店版尚未上架。</p>
+            <p data-copy="extensionChromium" data-code>解压 ZIP 后，在开发者模式下加载 <code>extension/</code> 文件夹。浏览器策略可能限制安装。</p>
           </div>
         </article>
         <article class="extension-row" aria-labelledby="extension-edge">
@@ -173,7 +173,7 @@
           </h3>
           <div>
             <p><a class="text-link" data-copy="extensionDev" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.10/trn-extension-0.3.10-edge-linux-amd64-dev.zip">下载 Linux x86-64 开发包</a></p>
-            <p data-copy="extensionChromium" data-code>解压后在开发者模式加载；先运行 <code>trn start</code>。商店版尚未上架。</p>
+            <p data-copy="extensionChromium" data-code>解压 ZIP 后，在开发者模式下加载 <code>extension/</code> 文件夹。浏览器策略可能限制安装。</p>
           </div>
         </article>
         <article class="extension-row" aria-labelledby="extension-firefox">
@@ -185,7 +185,7 @@
           </h3>
           <div>
             <p><a class="text-link" data-copy="extensionDev" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.10/trn-extension-0.3.10-firefox-linux-amd64-dev.zip">下载 Linux x86-64 开发包</a></p>
-            <p data-copy="extensionFirefox" data-code>临时加载即可使用（需 <code>trn start</code>）。常规安装需要 Mozilla 签名的 XPI。</p>
+            <p data-copy="extensionFirefox" data-code>临时加载 <code>extension/manifest.json</code>。浏览器重启后需要重新加载。</p>
           </div>
         </article>
         <article class="extension-row" aria-labelledby="extension-safari">
@@ -224,7 +224,7 @@ trn <span class="code-option">--from</span> zh <span class="code-option">-t</spa
         <h2 id="quality-title" data-copy="qualityTitle">轻量的日常翻译</h2>
       </div>
       <div class="quality-copy">
-        <p data-copy="qualityBody">trn 默认使用 4B 模型，兼顾模型大小、翻译速度和译文质量，适合日常阅读和起草译文。本机 CPU 实测覆盖中英日互译的六个方向，模型加载后，短句通常几秒就能译完。</p>
+        <p data-copy="qualityBody">trn 默认使用 4B 模型，兼顾模型大小、翻译速度和译文质量，适合日常阅读和起草译文。历史版本 v0.3.2-go 的 CPU 实测覆盖中英日互译的六个方向，模型加载后，短句通常几秒就能译完。</p>
         <p data-copy="qualityNote">报告收录了从短句到四段长文的 13 个样本。可以对照原文和模型直接给出的译文，也能看到每条的耗时和点评。</p>
         <a class="text-link" href="./report/" data-report hreflang="zh-CN"><span data-copy="reportLink">查看 13 条翻译实测</span> <span aria-hidden="true">↗</span></a>
       </div>
