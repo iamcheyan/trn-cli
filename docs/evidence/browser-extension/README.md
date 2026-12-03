@@ -1,6 +1,16 @@
 # 浏览器扩展验收截图
 
-浏览器扩展版本为 0.3.5。截图来自 Debian 13 amd64 上的隔离浏览器配置，网页翻译使用本机回环地址上的合成页面。官网截图取自当前工作树的本地草稿。复现步骤见[扩展开发说明](../../../extension/README.md)，交付状态见[发布清单](../../browser-extension-release.md)。
+截图来自 Debian 13 amd64 上的隔离浏览器配置，网页翻译使用本机回环地址上的合成页面。官网截图取自对应版本的本地草稿。复现步骤见[扩展开发说明](../../../extension/README.md)，交付状态见[发布清单](../../browser-extension-release.md)。
+
+> 通信方式已按 issue 187 从 Native Messaging 改为本机 HTTP API（`trn start`）。下文标注为“原生桥”的截图记录的是改造前的历史验收，仅作对照；当前安装与使用以[扩展说明](../../browser-extension.md)为准。
+
+## 本机 HTTP API 复验
+
+Chrome for Testing 159.0.8154.6，Debian 13 amd64。先运行 `trn start`（服务在 `http://127.0.0.1:47831`，推理在内部回环端口），再加载扩展。截图记录页面按钮、真实本机模型的译文和页面显示的模型 ID。
+
+| 截图 | 操作与实际结果 |
+| --- | --- |
+| [chrome-http-issue187.png](chrome-http-issue187.png) | 工具栏授权当前标签页，点击页面 `trn` 与 `译`，`Good morning.` 经 `POST /translate` 显示 `早上好。`，表单文字没有翻译按钮。 |
 
 ## 真实本机模型复验
 

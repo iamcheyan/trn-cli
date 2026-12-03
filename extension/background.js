@@ -2,37 +2,65 @@
 if (!globalThis.Trn) importScripts('shared.js');
 
 (() => {
-  const { api, host, languages, maxChars } = Trn;
-  const unavailable = 'Local trn bridge unavailable. Check its installation and browser registration.';
+  const { api, languages, maxChars, defaults, settings, normalizeServerUrl } = Trn;
+  const connectionHelp = 'Could not reach the local trn server. Run trn start and check the server address in settings (default http://127.0.0.1:47831).';
   const failure = (error) => ({ ok: false, error });
   const startedTabs = new Map();
 
-  function bridgeError(reply) {
-    return failure(typeof reply.error === 'string' && reply.error.trim()
-      ? reply.error.slice(0, 300) : 'The local trn bridge reported an error.');
-  }
-
-  async function capabilities() {
-    let timer;
+  async function requestJson(base, path, options, timeoutMs) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
-      const reply = await Promise.race([
-        api.runtime.sendNativeMessage(host, { op: 'capabilities' }),
-        new Promise((_, reject) => { timer = setTimeout(() => reject(new Error()), 10000); }),
-      ]);
-      if (reply?.ok === false) return bridgeError(reply);
-      if (reply?.ok !== true || reply.protocol !== 1 || typeof reply.model !== 'string' ||
-          !reply.model || reply.model.length > 128 || !Array.isArray(reply.languages) ||
-          !languages.every((lang) => reply.languages.includes(lang)) ||
-          !Number.isSafeInteger(reply.maxChars) || reply.maxChars < 1) {
-        return failure('The local trn bridge uses an incompatible protocol.');
+      const response = await fetch(`${base}${path}`, {
+        ...options, signal: controller.signal, credentials: 'omit',
+      });
+      let body;
+      try { body = await response.json(); } catch {
+        return failure(`The local trn server returned HTTP ${response.status} with an invalid response.`);
       }
-      return { ok: true, protocol: 1, model: reply.model, languages, maxChars: Math.min(maxChars, reply.maxChars) };
+      if (!response.ok || (typeof body?.error === 'string' && body.error.trim())) {
+        return failure(typeof body?.error === 'string' && body.error.trim()
+          ? body.error.slice(0, 300) : `The local trn server returned HTTP ${response.status}.`);
+      }
+      return { ok: true, body };
     } catch {
-      return failure(unavailable);
+      return failure(connectionHelp);
     } finally {
       clearTimeout(timer);
     }
   }
+
+  async function capabilities(base) {
+    const result = await requestJson(base, '/capabilities', { method: 'GET' }, 10000);
+    if (!result.ok) return result;
+    const reply = result.body;
+    if (reply?.ok !== true || reply.protocol !== 2 || typeof reply.model !== 'string' ||
+        !reply.model.trim() || reply.model.length > 128 || !Array.isArray(reply.languages) ||
+        !languages.every((lang) => reply.languages.includes(lang)) ||
+        !Number.isSafeInteger(reply.maxChars) || reply.maxChars < 1) {
+      return failure('The local trn server uses an incompatible protocol or returned invalid capabilities.');
+    }
+    return {
+      ok: true, protocol: 2, model: reply.model, service: reply.service,
+      languages, maxChars: Math.min(maxChars, reply.maxChars),
+    };
+  }
+
+  async function configuredCapabilities() {
+    try {
+      const values = await api.storage.local.get(defaults);
+      const base = settings(values).serverUrl;
+      return await capabilities(base);
+    } catch {
+      return failure('Could not load the server address from extension settings.');
+    }
+  }
+
+  api.runtime.onMessage.addListener((message, sender, respond) => {
+    if (sender.id !== api.runtime.id || sender.tab || message?.trn !== 'test-connection') return;
+    configuredCapabilities().then(respond, () => respond(failure(connectionHelp)));
+    return true;
+  });
 
   api.runtime.onConnect.addListener((client) => {
     const tabId = client.sender?.tab?.id;
@@ -44,6 +72,7 @@ if (!globalThis.Trn) importScripts('shared.js');
     let current = null;
     let pendingCapabilities = null;
     let caps;
+    let base;
 
     function respond(id, result) {
       if (closed) return;
@@ -54,7 +83,7 @@ if (!globalThis.Trn) importScripts('shared.js');
       if (closed) return;
       closed = true;
       pendingCapabilities = null;
-      current?.finish(failure('Translation canceled.'));
+      current?.cancel();
     }
 
     client.onDisconnect.addListener(close);
@@ -63,26 +92,34 @@ if (!globalThis.Trn) importScripts('shared.js');
       if (closed || typeof id !== 'string' || id.length > 40) return;
       if (message.op === 'cancel') {
         if (pendingCapabilities === id) pendingCapabilities = null;
-        if (current?.id === id) current.finish(failure('Translation canceled.'));
+        if (current?.id === id) current.cancel();
         return;
       }
       if (message.op === 'capabilities') {
         if (pendingCapabilities) {
-          respond(id, failure('A bridge check is already running.'));
+          respond(id, failure('A server check is already running.'));
           return;
         }
         pendingCapabilities = id;
-        const result = await capabilities();
-        if (closed || pendingCapabilities !== id) return;
-        pendingCapabilities = null;
-        caps = result.ok ? result : undefined;
-        respond(id, result);
+        try {
+          const values = await api.storage.local.get(defaults);
+          base = normalizeServerUrl(values.serverUrl) ?? defaults.serverUrl;
+          const result = await capabilities(base);
+          if (closed || pendingCapabilities !== id) return;
+          pendingCapabilities = null;
+          caps = result.ok ? result : undefined;
+          respond(id, result);
+        } catch {
+          if (closed || pendingCapabilities !== id) return;
+          pendingCapabilities = null;
+          caps = undefined;
+          respond(id, failure('Could not load the server address from extension settings.'));
+        }
         return;
       }
       if (message.op !== 'translate') return;
-      const { text, source, target, model } = message;
-      if (!caps || typeof text !== 'string' || !text.trim() || text.length > 2 * caps.maxChars ||
-          Array.from(text).length > caps.maxChars || model !== caps.model ||
+      const { text, source, target } = message;
+      if (!caps || typeof text !== 'string' || !text.trim() || Array.from(text).length > caps.maxChars ||
           !['auto', ...caps.languages].includes(source) || !caps.languages.includes(target)) {
         respond(id, failure('Invalid translation request.'));
         return;
@@ -91,39 +128,63 @@ if (!globalThis.Trn) importScripts('shared.js');
         respond(id, failure('A translation is already running for this tab.'));
         return;
       }
-      let native;
-      try { native = api.runtime.connectNative(host); } catch {
-        respond(id, failure(unavailable));
-        return;
-      }
-      const job = { id, finish };
+
+      const controller = new AbortController();
+      let finished = false;
+      const job = {
+        id,
+        cancel() {
+          if (finished) return;
+          controller.abort();
+          finish(failure('Translation canceled.'));
+        },
+      };
       current = job;
       startedTabs.set(tabId, job);
-      const timer = setTimeout(() => finish(failure('Local translation timed out.')), 90000);
+      const timer = setTimeout(() => {
+        if (!finished) {
+          controller.abort();
+          finish(failure('Local translation timed out. Check that the trn server is running.'));
+        }
+      }, 90000);
 
       function finish(result) {
-        if (current !== job) return;
-        current = null;
-        startedTabs.delete(tabId);
+        if (finished) return;
+        finished = true;
+        if (current === job) current = null;
+        if (startedTabs.get(tabId) === job) startedTabs.delete(tabId);
         clearTimeout(timer);
-        try { native.disconnect(); } catch { /* Already disconnected. */ }
         respond(id, result);
       }
 
-      native.onMessage.addListener((reply) => {
-        if (reply?.ok === false) finish(bridgeError(reply));
-        else if (reply?.ok === true && typeof reply.text === 'string' && reply.text.trim() &&
-                 reply.text.length <= 32768 && reply.model === model) {
-          finish({ ok: true, text: reply.text, model });
-        } else finish(failure('Invalid translation response from the local bridge.'));
-      });
-      native.onDisconnect.addListener(() => {
-        // Reading lastError prevents an unchecked runtime error on Chromium.
-        void api.runtime.lastError;
-        finish(failure(unavailable));
-      });
-      try { native.postMessage({ op: 'translate', text, source, target, model }); } catch {
-        finish(failure(unavailable));
+      try {
+        const response = await fetch(`${base}/translate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, source_lang: source, target_lang: target }),
+          signal: controller.signal,
+          credentials: 'omit',
+        });
+        let body;
+        try { body = await response.json(); } catch {
+          finish(failure(`The local trn server returned HTTP ${response.status} with an invalid response.`));
+          return;
+        }
+        if (!response.ok || (typeof body?.error === 'string' && body.error.trim())) {
+          finish(failure(typeof body?.error === 'string' && body.error.trim()
+            ? body.error.slice(0, 300) : `The local trn server returned HTTP ${response.status}.`));
+          return;
+        }
+        if (typeof body?.translation !== 'string' || !body.translation.trim() ||
+            body.translation.length > 32768 || typeof body.model !== 'string' || body.model !== caps.model) {
+          finish(failure('The local trn server returned an invalid translation response.'));
+          return;
+        }
+        finish({ ok: true, text: body.translation, model: body.model });
+      } catch {
+        if (!finished) finish(failure(connectionHelp));
+      } finally {
+        clearTimeout(timer);
       }
     });
   });

@@ -212,9 +212,6 @@ def run(zip_path, root):
     for key in ('WAYLAND_DISPLAY', 'MOZ_HEADLESS', 'SESSION_MANAGER'):
         env.pop(key, None)
 
-    subprocess.run([sys.executable, str(bundle / 'install-browser-host.py'), '--browser', 'firefox',
-                    '--extension-id', ADDON_ID, '--binary', str(bundle / 'trn'),
-                    '--root', str(test_home)], env=env, check=True, timeout=10)
     (profile / 'user.js').write_text('''
 user_pref("marionette.port", 0);
 user_pref("browser.shell.checkDefaultBrowser", false);

@@ -17,6 +17,9 @@ The developer packager cross-compiles the Go binary for the requested target. A 
 
 ## Local verification record
 
+- Communication now uses a loopback HTTP API served by `trn start` (default `http://127.0.0.1:47831`, automatic port fallback). Requests from web-page origins are rejected with 403; only extension origins receive CORS headers. Chrome for Testing 159 and Edge 142 translated through the API with the real model, and Firefox 140 ESR passed with the packaged ZIP.
+- The Native Messaging bridge, its tests and `install-browser-host.py` were removed; developer ZIPs now ship the extension directory, the `trn` binary, `INSTALL.md` and `LICENSE`.
+
 - Debian amd64, Edge 142.0.3595.94. The unmodified manifest loaded in an isolated profile. Opening the toolbar Extensions menu and selecting trn granted access to the fixture tab. The packaged workflow still needs exact-archive validation. The staged build and real native bridge translated `Good morning.` to `早上好。`.
 - Debian amd64, Firefox ESR 140.16.0. The original developer ZIP with SHA-256 `d3806b57989e8d96694663d3539be5756ae695a7facbe781095795cb771da1c3` loaded temporarily and used its bundled bridge. The real TranslateGemma 4B inference returned `早上好。` for `Good morning.` in 22.16 seconds. The local trace recorded one completion and two capability queries.
 - Local package outputs are in `dist/browser-rebuild/` for Linux amd64, Windows amd64, and macOS arm64. Nine ZIP checksums and the ELF, PE, and Mach-O executable formats were checked. The Windows and macOS artifacts require native installation testing. The original tested Linux ZIPs remain in `dist/browser/`.

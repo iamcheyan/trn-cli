@@ -2,6 +2,7 @@
   const { api, defaults, settings } = Trn;
   const fields = Object.keys(defaults);
   const toggle = document.getElementById('toggle');
+  const testConnection = document.getElementById('testConnection');
   const status = document.getElementById('status');
   const inputs = fields.map((field) => document.getElementById(field));
   const guidance = status.textContent;
@@ -14,14 +15,40 @@
 
   for (const input of inputs) {
     input.addEventListener('change', async () => {
+      const value = input.id === 'serverUrl' ? Trn.normalizeServerUrl(input.value) : input.value;
+      if (input.id === 'serverUrl' && !value) {
+        status.textContent = '请输入有效的本机 HTTP 地址，例如 http://127.0.0.1:47831。仅支持 localhost、127.0.0.1 或 [::1]，不能包含路径。';
+        return;
+      }
       try {
-        await api.storage.local.set({ [input.id]: input.value });
+        if (input.id === 'serverUrl') input.value = value;
+        await api.storage.local.set({ [input.id]: value });
         status.textContent = guidance;
       } catch {
         status.textContent = 'Could not save the setting.';
       }
     });
   }
+
+  testConnection.addEventListener('click', async () => {
+    const serverUrl = Trn.normalizeServerUrl(document.getElementById('serverUrl').value);
+    if (!serverUrl) {
+      status.textContent = '请输入有效的本机 HTTP 地址，例如 http://127.0.0.1:47831。仅支持 localhost、127.0.0.1 或 [::1]，不能包含路径。';
+      return;
+    }
+    testConnection.disabled = true;
+    status.textContent = '正在连接本地 trn 服务…';
+    try {
+      document.getElementById('serverUrl').value = serverUrl;
+      await api.storage.local.set({ serverUrl });
+      const reply = await api.runtime.sendMessage({ trn: 'test-connection' });
+      status.textContent = reply?.ok ? `连接成功 · 模型：${reply.model}` : reply?.error || '连接测试失败。';
+    } catch {
+      status.textContent = '连接测试失败。请运行 trn start，并检查设置中的服务地址（默认 http://127.0.0.1:47831）。';
+    } finally {
+      testConnection.disabled = false;
+    }
+  });
 
   toggle.addEventListener('click', async () => {
     toggle.disabled = true;

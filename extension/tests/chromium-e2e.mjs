@@ -1,6 +1,7 @@
 // Linux only. Run inside xvfb-run with Node 22+ and xdotool.
 // Edge uses X11 toolbar coordinates. Use a 1280x800 or larger virtual screen.
-// Usage: node extension/tests/chromium-e2e.mjs chrome|edge /path/to/browser /path/to/trn
+// Usage: node extension/tests/chromium-e2e.mjs chrome|edge /path/to/browser
+// Requires a running local translation API (trn start) on the configured base URL.
 // Optional: TRN_E2E_CONFIG=/path/to/config.json (copied into the temporary XDG config),
 // TRN_E2E_EXPECT_MODEL=canonical-model-id, TRN_E2E_SCREENSHOT=/path/to/result.png.
 // Native host settings such as TRN_MODEL_PATH, TRN_PYTHON, and TRN_PORT are inherited.
@@ -15,9 +16,9 @@ import { join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 
-const [variant, executable, bridge] = process.argv.slice(2);
-assert.ok(['chrome', 'edge'].includes(variant) && executable && bridge,
-  'Usage: chromium-e2e.mjs chrome|edge /path/to/browser /path/to/trn');
+const [variant, executable] = process.argv.slice(2);
+assert.ok(['chrome', 'edge'].includes(variant) && executable,
+  'Usage: chromium-e2e.mjs chrome|edge /path/to/browser');
 const { TRN_E2E_CONFIG: selection, TRN_E2E_EXPECT_MODEL: expectedModel,
   TRN_E2E_SCREENSHOT: screenshot } = process.env;
 const repo = fileURLToPath(new URL('../../', import.meta.url));
@@ -84,8 +85,9 @@ try {
   execFileSync('python3', [join(repo, 'extension/build.py'), variant, '--out', dir]);
   const manifestPath = join(staged, 'manifest.json');
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
-  assert.deepEqual(manifest.permissions, ['activeTab', 'scripting', 'storage', 'nativeMessaging']);
-  assert.ok(!manifest.host_permissions && !manifest.optional_host_permissions && !manifest.content_scripts);
+  assert.deepEqual(manifest.permissions, ['activeTab', 'scripting', 'storage']);
+  assert.deepEqual(manifest.host_permissions, ['http://127.0.0.1/*', 'http://localhost/*', 'http://[::1]/*']);
+  assert.ok(!manifest.optional_host_permissions && !manifest.content_scripts);
   if (variant === 'chrome') {
     // This test-only shortcut invokes the real toolbar action and grants activeTab.
     manifest.commands = { _execute_action: { suggested_key: { default: 'Ctrl+Shift+Y' } } };
@@ -121,19 +123,6 @@ try {
     .replace(/[0-9a-f]/g, (digit) => String.fromCharCode(97 + Number.parseInt(digit, 16)));
   await until('the extension worker', async () => (await targets()).find((target) =>
     target.type === 'service_worker' && target.url === `chrome-extension://${extensionId}/background.js`));
-  const registration = execFileSync('python3', [join(repo, 'scripts/install-browser-host.py'), '--browser', variant,
-    '--extension-id', extensionId, '--binary', resolve(bridge), '--root', dir], { encoding: 'utf8' }).trim();
-  if (variant === 'chrome') {
-    for (const brand of ['chromium', 'google-chrome-for-testing']) {
-      const nativeDir = join(config, brand, 'NativeMessagingHosts');
-      mkdirSync(nativeDir, { recursive: true });
-      copyFileSync(registration, join(nativeDir, 'com.trn.bridge.json'));
-    }
-  }
-  // Some Chromium builds look relative to the custom user-data-dir.
-  mkdirSync(join(profile, 'NativeMessagingHosts'), { recursive: true });
-  copyFileSync(registration, join(profile, 'NativeMessagingHosts', 'com.trn.bridge.json'));
-
   const page = await attach(await until('the test page', async () => (await targets()).find((target) => target.url === pageUrl)));
   const popupUrl = `chrome-extension://${extensionId}/popup.html`;
   const browserTarget = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json();
@@ -178,6 +167,9 @@ try {
     assert.ok(!status.includes('does not allow') && !status.includes('Could not'), status);
     return evaluate(page, `!!document.querySelector('trn-local-translation')`);
   });
+  // Edge keeps the toolbar popup target attached; closing it through CDP is
+  // reliable on both browsers.
+  await browserCdp('Target.closeTarget', { targetId: popupTarget.targetId }).catch(() => {});
   execFileSync('xdotool', ['key', 'Escape']);
   await until('the toolbar popup to close', async () => {
     const { targetInfos } = await browserCdp('Target.getTargets', { filter: [{}] });
@@ -222,7 +214,7 @@ try {
   assert.match(text, /[\u3400-\u9fff]/);
   const modelNotice = notice(nodes);
   if (expectedModel) assert.equal(modelNotice, `Local model: ${expectedModel}`, 'Unexpected page model notice');
-  console.log(`${browserTarget.Browser} translated through the native bridge: ${text}`);
+  console.log(`${browserTarget.Browser} translated through the local HTTP API: ${text}`);
   if (modelNotice) console.log(modelNotice);
   if (screenshot) {
     const { data } = await page('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });

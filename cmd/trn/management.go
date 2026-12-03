@@ -4,9 +4,11 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"net"
 	"os"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 )
 
@@ -180,9 +182,6 @@ func runManagement(command string, args []string) error {
 		case "remove":
 			return removeModel(key)
 		case "start":
-			if _, ok := nllbModels[key]; ok {
-				return errors.New("NLLB 按次运行，无需 trn start；请直接翻译")
-			}
 			return startServer(key)
 		}
 	}
@@ -197,10 +196,14 @@ func runManagement(command string, args []string) error {
 			fmt.Printf("%s: %s (%q)\n", key, modelName(key), modelPath(key))
 		}
 	case "status":
-		if healthy() {
-			fmt.Println("本地 Gemma 服务正在运行")
-		} else {
-			fmt.Println("本地 Gemma 服务未运行")
+		state, err := readRuntime()
+		if err != nil || !apiHealthy() {
+			fmt.Println("本地翻译服务未运行")
+			return nil
+		}
+		fmt.Printf("本地翻译服务正在运行：http://%s\n模型：%s\n", net.JoinHostPort(state.Host, strconv.Itoa(state.Port)), state.Model)
+		if state.LlamaPort != 0 {
+			fmt.Printf("推理端口（内部）：%d\n", state.LlamaPort)
 		}
 	case "stop":
 		return stopServer()
@@ -239,7 +242,7 @@ func removeModel(key string) error {
 		return err
 	}
 	defer unlock()
-	if _, gemma := models[key]; gemma && serverModel() == key && healthy() {
+	if state, err := readRuntime(); err == nil && state.Model == key && apiHealthy() {
 		if err := stopServer(); err != nil {
 			return err
 		}

@@ -15,9 +15,10 @@ def manifest(browser):
     result = {
         'manifest_version': 3,
         'name': 'trn Local Translate',
-        'description': 'Translate visible page text with the local trn bridge.',
+        'description': 'Translate visible page text with the local trn HTTP service.',
         'version': (HERE.parent / 'VERSION').read_text().strip(),
-        'permissions': ['activeTab', 'scripting', 'storage', 'nativeMessaging'],
+        'permissions': ['activeTab', 'scripting', 'storage'],
+        'host_permissions': ['http://127.0.0.1/*', 'http://localhost/*', 'http://[::1]/*'],
         'action': {'default_popup': 'popup.html', 'default_title': 'trn Local Translate'},
     }
     if browser == 'firefox':

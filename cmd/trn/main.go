@@ -7,6 +7,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"os"
 	"os/exec"
@@ -14,6 +15,7 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 )
 
@@ -33,18 +35,14 @@ var models = map[string]model{
 }
 
 func main() {
-	args := os.Args[1:]
-	if strings.TrimSuffix(filepath.Base(os.Args[0]), ".exe") == "trn-browser-host" {
-		args = []string{"browser-host"}
-	}
-	if err := run(args); err != nil {
+	if err := run(os.Args[1:]); err != nil {
 		fmt.Fprintln(os.Stderr, "错误：", err)
 		os.Exit(1)
 	}
 }
 func run(args []string) error {
-	if len(args) > 0 && args[0] == "browser-host" {
-		return runBrowserBridge(os.Stdin, os.Stdout)
+	if len(args) > 0 && args[0] == "serve" {
+		return runServe(args[1:])
 	}
 	if len(args) > 0 && args[0] == "update" {
 		return runUpdate(args[1:])
@@ -168,8 +166,15 @@ func run(args []string) error {
 			return err
 		}
 	} else {
-		if err := startServer(key); err != nil {
-			return err
+		if state, err := readRuntime(); err == nil && state.Model != key {
+			// The saved selection changed; restart the service on the new model.
+			if err := startServer(key); err != nil {
+				return err
+			}
+		} else if !llamaHealthy() {
+			if err := startServer(key); err != nil {
+				return err
+			}
 		}
 		out, err = translateLong(text, *source, *target)
 		if err != nil {
@@ -201,80 +206,71 @@ func cacheRoot() string {
 	h, _ := os.UserHomeDir()
 	return filepath.Join(h, ".cache", "trn", "models")
 }
-func serverAddr() string {
-	if p := os.Getenv("TRN_PORT"); p != "" {
-		return host + ":" + p
-	}
-	return host + ":" + port
-}
-func healthy() bool {
-	c := http.Client{Timeout: 700 * time.Millisecond}
-	r, e := c.Get("http://" + serverAddr() + "/health")
-	if e != nil {
+func llamaHealthy() bool {
+	client := http.Client{Timeout: 700 * time.Millisecond}
+	resp, err := client.Get("http://" + llamaAddr() + "/health")
+	if err != nil {
 		return false
 	}
-	defer r.Body.Close()
-	return r.StatusCode == 200
+	defer resp.Body.Close()
+	return resp.StatusCode == http.StatusOK
 }
+
+// startServer makes sure the local HTTP API and its inference backend are
+// running for the selected model. The API is the only endpoint the browser
+// extension uses; llama-server stays on an internal loopback port.
 func startServer(key string) error {
-	bin, e := ensureRuntime()
-	if e != nil {
-		return e
-	}
-	running := healthy()
-	if running && serverModel() == key && os.Getenv("TRN_MODEL_PATH") == "" {
-		return nil
-	}
-	path, e := ensureModel(key)
-	if e != nil {
-		return e
-	}
-	if running {
-		if e := stopServer(); e != nil {
-			return e
+	if state, err := readRuntime(); err == nil && apiHealthy() {
+		if state.Model == key {
+			fmt.Printf("本地翻译服务已在运行：http://%s\n", net.JoinHostPort(state.Host, strconv.Itoa(state.Port)))
+			return nil
 		}
-		for i := 0; i < 40 && healthy(); i++ {
+		fmt.Printf("切换模型：%s → %s\n", state.Model, key)
+		if err := stopServer(); err != nil {
+			return err
+		}
+		for i := 0; i < 40 && apiHealthy(); i++ {
 			time.Sleep(100 * time.Millisecond)
 		}
-		if healthy() {
-			return errors.New("旧模型服务未能停止；请运行 trn stop 后重试")
+		if apiHealthy() {
+			return errors.New("旧翻译服务未能停止；请运行 trn stop 后重试")
 		}
 	}
-	threads := runtime.NumCPU()
-	if threads > 8 {
-		threads = 8
-	}
-	listenPort := serverAddr()[strings.LastIndex(serverAddr(), ":")+1:]
-	cmd := exec.Command(bin, "--host", host, "--port", listenPort, "--model", path, "--ctx-size", "4096", "--threads", fmt.Sprint(threads), "--jinja")
-	cmd.Stdin = nil
-	cmd.Dir = filepath.Dir(bin)
-	cmd.Env = append(os.Environ(), runtimeLibraryEnv(filepath.Dir(bin))...)
-	logDir := modelCacheDir(key)
-	if err := os.MkdirAll(logDir, 0700); err != nil {
+	if _, err := ensureModel(key); err != nil {
 		return err
 	}
-	logPath := filepath.Join(logDir, "server.log")
-	log, _ := os.OpenFile(logPath, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0600)
-	if log != nil {
-		defer log.Close()
-		cmd.Stdout = log
-		cmd.Stderr = log
+	executable, err := os.Executable()
+	if err != nil {
+		return err
 	}
+	if err := os.MkdirAll(cacheRoot(), 0700); err != nil {
+		return err
+	}
+	logPath := filepath.Join(cacheRoot(), "api.log")
+	log, err := os.OpenFile(logPath, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0600)
+	if err != nil {
+		return err
+	}
+	defer log.Close()
+	cmd := exec.Command(executable, "serve", "--model", key)
+	cmd.Stdin = nil
+	cmd.Stdout = log
+	cmd.Stderr = log
 	setDetached(cmd)
-	if e = cmd.Start(); e != nil {
-		return e
+	if err := cmd.Start(); err != nil {
+		return err
 	}
-	pidPath := filepath.Join(cacheRoot(), "server.pid")
-	_ = os.WriteFile(pidPath, []byte(fmt.Sprint(cmd.Process.Pid)), 0600)
-	_ = os.WriteFile(filepath.Join(cacheRoot(), "server.profile"), []byte(key), 0600)
 	go cmd.Wait()
 	for i := 0; i < 600; i++ {
-		if healthy() {
+		if apiHealthy() {
+			if state, err := readRuntime(); err == nil {
+				fmt.Printf("本地翻译服务：http://%s\n", net.JoinHostPort(state.Host, strconv.Itoa(state.Port)))
+			}
 			return nil
 		}
 		time.Sleep(500 * time.Millisecond)
 	}
-	return fmt.Errorf("等待 llama-server 启动超时；查看 %s", logPath)
+	return fmt.Errorf("等待本地翻译服务启动超时；查看 %s", logPath)
 }
 
 type completionMessage struct {
@@ -309,7 +305,7 @@ func translate(text, source, target string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	req, err := http.NewRequest("POST", "http://"+serverAddr()+"/v1/chat/completions", bytes.NewReader(body))
+	req, err := http.NewRequest("POST", "http://"+llamaAddr()+"/v1/chat/completions", bytes.NewReader(body))
 	if err != nil {
 		return "", err
 	}
@@ -342,24 +338,32 @@ func translate(text, source, target string) (string, error) {
 	return strings.TrimSpace(value.Choices[0].Message.Content), nil
 }
 func stopServer() error {
-	b, e := os.ReadFile(filepath.Join(cacheRoot(), "server.pid"))
-	if e != nil {
+	state, err := readRuntime()
+	if err != nil {
 		fmt.Println("本地服务未运行")
 		return nil
 	}
-	pid, e := strconv.Atoi(strings.TrimSpace(string(b)))
-	if e != nil {
-		return fmt.Errorf("本地服务 PID 文件无效：%w", e)
+	if err := terminatePID(state.Pid); err != nil {
+		return err
 	}
-	process, e := os.FindProcess(pid)
-	if e != nil {
-		return e
+	for i := 0; i < 50 && apiHealthy(); i++ {
+		time.Sleep(100 * time.Millisecond)
 	}
-	if e = process.Kill(); e != nil && !errors.Is(e, os.ErrProcessDone) {
-		return e
+	_ = os.Remove(runtimePath())
+	fmt.Println("已停止本地翻译服务")
+	return nil
+}
+
+func terminatePID(pid int) error {
+	process, err := os.FindProcess(pid)
+	if err != nil {
+		return err
 	}
-	_ = os.Remove(filepath.Join(cacheRoot(), "server.pid"))
-	fmt.Println("已停止本地模型服务")
+	if err := process.Signal(syscall.SIGTERM); err != nil {
+		if err := process.Kill(); err != nil && !errors.Is(err, os.ErrProcessDone) {
+			return err
+		}
+	}
 	return nil
 }
 

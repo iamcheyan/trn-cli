@@ -69,7 +69,7 @@
   function button(label, className, click) {
     const el = element('button', className, label);
     el.type = 'button';
-    // Page scripts can lay out the host but cannot trigger a native request with synthetic clicks.
+    // Page scripts can lay out the host but cannot trigger a server request with synthetic clicks.
     el.addEventListener('click', (event) => { if (event.isTrusted) click(); });
     return el;
   }
@@ -297,7 +297,7 @@
     run.observer.observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true });
     refresh();
     if (session !== run) return;
-    setNotice('Connecting to the local trn bridge…');
+    setNotice('Connecting to the local trn server…');
     const caps = await request(run, { op: 'capabilities' });
     if (session !== run) return;
     if (!caps.ok) {
@@ -324,7 +324,7 @@
         continue;
       }
       renderEntry(entry, 'working');
-      const reply = await request(run, { op: 'translate', text: entry.text, source, target, model: caps.model }, entry);
+      const reply = await request(run, { op: 'translate', text: entry.text, source, target }, entry);
       refresh();
       if (session !== run) return;
       if (entry.invalid) continue;
@@ -351,7 +351,7 @@
     const next = { ...prefs };
     for (const key of Object.keys(defaults)) if (changes[key]) next[key] = changes[key].newValue;
     const updated = settings(next);
-    if (['source', 'target', 'mode'].some((key) => prefs[key] !== updated[key])) stopSession();
+    if (['source', 'target', 'mode', 'serverUrl'].some((key) => prefs[key] !== updated[key])) stopSession();
     prefs = updated;
     if (ui) ui.edge.dataset.edge = prefs.edge;
   });

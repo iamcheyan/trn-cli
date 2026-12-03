@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build local developer-install ZIP files without contacting any release service."""
+"""Build browser-extension ZIPs with the matching trn binary (HTTP API mode)."""
 import argparse
 import hashlib
 import os
@@ -44,7 +44,6 @@ def main():
                 for file in sorted((stage / browser).iterdir()):
                     add_file(z, file, 'extension/' + file.name)
                 add_file(z, binary, binary.name, executable=True)
-                add_file(z, REPO / 'scripts/install-browser-host.py', 'install-browser-host.py')
                 add_file(z, REPO / 'docs/browser-extension.md', 'INSTALL.md')
                 add_file(z, REPO / 'LICENSE', 'LICENSE')
             with ZipFile(archive) as z:
