@@ -95,6 +95,9 @@ figcaption { margin-top: 16px; color: var(--muted); font-size: .82rem; }
 .package strong { font-size: .9rem; overflow-wrap: anywhere; }
 .package span:not(.arrow) { grid-row: 2; color: var(--muted); font: .7rem/1.3 var(--mono); }
 .arrow { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+.extension-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; gap: 4px 12px; padding-block: 12px; border-bottom: 1px solid var(--rule); }
+.extension-row p { color: var(--muted); font-size: .9rem; }
+.extension-row .extension-status { color: var(--accent); font-weight: 700; }
 
 .steps { counter-reset: step; list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
 .steps li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 12px; padding-block: 16px; border-bottom: 1px solid var(--rule); }
@@ -138,6 +141,7 @@ figcaption { margin-top: 16px; color: var(--muted); font-size: .82rem; }
   .actions { margin-top: 19px; }
   .platform { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .platform > div { grid-column: 1 / -1; }
+  .extension-row { grid-template-columns: minmax(0, 1fr); }
   .model-grid { grid-template-columns: minmax(0, 1fr); }
   .model + .model { border-top: 0; }
   .steps li { grid-template-columns: 1.4rem minmax(0, 1fr); gap: 8px; }

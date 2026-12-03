@@ -2,16 +2,18 @@
 
 **简体中文** · [English](guide.en.md) · [日本語](guide.ja.md)
 
-`trn` 是一个在本机运行的中文、日语、英语翻译 CLI。发行版是单个可执行文件，不要求安装 Go、Python、llama.cpp、编译器或 API Key。第一次翻译时，它会自动下载并验证所需文件；之后可以离线翻译。
+`trn` 是一个在本机运行的中文、日语、英语翻译 CLI。发行版是单个可执行文件，默认 TranslateGemma 后端不要求预装 Go、Python、llama.cpp 或编译器。第一次翻译时，它会自动下载并验证所需文件；之后可以离线翻译，无需 API Key。
 
-- 当前版本：[`0.3.5`](../VERSION)
-- [下载页](https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.5)
+本指南适用于已发布的 v0.3.5 之后的当前开发构建。v0.3.5 发布包支持 TranslateGemma；模型 ID、保存模型选择和 NLLB 在开发构建中可用。
+
+- [发布版本文件 `VERSION`](../VERSION)
+- [下载已发布的 v0.3.5](https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.5)
 - [中英日实测报告](translation-report-0.3.2.md)
 - [项目网站](https://trn.iamcheyan.com/)
 
 ## 1. 安装
 
-打开发布页，按操作系统和 CPU 架构下载资产：
+要使用开发构建，请安装 Go 1.24 或更高版本，在仓库根目录运行 `go build -o trn ./cmd/trn`。Windows 上将输出参数改为 `-o trn.exe`。运行下文示例前，将开发版可执行文件所在目录放在 `PATH` 首位。可用 `trn -v` 确认可执行文件路径。如需已发布的 v0.3.5，请按系统和 CPU 架构下载对应的发布包。
 
 | 系统 | 架构 | 下载文件 |
 |---|---|---|
@@ -24,7 +26,7 @@
 
 下载对应压缩包，解压后运行其中的 `trn`（Windows 为 `trn.exe`）。建议把可执行文件放到 `PATH` 中的目录，方便从任意目录调用。每个压缩包都有对应的 `.SHA256SUMS` 校验文件。可用 Linux 的 `sha256sum`、macOS 的 `shasum -a 256` 或 PowerShell 的 `Get-FileHash -Algorithm SHA256` 计算压缩包的 SHA-256，再与校验文件比对。
 
-Linux 当前构建要求 glibc 2.34 或更新版本（例如 Debian 12、Ubuntu 22.04）。
+Linux 上的 TranslateGemma 运行时要求 glibc 2.34 或更新版本（例如 Debian 12、Ubuntu 22.04）。
 
 ### 更新程序
 
@@ -45,7 +47,7 @@ trn update          # 下载并更新当前的 trn 或 trn.exe
 trn -t ja "今天工作完成了"
 ```
 
-程序自动完成以下步骤：
+使用默认的 `gemma-4b` 时，程序自动完成以下步骤：
 
 1. 下载与当前系统匹配的 llama.cpp CPU 推理运行时（约 13–25 MB）。
 2. 下载默认的 TranslateGemma 4B Q4_K_M 模型（约 2.49 GB）。
@@ -53,7 +55,7 @@ trn -t ja "今天工作完成了"
 
 文件保存在用户缓存目录，不会放进当前工作目录：默认 `~/.cache/trn/models/`；Windows 默认 `%LOCALAPPDATA%\trn\models\`。下载需要访问 GitHub 和 Hugging Face，耗时取决于网速。模型和运行时只需准备一次，后续命令复用缓存。第一次启动还需要加载模型，CPU 较慢的电脑可能等待数十秒。
 
-缓存完成后可断开网络继续翻译。输入文本只发送给本机 `127.0.0.1` 上的推理服务，不会上传到项目服务器或云端 API。
+缓存完成后可断开网络继续翻译。TranslateGemma 输入文本只发送给本机 `127.0.0.1` 上的推理服务，不会上传到项目服务器或云端 API。
 
 ## 3. 常用命令
 
@@ -66,25 +68,30 @@ trn --from ja -t zh "お先に失礼します。"
 trn --from en -t zh --file article.txt
 cat article.txt | trn --from zh -t en
 
-# 使用质量档 12B；文件约 7.30 GB，需更多内存，CPU 推理更慢
-trn --quality -t ja --file letter.txt
+# 交互选择模型，或直接选择 12B
+trn -model
+trn -model gemma-12b         # 也可写成 trn -model=gemma-12b
 
-# 预先下载默认模型；可选 --quality
-trn download
-trn download --quality
-
-# 查看模型缓存、服务状态；停止服务以释放内存
+# 查看模型和缓存路径；-v 只查看本地元数据，不下载
 trn models
+trn -v
+
+# 准备当前选择，或指定模型预下载（不切换选择）
+trn download
+trn download -model nllb-600m
+
+# 删除当前模型缓存，或指定要删除的模型
+trn remove
+trn remove -model nllb-600m
+
+# 启动选定的 Gemma 服务或指定 Gemma
+trn start
+trn start -model gemma-4b
 trn status
 trn stop
-
-# 删除默认模型缓存；添加 --quality 选择 12B
-trn remove
-trn remove --quality
-
-# 显示版本
-trn version
 ```
+
+不带 ID 的 `trn -model` 会通过 CLI 标准输入提示，在终端输入模型旁边的数字。无论通过编号还是 ID 选择，都只有模型准备成功后才保存选择。选择模型和 `download` 只准备模型文件及运行环境。Gemma 服务在翻译时自动启动，也可用 `trn start` 手动启动。`start`、`status`、`stop` 只管理 Gemma 服务。
 
 ### 参数
 
@@ -93,35 +100,61 @@ trn version
 | `-t` | 必填的目标语言：`zh`、`ja` 或 `en` |
 | `--from` | 可选源语言：`zh`、`ja` 或 `en`。未指定时按字符启发式检测；混合文本建议明确指定 |
 | `--file` | 从 UTF-8 文本文件读取输入 |
-| `--quality` | 选择 TranslateGemma 12B Q4_K_M；默认是 4B |
-| `--fast` | 显式选择默认 4B 模型 |
 | `--no-kana` | 日语目标不添加假名读音 |
 
 目标语言为日语时，默认会在译文汉字后标注假名；`--no-kana` 可关闭。终端支持颜色时，读音以灰色显示。
 
 ## 4. 模型选择和硬件
 
-| 档位 | 模型文件大小 | 用途和代价 |
-|---|---:|---|
-| 默认 | TranslateGemma 4B Q4_K_M，约 2.49 GB | 一般 CPU 使用；首选档。实际内存占用高于文件大小 |
-| `--quality` | TranslateGemma 12B Q4_K_M，约 7.30 GB | 上下文较复杂时可试；加载更慢、占用更多内存，不保证每条都更好 |
+| 模型 ID | 模型 | 用途和代价 |
+|---|---|---|
+| `gemma-4b`（默认） | TranslateGemma 4B Q4_K_M，约 2.49 GB | 一般 CPU 使用；首选档。实际内存占用高于文件大小 |
+| `gemma-12b` | TranslateGemma 12B Q4_K_M，约 7.30 GB | 上下文较复杂时可试；加载更慢、占用更多内存，不保证每条都更好 |
+| `nllb-600m` | NLLB-200 distilled 600M，CTranslate2 INT8，约 0.63 GB | 草译 |
+| `nllb-1.3b` | NLLB-200 distilled 1.3B，CTranslate2 INT8，约 1.39 GB | 草译 |
 
-模型下载大小不是内存需求。运行期间还需要模型运行时、上下文和操作系统使用的内存；不要只凭模型文件大小判断能否运行。`trn stop` 可停止常驻服务并释放其内存。
+模型下载大小不是内存需求。运行期间还需要模型运行时、上下文和操作系统使用的内存；不要只凭模型文件大小判断能否运行。`trn stop` 可停止 Gemma 常驻服务并释放其内存。NLLB 每次翻译在本机离线运行，不使用后台服务。
+
+### 安装 NLLB 依赖
+
+联网时创建 Python 3 虚拟环境，安装 CTranslate2 和 SentencePiece。每次打开要使用 NLLB 的终端时，将 `TRN_PYTHON` 设为虚拟环境 Python 解释器的绝对路径。
+
+Linux 或 macOS（Bash 或 Zsh）
+
+```sh
+python3 -m venv "$HOME/.venvs/trn-nllb"
+. "$HOME/.venvs/trn-nllb/bin/activate"
+python -m pip install ctranslate2==4.9.1 sentencepiece==0.2.1
+export TRN_PYTHON="$HOME/.venvs/trn-nllb/bin/python"
+```
+
+Windows（PowerShell）
+
+```powershell
+python -m venv "$env:USERPROFILE\.venvs\trn-nllb"
+$env:TRN_PYTHON = "$env:USERPROFILE\.venvs\trn-nllb\Scripts\python.exe"
+& $env:TRN_PYTHON -m pip install ctranslate2==4.9.1 sentencepiece==0.2.1
+```
+
+保持联网，运行 `trn -model nllb-600m` 或 `trn -model nllb-1.3b` 准备并选定模型。之后可直接运行翻译命令，无需 `trn start`。
 
 ## 5. 离线准备
 
-在仍可联网时运行 `trn download`；若要用 12B，再运行 `trn download --quality`。等下载命令提示推理运行时就绪、模型已校验后，即可断网使用。用 `trn models` 查看预期的缓存路径。下载若中断，可重新运行同一命令；下载器会验证已完成文件，损坏文件不会被当作有效模型使用。
+联网时运行 `trn download` 准备当前模型；也可运行 `trn download -model gemma-12b` 预备 12B 而不切换选择。等模型准备并校验完成后即可断网。NLLB 还需要提前准备 Python 依赖（见[安装 NLLB 依赖](#安装-nllb-依赖)）。用 `trn models` 查看缓存路径。下载中断可重试同一命令。
 
 注意：更换机器、用户账户或 `XDG_CACHE_HOME` 后，缓存位置也会改变，需要重新下载或复制缓存文件。Windows 未设置 `XDG_CACHE_HOME` 时，默认使用 `%LOCALAPPDATA%`。
 
 ## 6. 配置
 
+当前选择保存在 `$XDG_CONFIG_HOME/trn/config.json`；未设置该变量时，使用 `os.UserConfigDir()`（Linux 通常为 `~/.config`、macOS 为 `~/Library/Application Support`、Windows 为 `%APPDATA%`），并追加 `trn/config.json`。没有已保存配置时，旧环境变量 `TRN_MODEL=fast|quality` 分别回退为 `gemma-4b` 或 `gemma-12b`；都未设置则默认 `gemma-4b`。Gemma 继续使用模型缓存根目录下的 `fast/` 和 `quality/`。NLLB 使用同一根目录下的 `nllb-600m/` 和 `nllb-1.3b/`。
+
 | 环境变量 | 用途 |
 |---|---|
 | `XDG_CACHE_HOME` | 指定缓存根目录；模型位于其下 `trn/models/` |
 | `TRN_RUNTIME_DIR` | 指定自动下载的 llama.cpp 运行时目录；默认位于用户缓存目录 |
-| `TRN_PORT` | 更改本机服务端口；翻译、`start`、`status` 和 `stop` 必须使用同一个值 |
-| `TRN_MODEL_PATH` | 高级选项：覆盖选中档位的模型文件路径。必须是匹配档位的模型；不应指向个人文件目录 |
+| `TRN_PORT` | 更改 Gemma 本机服务端口；Gemma 翻译、`start`、`status` 和 `stop` 必须使用同一个值 |
+| `TRN_MODEL_PATH` | 高级覆盖：Gemma 指向已有的 GGUF 文件，NLLB 指向包含所需模型文件的已有目录。文件必须通过所选模型的校验。设置此覆盖时禁止运行 `trn remove` |
+| `TRN_PYTHON` | NLLB 虚拟环境的 Python 解释器绝对路径。Linux/macOS 使用 `bin/python`，Windows 使用 `Scripts/python.exe` |
 | `TRN_LLAMA_SERVER` | 使用已存在的 llama.cpp server 可执行文件，适用于高级用户 |
 
 ## 7. 源语言检测
@@ -133,11 +166,13 @@ trn version
 - **首次翻译长时间没有返回：**首次需要下载约 2.5 GB 模型并加载到内存。查看网络、磁盘空间和服务日志；等待模型首次加载完成。
 - **模型下载失败：**确认可访问 GitHub 与 Hugging Face，再运行 `trn download` 重试。企业代理如有 CA 错误，应安装组织提供的根证书；不要通过关闭证书校验来规避。
 - **端口冲突或服务无响应：**运行 `trn status`；如果服务状态不一致，尝试 `trn stop` 后重新运行翻译命令。检查 `TRN_PORT` 是否在相关命令间保持一致。
-- **内存不足：**停止服务，确认已缓存的是 4B 默认档；不要选择 `--quality` 的 12B。
+- **内存不足：**停止 Gemma 服务，并运行 `trn -model gemma-4b` 切换到较小模型。
 - **译文语言错误：**显式设置 `--from` 和 `-t`。0.3.1-go 曾有中文目标可能回英文的问题，现已在 0.3.2-go 修复。可用 `trn --from ja -t zh "お先に失礼します。"` 检查。
 - **文字识别正确但译文不准确：**模型可能遗漏语气、时间、金额、否定或条件。请对照原文审阅；报告记录了短句、长句和段落中的实测问题。
 
 ## 9. 模型与许可证
+
+NLLB 权重采用 [CC-BY-NC-4.0](https://creativecommons.org/licenses/by-nc/4.0/)（仅限非商业用途）。NLLB 仅建议用于草译，请对照原文审阅。
 
 CLI 源码使用 [MIT 许可证](../LICENSE)。TranslateGemma 权重采用 Google Gemma 使用条款及相关政策，**不因 CLI 的 MIT 许可而变成 MIT**。模型文件不会随二进制发布，而是从固定来源下载并通过 SHA-256 校验。源代码中的模型仓库、修订号和校验值见 [`cmd/trn/main.go`](../cmd/trn/main.go)；运行时清单见 [`cmd/trn/runtime.go`](../cmd/trn/runtime.go)。使用权重前请查看 [Gemma 条款](https://ai.google.dev/gemma/terms)和[禁止使用政策](https://ai.google.dev/gemma/prohibited_use_policy)。
 

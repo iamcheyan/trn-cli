@@ -13,12 +13,12 @@ CPU-only comparison on an Intel Core i5-1155G7, four logical cores, Debian, 16 G
 | TranslateGemma 4B Q4_K_M | 2.49 GB | 4.45 GiB | Usually fluent across all directions; one earlier English→Japanese sample dropped an explicit “Thank you” | 112 s; preserved all four stages, numbers, and rollback/retention constraints | **Balanced default** |
 | TranslateGemma 12B Q4_K_M | 7.30 GB | 10.7 GiB | Best phrasing in the directly compared office and polite examples | 8 min 14 s; very accurate | Optional quality profile; too slow and memory-heavy as default |
 | M2M100 418M CTranslate2 INT8 | 0.49 GB | 0.89 GiB for single-input run; 1.19 GiB in sentence-batched run | 0.36–1.11 s, but terminology and fluency errors | 10.58 s whole paragraph; sentence chunking took 8.48 s and removed repeated paragraphs, but still mistranslated terms | Optional low-memory draft mode; not suitable for unchecked long text |
-| NLLB-200 distilled 600M INT8 | 0.63 GB | 1.37 GiB | 0.5–1.1 s | 34.95 s; repeated and omitted process details | Rejected |
-| NLLB-200 distilled 1.3B INT8 | 1.38 GB | 2.40 GiB | 0.9–1.7 s; one English→Chinese output was incomplete | 46.84 s; repeated and omitted details | Rejected |
+| NLLB-200 distilled 600M INT8 | 0.63 GB | 1.37 GiB | 0.5–1.1 s | 34.95 s; repeated and omitted process details | Draft option in the development build (`nllb-600m`) |
+| NLLB-200 distilled 1.3B INT8 | 1.38 GB | 2.40 GiB | 0.9–1.7 s; one English→Chinese output was incomplete | 46.84 s; repeated and omitted details | Draft option in the development build (`nllb-1.3b`) |
 | Qwen3.5 4B Q4_K_M | 2.89 GB | Not retained | Plain generic prompt produced a long reasoning trace and no translation within 128 output tokens; about 25 s | Not tested | Rejected from this comparison; not tuned with its own template controls |
 | OPUS-MT TC-BIG zh→ja CT2 float16 | 0.42 GB | 0.56 GiB | Output was mostly unknown tokens with the attempted SentencePiece/CT2 path | Not tested | Rejected; conversion/tokenizer path was not reliable enough |
 
-The CTranslate2 candidates used `ctranslate2 4.9.1`, SentencePiece, CPU int8, and four intra-op threads. NLLB uses CC-BY-NC-4.0; it is only a comparison here and is not shipped by trn-cli. M2M100 is MIT-licensed. TranslateGemma uses Google's Gemma Terms.
+The historical CTranslate2 runs used `ctranslate2 4.9.1`, SentencePiece, CPU INT8 and four intra-op threads. The current development build after v0.3.5 supports both NLLB models for offline one-shot drafts and keeps `gemma-4b` as the default. The table records historical weight sizes. For current download sizes and Python setup, see the [user guide](../docs/guide.en.md#4-models-and-hardware). NLLB weights are licensed under CC-BY-NC-4.0. M2M100 is MIT-licensed. TranslateGemma uses Google's Gemma Terms.
 
 ## Six-direction M2M100 sample
 
@@ -33,7 +33,7 @@ M2M100 is the most memory-efficient candidate measured. Its short outputs were f
 | en → zh | Could you hold off on deleting the backup until we confirm the migration completed successfully? | 您能否停止删除备份,直到我们确认移民成功完成? |
 | en → ja | Thank you for taking the time to review the draft. I have incorporated your comments and attached the revised version. | プロジェクトを検討する時間を費やしてくださったことに感謝します. コメントを挿入し、改訂されたバージョンを追加しました。 |
 
-This makes `--small` the lowest-memory option, but not a reliable translation mode: the actual CLI also translated `お先に失礼します` as `首先,我对不起。`, changing the meaning. Sentence splitting reduced repetition on long text, yet it did not fix terms such as “checksum” or “time zone.”
+This made the historical Python CLI’s `--small` the lowest-memory option in this comparison, but not a reliable translation mode: that CLI also translated `お先に失礼します` as `首先,我对不起。`, changing the meaning. Sentence splitting reduced repetition on long text, yet it did not fix terms such as “checksum” or “time zone.”
 
 ## TranslateGemma quality comparison
 
@@ -54,4 +54,4 @@ The input is [`long_zh.txt`](long_zh.txt). It includes four migration stages, da
 
 The 4B model kept each of those constraints in this single long sample and completed in 112 seconds at about 4.45 GiB RSS. It is the default because it gives a useful local quality level on this four-core computer while using much less memory and time than 12B. The 12B option remains available explicitly for users who prefer its extra phrasing quality and have enough memory.
 
-`small` gives the lowest measured resident memory, but its long-text output is not reliable. Do not use it for legal, medical, financial, operational, or otherwise consequential text without reviewing the result. No model in this test can replace human review.
+M2M100 gave the lowest measured resident memory, but its long-text output was not reliable. The tested NLLB variants also repeated or omitted details in the long sample. Do not use it for legal, medical, financial, operational, or otherwise consequential text without reviewing the result. No model in this test can replace human review.

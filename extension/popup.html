@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>trn Local Translate</title>
+  <link rel="stylesheet" href="popup.css">
+  <script defer src="shared.js"></script>
+  <script defer src="popup.js"></script>
+</head>
+<body>
+  <header><h1>trn <span>Local Translate</span></h1></header>
+  <main>
+    <div class="settings">
+      <label>Source
+        <select id="source">
+          <option value="auto">Auto-detect</option><option value="zh">中文</option>
+          <option value="ja">日本語</option><option value="en">English</option>
+        </select>
+      </label>
+      <label>Target
+        <select id="target">
+          <option value="zh">中文</option><option value="ja">日本語</option><option value="en">English</option>
+        </select>
+      </label>
+      <label>Text units
+        <select id="mode"><option value="paragraph">Paragraphs</option><option value="sentence">Sentences</option></select>
+      </label>
+      <label>Button position
+        <select id="edge">
+          <option value="right">Right</option><option value="left">Left</option>
+          <option value="top">Top</option><option value="bottom">Bottom</option>
+        </select>
+      </label>
+    </div>
+    <button id="toggle" disabled>Enable on this tab</button>
+    <p id="status" role="status">Click the page-edge button to translate visible text on this computer.</p>
+  </main>
+</body>
+</html>

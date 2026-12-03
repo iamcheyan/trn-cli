@@ -2,15 +2,17 @@
 
 [简体中文](guide.zh-CN.md) · **English** · [日本語](guide.ja.md)
 
-`trn` is a command-line tool for translating between Chinese, Japanese and English on your own computer. It ships as a single executable. You can run it without installing Go, Python, llama.cpp or a compiler, and it needs no API key. The first translation downloads and verifies the runtime and model. Once those are cached, you can translate offline.
+`trn` is a command-line tool for translating between Chinese, Japanese and English on your own computer. It ships as a single executable. The default TranslateGemma backend needs no preinstalled Go, Python, llama.cpp or compiler. Its first translation downloads and verifies the runtime and model. Once those are cached, you can translate offline without an API key.
 
-- [Current version (`VERSION`)](../VERSION)
-- [Download v0.3.5](https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.5)
+This guide covers the current development build after v0.3.5. The published v0.3.5 archives include TranslateGemma but predate model IDs, saved model selection and NLLB support.
+
+- [Release version file (`VERSION`)](../VERSION)
+- [Download the published v0.3.5](https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.5)
 - [Translation test report (Chinese)](translation-report-0.3.2.md)
 
 ## 1. Install
 
-On the release page, pick the archive that matches your operating system and CPU:
+To try the development build, run `go build -o trn ./cmd/trn` from the repository root with Go 1.24 or later. On Windows, use `-o trn.exe`. Put the directory containing the development binary first on your `PATH` before running the examples. Run `trn -v` to confirm the executable path. For the published v0.3.5, choose the archive for your system and CPU.
 
 | OS | Architecture | Archive |
 |---|---|---|
@@ -23,7 +25,7 @@ On the release page, pick the archive that matches your operating system and CPU
 
 Extract the archive and run `trn` (`trn.exe` on Windows). Put the executable in a directory on your `PATH` to run it from anywhere. The release includes a matching `.SHA256SUMS` file for each archive. Compare its SHA-256 hash with the output of `sha256sum` on Linux, `shasum -a 256` on macOS, or `Get-FileHash -Algorithm SHA256` in PowerShell, passing the archive filename to the command.
 
-Linux binaries require glibc 2.34 or later. Debian 12 and Ubuntu 22.04 meet this requirement.
+The Linux TranslateGemma runtime requires glibc 2.34 or later. Debian 12 and Ubuntu 22.04 meet this requirement.
 
 ### Update trn
 
@@ -44,11 +46,11 @@ Run a translation while connected to the internet:
 trn -t ja "今天工作完成了"
 ```
 
-`trn` downloads the llama.cpp CPU inference runtime for your platform (about 13–25 MB) and the default TranslateGemma 4B Q4_K_M model (about 2.49 GB). It verifies the expected sizes and SHA-256 hashes, then starts the local model service and translates your text.
+With the default `gemma-4b`, `trn` downloads the llama.cpp CPU inference runtime for your platform (about 13–25 MB) and the TranslateGemma 4B Q4_K_M model (about 2.49 GB). It verifies the expected sizes and SHA-256 hashes, then starts the local model service and translates your text.
 
 The default model cache is `~/.cache/trn/models/` or `%LOCALAPPDATA%\trn\models\` on Windows. Downloads require access to GitHub and Hugging Face. Later commands reuse the cached files. Starting the service also requires loading the model into memory, which may take tens of seconds on a slower CPU.
 
-Once the cache is ready, you can disconnect and continue translating. Your text goes only to the inference service on `127.0.0.1`.
+Once the cache is ready, you can disconnect and continue translating. With TranslateGemma, your text goes only to the inference service on `127.0.0.1`.
 
 ## 3. Common commands
 
@@ -61,25 +63,30 @@ trn --from ja -t zh "お先に失礼します。"
 trn --from en -t zh --file article.txt
 cat article.txt | trn --from zh -t en
 
-# Use the 12B model
-trn --quality -t ja --file letter.txt
+# Select a model interactively, or select the 12B model directly
+trn -model
+trn -model gemma-12b          # Equivalent: trn -model=gemma-12b
 
-# Prepare either model ahead of time
-trn download
-trn download --quality
-
-# See model cache paths, check the service and free its memory
+# List models and cache paths, or show local metadata without downloading
 trn models
+trn -v
+
+# Prepare the selected model or an explicit model without changing the selection
+trn download
+trn download -model nllb-600m
+
+# Remove the selected model's cache or the cache for an explicit ID
+trn remove
+trn remove -model nllb-600m
+
+# Start the selected Gemma model or an explicit Gemma model
+trn start
+trn start -model gemma-4b
 trn status
 trn stop
-
-# Remove the cached 4B or 12B file, respectively
-trn remove
-trn remove --quality
-
-# Show the CLI version
-trn version
 ```
+
+Without an ID, `trn -model` uses the CLI’s standard-input prompt in the terminal: enter the number next to the model you want. The selection is saved only after model preparation succeeds, whether you enter a number or pass an ID. Selecting or downloading a model prepares its files and runtime without starting a service. Gemma starts automatically on translation or explicitly via `trn start`. `status` and `stop` manage only the Gemma service; NLLB does not start one.
 
 ### Translation options
 
@@ -88,35 +95,61 @@ trn version
 | `-t` | Required target language: `zh`, `ja` or `en`. |
 | `--from` | Optional source language: `zh`, `ja` or `en`. Set this explicitly for mixed-language input. |
 | `--file` | Read text from a UTF-8 file. |
-| `--fast` | Use TranslateGemma 4B Q4_K_M, the default model. |
-| `--quality` | Use TranslateGemma 12B Q4_K_M. |
 | `--no-kana` | Omit kana readings in Japanese output. |
 
 Japanese output includes kana readings after kanji by default. Supported terminals display readings in gray. Use `--no-kana` for plain output.
 
 ## 4. Models and hardware
 
-| Profile | Model download size | Notes |
+| Model ID | Model | Notes |
 |---|---|---|
-| Default (`--fast`) | TranslateGemma 4B Q4_K_M, about 2.49 GB | Start here for general CPU use. |
-| `--quality` | TranslateGemma 12B Q4_K_M, about 7.30 GB | Try it for more complex text. It is slower on the CPU, uses more RAM and can still make errors. |
+| `gemma-4b` (default) | TranslateGemma 4B Q4_K_M, about 2.49 GB | Start here for general CPU use. |
+| `gemma-12b` | TranslateGemma 12B Q4_K_M, about 7.30 GB | Try it for more complex text. It is slower on the CPU, uses more RAM and can still make errors. |
+| `nllb-600m` | NLLB-200 distilled 600M, CTranslate2 INT8, about 0.63 GB | Draft translation. |
+| `nllb-1.3b` | NLLB-200 distilled 1.3B, CTranslate2 INT8, about 1.39 GB | Draft translation. |
 
-Allow additional RAM for the inference runtime, the translation context and your operating system. `trn stop` shuts down the model service and releases its memory.
+Allow additional RAM for the inference runtime, the translation context and your operating system. `trn stop` shuts down the Gemma service and releases its memory. Once set up, NLLB runs locally in a new process for each translation without a background service.
+
+### Set up NLLB
+
+While online, create a Python 3 virtual environment and install CTranslate2 and SentencePiece. Keep `TRN_PYTHON` set to the absolute path to the venv interpreter in every shell where you use NLLB.
+
+Linux or macOS (Bash or Zsh):
+
+```sh
+python3 -m venv "$HOME/.venvs/trn-nllb"
+. "$HOME/.venvs/trn-nllb/bin/activate"
+python -m pip install ctranslate2==4.9.1 sentencepiece==0.2.1
+export TRN_PYTHON="$HOME/.venvs/trn-nllb/bin/python"
+```
+
+Windows (PowerShell):
+
+```powershell
+python -m venv "$env:USERPROFILE\.venvs\trn-nllb"
+$env:TRN_PYTHON = "$env:USERPROFILE\.venvs\trn-nllb\Scripts\python.exe"
+& $env:TRN_PYTHON -m pip install ctranslate2==4.9.1 sentencepiece==0.2.1
+```
+
+Run `trn -model nllb-600m` (or `trn -model nllb-1.3b`) while online to prepare and select it. Then run a translation as usual, without `trn start`.
 
 ## 5. Prepare for offline use
 
-Run `trn download` while online for the default model. If you intend to use 12B, also run `trn download --quality`. Wait for the command to report that the runtime is ready and the model passed verification. Use `trn models` to see the expected cache paths. If a download is interrupted, rerun the same command. Files must pass verification before use.
+While online, run `trn download` for the selected model or `trn download -model gemma-12b` to prepare 12B without switching. Wait for preparation and verification to finish. For NLLB, the Python dependencies must also be ready before going offline (see [Set up NLLB](#set-up-nllb)). Use `trn models` to see the cache paths. If a download is interrupted, rerun the same command.
 
 After switching computers or user accounts, or changing `XDG_CACHE_HOME`, prepare the cache again or copy the cached files to the corresponding location. Windows uses `%LOCALAPPDATA%` by default unless `XDG_CACHE_HOME` is set.
 
 ## 6. Configuration
 
+The model selection is saved to `$XDG_CONFIG_HOME/trn/config.json` when set, otherwise under `os.UserConfigDir()` (`~/.config` on Linux, `~/Library/Application Support` on macOS, `%APPDATA%` on Windows), with `trn/config.json` appended. With no saved config, the legacy `TRN_MODEL=fast|quality` setting maps to `gemma-4b` or `gemma-12b`, respectively. If neither is set, `gemma-4b` is the default. The Gemma cache directories remain `fast/` and `quality/` under the model cache root. NLLB uses `nllb-600m/` and `nllb-1.3b/` under the same root.
+
 | Environment variable | Purpose |
 |---|---|
 | `XDG_CACHE_HOME` | Set the cache root. Models go under `trn/models/` within it. |
 | `TRN_RUNTIME_DIR` | Choose where to store the downloaded llama.cpp runtime. The default is under your user cache directory. |
-| `TRN_PORT` | Set the local inference port. Use the same value for translation and the `start`, `status` and `stop` commands. |
-| `TRN_MODEL_PATH` | Override the model file path. Provide a model that matches the selected profile and keep unrelated files out of this path. |
+| `TRN_PORT` | Set the local Gemma inference port. Use the same value for Gemma translation, `start`, `status` and `stop`. |
+| `TRN_MODEL_PATH` | Advanced override: point to an existing GGUF file for Gemma or a directory containing the required NLLB files. The files must pass verification for the selected model. `trn remove` is not allowed while this override is set. |
+| `TRN_PYTHON` | Absolute path to the NLLB venv interpreter (`bin/python` on Linux/macOS or `Scripts/python.exe` on Windows). |
 | `TRN_LLAMA_SERVER` | Use an existing llama.cpp server executable. |
 
 ## 7. Source language detection
@@ -128,13 +161,15 @@ By default, `trn` uses character-based rules. Kana letters (including half-width
 - **The first translation is taking a long time.** The default model requires a download of about 2.49 GB before loading into memory. Check network access, free disk space and the local service log if startup fails.
 - **The download failed.** Check access to GitHub and Hugging Face, then retry `trn download`. If a corporate proxy causes certificate errors, install the trusted CA certificate provided by your organization and keep certificate checks enabled.
 - **The local service is unresponsive or the port is in use.** Run `trn status`, then try `trn stop` and retry the translation. If you change `TRN_PORT`, use the same value for all commands.
-- **The machine is running out of memory.** Stop the service and use the default 4B profile instead of `--quality`.
+- **The machine is running out of memory.** Stop the Gemma service and switch to `gemma-4b` using `trn -model gemma-4b`.
 - **The output is in the wrong language.** Set `--from` and `-t` explicitly. The bug that could return English with a Chinese target in `0.3.1-go` was fixed in `0.3.2-go`. Try `trn --from ja -t zh "お先に失礼します。"` to check.
 - **The language is right but the meaning is off.** Compare the translation with the source, especially tone, dates, amounts, negation and conditions.
 
 ## 9. Models and licenses
 
-The CLI source uses the [MIT License](../LICENSE). TranslateGemma weights are distributed separately under the [Gemma Terms of Use](https://ai.google.dev/gemma/terms) and [Prohibited Use Policy](https://ai.google.dev/gemma/prohibited_use_policy). `trn` downloads the weights from pinned revisions and verifies their SHA-256 hashes. For the model sources and checksums, see [`cmd/trn/main.go`](../cmd/trn/main.go). For the runtime manifest, see [`cmd/trn/runtime.go`](../cmd/trn/runtime.go).
+The CLI source uses the [MIT License](../LICENSE). TranslateGemma weights are distributed separately under the [Gemma Terms of Use](https://ai.google.dev/gemma/terms) and [Prohibited Use Policy](https://ai.google.dev/gemma/prohibited_use_policy). `trn` downloads the weights from pinned revisions and verifies their SHA-256 hashes. For model sources and checksums, see [`cmd/trn/main.go`](../cmd/trn/main.go) and [`cmd/trn/nllb.go`](../cmd/trn/nllb.go). For the runtime manifest, see [`cmd/trn/runtime.go`](../cmd/trn/runtime.go).
+
+NLLB weights are licensed under [CC-BY-NC-4.0](https://creativecommons.org/licenses/by-nc/4.0/) (noncommercial use only). Use NLLB for drafts and review its output against the source.
 
 ## 10. Translation test report
 

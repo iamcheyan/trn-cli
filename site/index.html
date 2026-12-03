@@ -18,8 +18,8 @@
   <link rel="icon" type="image/svg+xml" sizes="any" href="./mark.svg?v=3">
   <script src="./theme.js?v=3"></script>
   <link rel="stylesheet" href="./palette.css?v=3">
-  <link rel="stylesheet" href="./style.css?v=3">
-  <script src="./language.js?v=6" defer></script>
+  <link rel="stylesheet" href="./style.css?v=4">
+  <script src="./language.js?v=9" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#main" data-copy="skip">跳到正文</a>
@@ -27,6 +27,7 @@
     <a class="brand" href="#top"><img src="./mark.svg?v=3" width="32" height="32" alt="">trn-cli</a>
     <nav class="main-nav" aria-label="主导航" data-copy="nav" data-attr="aria-label">
       <a href="#download" data-copy="download">下载</a>
+      <a href="#browser-extension" data-copy="extensionNav">浏览器扩展</a>
       <a href="#start" data-copy="start">上手</a>
       <a href="#models" data-copy="models">模型</a>
       <a href="./report/" hreflang="zh-CN"><span data-copy="report">实测报告</span><span aria-hidden="true">↗</span></a>
@@ -79,7 +80,7 @@
       <div class="section-intro">
         <p class="eyebrow"><span aria-hidden="true">01 / </span><span data-copy="download">下载</span></p>
         <h2 id="download-title" data-copy="downloadTitle">下载 trn</h2>
-        <p data-copy="downloadIntro">预发行 v0.3.5。安装包约 14–15 MB，包含一个可执行文件，不含模型。</p>
+        <p data-copy="downloadIntro">已发布的 v0.3.5 安装包约 14–15 MB，包含一个可执行文件，不含模型。下方的模型选择命令和 NLLB 需要从源码构建当前开发版。</p>
         <a class="text-link" href="https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.5"><span data-copy="releaseNotes">发布说明与 SHA-256</span> <span aria-hidden="true">↗</span></a>
       </div>
       <div class="downloads">
@@ -102,6 +103,44 @@
       </div>
     </section>
 
+    <section class="section split" id="browser-extension" aria-labelledby="browser-extension-title">
+      <div class="section-intro">
+        <p class="eyebrow" data-copy="extensionDesktop">仅限桌面浏览器</p>
+        <h2 id="browser-extension-title" data-copy="extensionTitle">浏览器扩展下载</h2>
+        <p data-copy="extensionIntro">扩展包尚未发布。扩展通过原生桥连接浏览器所在电脑上运行的 trn 翻译服务。</p>
+      </div>
+      <div class="downloads">
+        <article class="extension-row" aria-labelledby="extension-chrome">
+          <h3 id="extension-chrome">Chrome</h3>
+          <div>
+            <p class="extension-status" data-copy="extensionDev">开发包未发布</p>
+            <p data-copy="extensionChromium">开发用 ZIP 解压后可在开发者模式加载。商店版尚未上架。</p>
+          </div>
+        </article>
+        <article class="extension-row" aria-labelledby="extension-edge">
+          <h3 id="extension-edge">Edge</h3>
+          <div>
+            <p class="extension-status" data-copy="extensionDev">开发包未发布</p>
+            <p data-copy="extensionChromium">开发用 ZIP 解压后可在开发者模式加载。商店版尚未上架。</p>
+          </div>
+        </article>
+        <article class="extension-row" aria-labelledby="extension-firefox">
+          <h3 id="extension-firefox">Firefox</h3>
+          <div>
+            <p class="extension-status" data-copy="extensionFirefoxStatus">签名版待发布</p>
+            <p data-copy="extensionFirefox">开发包只能临时加载。常规安装需要 Mozilla 签名的 XPI。</p>
+          </div>
+        </article>
+        <article class="extension-row" aria-labelledby="extension-safari">
+          <h3 id="extension-safari">Safari</h3>
+          <div>
+            <p class="extension-status" data-copy="extensionSafariStatus">暂无安装包</p>
+            <p data-copy="extensionSafari">仍需在 macOS 上用 Xcode 构建容器应用、签名并验证安装。</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
     <section class="section split" id="start" aria-labelledby="start-title">
       <div class="section-intro">
         <p class="eyebrow"><span aria-hidden="true">02 / </span><span data-copy="start">上手</span></p>
@@ -109,9 +148,9 @@
         <p data-copy="startIntro">用 -t zh、-t ja 或 -t en 选择输出语言。遇到混合文本或只有汉字的日文，建议用 --from 明确指定源语言。</p>
       </div>
       <ol class="steps" role="list">
-        <li><div><h3 data-copy="step1">解压到 PATH</h3><p data-copy="step1Body">将 trn（Windows 上是 trn.exe）放进 PATH 中的目录。不用预装 Go、Python 或 llama.cpp。</p></div></li>
-        <li><div><h3 data-copy="step2">联网准备运行时和模型</h3><p data-copy="step2Body">首次翻译会从 GitHub 和 Hugging Face 下载约 13–25 MB 的 CPU 推理运行时和所选模型，并验证大小和 SHA-256。也可以用这条命令提前下载默认档：</p><pre class="command"><code>trn download</code></pre></div></li>
-        <li><div><h3 data-copy="step3">缓存就绪后断网翻译</h3><p data-copy="step3Body">文本只发给本机的回环服务。可直接输入文字，或用 --file 读取 UTF-8 文本：</p><pre class="command"><code>trn --from ja -t zh <span lang="ja">"お先に失礼します。"</span>
+        <li><div><h3 data-copy="step1">解压到 PATH</h3><p data-copy="step1Body">将 trn（Windows 上是 trn.exe）放进 PATH 中的目录。使用默认 TranslateGemma 时，不用预装 Go、Python 或 llama.cpp。</p></div></li>
+        <li><div><h3 data-copy="step2">联网准备运行时和模型</h3><p data-copy="step2Body">首次使用 TranslateGemma 时，会从 GitHub 和 Hugging Face 下载约 13–25 MB 的 CPU 推理运行时和模型，并验证大小和 SHA-256。也可以提前准备模型：</p><pre class="command"><code>trn download</code></pre></div></li>
+        <li><div><h3 data-copy="step3">缓存就绪后断网翻译</h3><p data-copy="step3Body">TranslateGemma 的输入只发给本机的回环服务。可直接输入文字，或用 --file 读取 UTF-8 文本：</p><pre class="command"><code>trn --from ja -t zh <span lang="ja">"お先に失礼します。"</span>
 trn --from zh -t en --file notes.txt</code></pre></div></li>
       </ol>
     </section>
@@ -120,24 +159,26 @@ trn --from zh -t en --file notes.txt</code></pre></div></li>
       <div class="section-intro">
         <p class="eyebrow"><span aria-hidden="true">03 / </span><span data-copy="models">模型</span></p>
         <h2 id="models-title" data-copy="modelsTitle">先从 4B 开始</h2>
-        <p data-copy="modelsIntro">两档都用 CPU 推理。下列数值是模型下载大小，不是最低内存要求；还要为上下文、运行时和系统留出空间。</p>
+        <p data-copy="modelsIntro">下列两个 TranslateGemma 模型都用 CPU 推理。下列数值是模型下载大小，不是最低内存要求；还要为上下文、运行时和系统留出空间。</p>
       </div>
       <div>
         <div class="model-grid">
           <article class="model">
-            <p class="eyebrow"><span data-copy="default">默认档</span> · <code>--fast</code></p>
+            <p class="eyebrow"><span data-copy="default">默认档</span> · <code>gemma-4b</code></p>
             <h3>TranslateGemma 4B</h3>
             <p class="capacity">2.49 <span>GB</span></p>
             <p class="model-copy" data-copy="fast">Q4_K_M，适合日常草译。Go 版曾在一台 16 GiB 内存的 Debian 电脑上完成六个方向的实测。</p>
           </article>
           <article class="model">
-            <p class="eyebrow"><span data-copy="optional">可选档</span> · <code>--quality</code></p>
+            <p class="eyebrow"><span data-copy="optional">可选档</span> · <code>gemma-12b</code></p>
             <h3>TranslateGemma 12B</h3>
             <p class="capacity">7.30 <span>GB</span></p>
             <p class="model-copy" data-copy="large">Q4_K_M，需要更多内存，CPU 推理更慢，不保证每条更准。此前 Python 版实测模型进程约占 10.7 GiB，16 GB 主机余量偏紧。</p>
           </article>
         </div>
-        <p class="note" data-copy="modelNote">离线前用 trn download --quality 另行准备 12B。trn stop 可停止常驻模型服务，释放内存。</p>
+        <p class="note" data-copy="modelNote">Gemma 服务在翻译时自动启动。trn stop 可停止服务并释放内存。</p>
+        <p class="note" data-copy="modelSelection">在 v0.3.5 之后的当前开发构建中，trn models 列出模型。运行 trn -model 并按提示输入编号，或用 trn -model gemma-12b 指定 ID。模型准备成功后才保存选择。</p>
+        <p class="note" data-copy="nllbNote">开发构建支持 nllb-600m（约 0.63 GB）和 nllb-1.3b（约 1.39 GB），采用 CC-BY-NC-4.0，适合非商业草译。NLLB 使用 CTranslate2 INT8 单次离线推理。Python 虚拟环境和 TRN_PYTHON 的设置步骤见使用说明。</p>
       </div>
     </section>
 

@@ -1,27 +1,27 @@
 # trn-cli — 离线中英日翻译
 
-`trn` 是一个面向终端的本地翻译工具，支持中文、日语和英语互译。当前主线使用 Go 构建的单文件程序：下载后即可运行；首次翻译时自动获取推理运行时和模型，并校验文件大小与 SHA-256。准备完成后，翻译在本机运行，不需要 API Key，也不需要联网。
+`trn` 是一个面向终端的本地翻译工具，支持中文、日语和英语互译。当前主线使用 Go 构建的单文件程序：下载后即可运行；TranslateGemma 首次翻译时自动获取推理运行时和模型，并校验文件大小与 SHA-256。准备完成后，翻译在本机运行，不需要 API Key，也不需要联网。
 
-**当前版本：`0.3.5`**（见 [`VERSION`](VERSION)，程序运行 `trn version` 也会显示）。发布包适用于 Linux、macOS、Windows 的 amd64 和 arm64。
+**已发布版本 `v0.3.5`** 提供 Linux、macOS、Windows 的 amd64 和 arm64 安装包。本文的模型管理命令和 NLLB 用法适用于 v0.3.5 之后的当前开发构建。
 
-[下载最新版](https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.5) · [翻译质量实测](docs/translation-report-0.3.2.md) · [项目网站](https://trn.iamcheyan.com/)
+[下载已发布的 v0.3.5](https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.5) · [翻译质量实测](docs/translation-report-0.3.2.md) · [项目网站](https://trn.iamcheyan.com/)
 
 使用指南：[简体中文](docs/guide.zh-CN.md) · [English](docs/guide.en.md) · [日本語](docs/guide.ja.md)
 
 ## 快速开始
 
-1. 从 [v0.3.5 发布页](https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.5) 下载与你的系统、处理器架构对应的压缩包，解压并运行 `trn`。Linux/macOS 可将二进制放入 PATH；Windows 将 `trn.exe` 放入 PATH。
+1. 从 [v0.3.5 发布页](https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.5) 下载与你的系统、处理器架构对应的压缩包，解压后将 `trn`（Windows 上为 `trn.exe`）所在的目录加入 `PATH`。若需使用下文的模型管理命令或 NLLB，请先按[使用说明](docs/guide.zh-CN.md#1-安装)构建开发版。
 2. 第一次执行翻译时保持联网。程序会自动下载约 13–25 MB 的 CPU 推理运行时和默认的 TranslateGemma 4B Q4_K_M 模型（约 2.49 GB），然后校验并启动。模型只下载一次。
 3. 后续可以断网使用：
 
 ```sh
 trn -t ja "今天工作完成了"
 trn --from ja -t zh "お先に失礼します。"
-trn --quality -t en --file article.txt
+trn -t en --file article.txt
 cat article.txt | trn -t ja
 ```
 
-默认模型是 4B，适合一般 CPU 和 16–32 GB 内存。`--quality` 使用约 7.30 GB 的 12B 模型，翻译速度更慢、内存需求更高。详细安装、命令、缓存、离线准备和排错步骤见[使用说明](docs/guide.zh-CN.md)。
+默认模型是 4B，适合一般 CPU 和 16–32 GB 内存。12B 模型约 7.30 GB，翻译速度更慢、内存需求更高。当前模型选择和管理命令见[使用说明](docs/guide.zh-CN.md)。
 
 ## 更新程序
 
@@ -31,6 +31,27 @@ trn update          # 从 GitHub 下载、校验并替换当前程序
 ```
 
 `trn update` 从 `0.3.3-go` 开始提供。更早的版本需先手动下载并解压一次。更新需要联网和安装目录的写权限；不会自动提权，也不会改动模型缓存。详见[更新说明](docs/guide.zh-CN.md#更新程序)。
+
+## 开发构建的模型管理命令
+
+```sh
+trn -model                   # 在终端按提示输入模型编号
+trn -model gemma-12b         # 准备成功后保存选择；也可写 -model=gemma-12b
+trn models
+trn -v                       # 本地元数据，不联网
+trn download
+trn download -model nllb-600m
+trn remove                   # 移除当前选定模型
+trn remove -model gemma-12b
+trn start                    # 启动当前 Gemma 模型的服务
+trn start -model gemma-4b    # 或指定 Gemma 模型
+trn stop
+trn status
+```
+
+`trn stop` 和 `trn status` 只管理 Gemma 服务。模型 ID：`gemma-4b`（默认）、`gemma-12b`、`nllb-600m`、`nllb-1.3b`。配置写入 `$XDG_CONFIG_HOME/trn/config.json`，未设置时使用 `os.UserConfigDir`（macOS Application Support、Windows AppData）；旧 `TRN_MODEL=fast|quality` 仅在没有已保存配置时作为回退。模型缓存路径保持不变。高级 `TRN_MODEL_PATH` 仅接受已存在且验证过的文件或目录；设置覆盖时禁止 `remove`。
+
+NLLB 模型文件总大小约为 0.63 GB 和 1.39 GB，采用 CC-BY-NC-4.0，适合非商业草译。翻译时使用 CTranslate2 INT8 在本机单次运行。先在 Python 虚拟环境中运行 `python -m pip install ctranslate2==4.9.1 sentencepiece==0.2.1`，再将 `TRN_PYTHON` 设为该环境的 `bin/python` 或 `Scripts/python.exe` 的绝对路径。完整命令见[安装 NLLB 依赖](docs/guide.zh-CN.md#安装-nllb-依赖)。
 
 ## 重要说明
 

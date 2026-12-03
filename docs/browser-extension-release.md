@@ -1,0 +1,32 @@
+# Browser extension release checklist
+
+**Local draft. Publication decision: no-go.** The site shows status only. The project owner must approve each browser, platform and distribution channel before publication. See the current development installation guide for existing evidence. [Browser extension guide](./browser-extension.md)
+
+## Asset inventory
+
+| Asset | Intended use and current boundary |
+| --- | --- |
+| `trn-extension-<version>-<browser>-<os>-<arch>-dev.zip` | Local developer bundles for `chrome`, `edge` and `firefox`. The script targets `linux`, `darwin` and `windows` on `amd64` and `arm64`. Each ZIP contains `extension/`, the matching `trn` or `trn.exe` with the native bridge, `install-browser-host.py`, `INSTALL.md` and `LICENSE`. Chrome and Edge load the unpacked directory in developer mode. Firefox loads it temporarily and loses it on restart. |
+| `SHA256SUMS-<os>-<arch>` | Generated alongside the three developer ZIPs for one target. Publish hashes for the exact bytes approved for distribution, including any separately shipped native installer or signed download. |
+| Chrome Web Store and Edge Add-ons submission ZIPs | Separate channel artifacts. The owner must confirm store-assigned IDs, permissions, privacy disclosures and a compatible native-host installation path. A listing is ready to link only after approval and a public install check. |
+| Mozilla-signed Firefox `.xpi` | Choose AMO listing or Mozilla-signed unlisted distribution. Preserve the Gecko ID and verify normal install, restart persistence and updates with the signed package and matching native host. |
+| Safari macOS container app with Safari Web Extension | No current package. Build the container and native messaging integration in Xcode on macOS. For direct distribution, verify Developer ID signing, notarization and Gatekeeper on the final package. For Mac App Store distribution, verify the signed build and approved listing. |
+| Native bridge distribution and release notes | Provide a validated bridge and registration or installer for every advertised target. Document minimum browser and compatible trn versions, OS and CPU, Python requirements if using the registration script, setup and removal, permissions, known limitations and the checksums. |
+
+The developer packager cross-compiles the Go binary for the requested target. A successful cross-build or SHA-256 match verifies build output or file integrity only. Record native installation evidence separately. Browser package signing and native code signing are separate requirements. On macOS and Windows, record the native signature status and verify the intended distribution path under default OS protections, including Gatekeeper or SmartScreen behavior as applicable. Apply and verify native installer or binary signatures required by the chosen channel.
+
+## Local verification record
+
+- Debian amd64, Edge 142.0.3595.94. The unmodified manifest loaded in an isolated profile. Opening the toolbar Extensions menu and selecting trn granted access to the fixture tab. The packaged workflow still needs exact-archive validation. The staged build and real native bridge translated `Good morning.` to `早上好。`.
+- Debian amd64, Firefox ESR 140.16.0. The original developer ZIP with SHA-256 `d3806b57989e8d96694663d3539be5756ae695a7facbe781095795cb771da1c3` loaded temporarily and used its bundled bridge. The real TranslateGemma 4B inference returned `早上好。` for `Good morning.` in 22.16 seconds. The local trace recorded one completion and two capability queries.
+- Local package outputs are in `dist/browser-rebuild/` for Linux amd64, Windows amd64, and macOS arm64. Nine ZIP checksums and the ELF, PE, and Mach-O executable formats were checked. The Windows and macOS artifacts require native installation testing. The original tested Linux ZIPs remain in `dist/browser/`.
+- The local website build passed. Chromium checked the download section in Chinese, English, and Japanese at widths of 320 and 1200 px, including Chinese fallback with JavaScript disabled. The section has zero download or store links while assets are pending.
+
+## Owner actions and go/no-go checks
+
+- [ ] **Project owner** selects the release commit and version, supported browser/OS/CPU matrix, and channel per browser. Assign owners for packaging, native QA, signing and website updates. Keep untested targets out of the advertised matrix.
+- [ ] **Build owner** checks versions and IDs against the selected commit, inspects ZIP contents, verifies binary OS/architecture and SHA-256, and records whether each artifact was built locally or cross-compiled. Keep developer ZIPs labeled developer-only and keep their files and checksums distinct from store submissions and final signed assets.
+- [ ] **Native QA owner** tests the exact candidate on each advertised target with a clean browser profile and default OS protections. Record artifact hash, OS/CPU, browser version, signature status and outcome. Verify installation and removal of the native bridge, correct extension ID registration, toolbar activation without test-only permissions, and one end-to-end translation through the local service. Check restart and upgrade behavior for persistent channels and document Firefox developer mode's temporary behavior. Link the relevant E2E evidence in the release record.
+- [ ] **Signing and store owners** verify final signatures and keep signing credentials in the platform's authorized tooling. Record Mozilla signing and the Safari signing, notarization or review outcome for the selected channel. Record Chrome and Edge review and public install results before advertising a store listing.
+- [ ] **Project owner** records go/no-go per target and channel. A verified developer ZIP may be approved as developer-only. Hold any channel with missing native tests, missing required signatures, unresolved installation failures or unavailable assets. The public download row stays status-only while its assets are unavailable.
+- [ ] **Website owner** updates the Chinese, English and Japanese copy after the project owner publishes the approved assets. Verify public access without signing in, check each downloaded file against its published SHA-256, and confirm each linked store listing can be installed. Use the exact versioned release asset URL. Rebuild the site with `python3 scripts/build_report.py` and check all three languages, Chinese without JavaScript, and desktop and narrow layouts before merging. Changes to `site/` on `main` trigger Pages deployment. [Site maintenance](./site.md)
