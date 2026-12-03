@@ -5,7 +5,7 @@
   --surface: light-dark(#f0f5f2, #242e2b);
   --muted: light-dark(#455650, #b7c9c2);
 }
-body { width: 280px; margin: 0; padding: 16px; }
+body { width: 290px; margin: 0; padding: 16px; }
 header { border-bottom: 1px solid var(--surface); margin-bottom: 14px; }
 h1 { margin: 0 0 10px; color: var(--accent); font-size: 21px; }
 h1 span { color: CanvasText; font-size: 14px; font-weight: 500; margin-inline-start: 4px; }
@@ -13,9 +13,8 @@ h1 span { color: CanvasText; font-size: 14px; font-weight: 500; margin-inline-st
 label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
 select, input, button { box-sizing: border-box; width: 100%; min-height: 34px; border-radius: 7px; font: inherit; }
 select, input { background: var(--surface); color: CanvasText; border: 1px solid transparent; padding: 4px 8px; }
-.server-setting { grid-column: 1 / -1; }
+.wide { grid-column: 1 / -1; }
 button { background: var(--accent); color: Canvas; border: 0; margin-top: 15px; font-weight: 650; cursor: pointer; }
-#testConnection { margin-top: 12px; }
 button:disabled { opacity: .65; cursor: default; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 p { font-size: 12px; color: var(--muted); margin: 9px 0 0; }

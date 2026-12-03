@@ -2,33 +2,32 @@
   "zh-CN": {
     "title": "trn 浏览器扩展使用指南",
     "intro": "连接本机的 trn 服务后，选中网页或邮件里的文字，右键即可翻译。",
-    "note": "本指南适用于支持右键翻译的开发版扩展。首页的 v0.3.9 开发包是上一版。",
-    "source_link": "下载新版扩展源码",
+    "note": "本指南适用于 v0.3.10 的 Linux amd64（x86-64）预构建开发包。扩展需手动加载，浏览器或组织策略可能禁止开发版安装。",
+    "release_link": "打开 GitHub Releases",
     "jump": ["安装", "启动服务", "连接", "翻译"],
     "steps": [
       {
         "title": "下载并加载扩展",
         "paragraphs": [
-          "下载新版扩展源码并解压，在源码目录运行下面的命令。生成的 Chrome、Edge 和 Firefox 扩展位于 `dist/browser`。",
-          {"command": "python3 extension/build.py all --out dist/browser"},
-          "Chrome 打开 `chrome://extensions`，Edge 打开 `edge://extensions`。开启开发者模式（Developer mode），点击加载解压的扩展（Load unpacked），选择 `dist/browser` 下对应浏览器的文件夹。",
-          "Firefox 打开 `about:debugging`，选择此 Firefox（This Firefox），点击临时载入附加组件（Load Temporary Add-on），选择 `dist/browser/firefox/manifest.json`。"
+          "在 GitHub Releases 中找到 v0.3.10，从 Assets 下载 `trn-extension-0.3.10-<browser>-linux-amd64-dev.zip`，其中 `<browser>` 为 `chrome`、`edge` 或 `firefox`。解压后可看到 `extension/`、`trn`、`INSTALL.md` 和 `LICENSE`，无需构建。",
+          "Chrome 打开 `chrome://extensions`，Edge 打开 `edge://extensions`。开启开发者模式（Developer mode），点击加载已解压的扩展程序（Load unpacked），选择解压后的 `extension/` 文件夹。",
+          "Firefox 140 或更新版本打开 `about:debugging`，选择此 Firefox（This Firefox），点击临时载入附加组件（Load Temporary Add-on），选择解压后的 `extension/manifest.json`。每次重启 Firefox 后需重新加载。"
         ],
-        "caption": "扩展管理界面示意。Chrome 和 Edge 选择各自生成的文件夹，Firefox 选择 `firefox` 文件夹里的 `manifest.json`。"
+        "caption": "解压对应浏览器的开发包。Chrome 和 Edge 加载 `extension/`，Firefox 临时加载 `extension/manifest.json`。"
       },
       {
         "title": "启动本地翻译服务",
         "paragraphs": [
-          "在运行浏览器的同一台电脑上打开终端，运行已安装的 `trn start`（使用独立可执行文件时运行 `./trn start`）。首次启动时请保持联网，trn 会自动下载所需的 Gemma 模型。",
-          "服务就绪后，复制终端显示的完整本地翻译服务地址，包括 `http://` 和实际端口。可运行 `./trn status`（已将 trn 加入 `PATH` 时可运行 `trn status`）再次查看地址。请勿复制内部推理端口。"
+          "在运行浏览器的同一台电脑上，从解压目录联网运行 `./trn model`。用方向键和回车选择模型，再选「下载并设为当前模型」。等模型准备好后，运行 `./trn start`。如果 v0.3.10 的 `trn` 已在 `PATH` 中，可用 `trn model` 和 `trn start`。",
+          "服务就绪后，复制终端显示的完整本地翻译服务地址，包括 `http://` 和实际端口。可运行 `./trn status`（或 `trn status`）再次查看服务地址。请勿填写内部推理端口。"
         ],
-        "caption": "终端中运行 `./trn start` 后，显示本地翻译服务地址 `http://127.0.0.1:47831`。图中使用默认端口。"
+        "caption": "先用 `./trn model` 准备模型，再运行 `./trn start`。图中显示默认服务地址 `http://127.0.0.1:47831`。"
       },
       {
         "title": "测试连接并设置目标语言",
         "paragraphs": [
           "在浏览器工具栏中打开 trn 弹窗，将完整地址粘贴到「Server URL」。点击“测试连接”，扩展会自动保存地址并测试连接。",
-          "等到弹窗显示「Connection successful」，然后在 Target 中选择要译成的语言。"
+          "连接成功时显示 `Connection successful · model: …`。在 Target 中选择目标语言。Source 可保留 Auto-detect。"
         ],
         "caption": "trn 工具栏弹窗中，在 Server URL 填入 `http://127.0.0.1:47831`，点击「测试连接」即可保存地址并验证连接。"
       },
@@ -49,40 +48,39 @@
       },
       {
         "title": "右键菜单里找不到翻译怎么办？",
-        "body": "确认已加载新版扩展，然后在普通网页或邮件正文里选中文字，再右键点击选区。"
+        "body": "确认已加载 v0.3.10 扩展。用普通网页或网页邮箱正文测试，选中文字后右键点击选区。浏览器内部页面和扩展商店等受限页面不支持翻译。"
       }
     ]
   },
   "en": {
     "title": "trn Browser Extension Guide",
     "intro": "Connect to trn on your computer, then right-click selected text on a web page or in an email to translate it.",
-    "note": "This guide covers the development build with right-click translation. The v0.3.9 downloads on the homepage are the previous version.",
-    "source_link": "Download the new extension source",
+    "note": "This guide covers the prebuilt v0.3.10 developer ZIPs for Linux amd64 (x86-64). They require manual loading, which browser or organization policy may block.",
+    "release_link": "Open GitHub Releases",
     "jump": ["Install", "Start service", "Connect", "Translate"],
     "steps": [
       {
         "title": "Download and load the extension",
         "paragraphs": [
-          "Download and unzip the new extension source, then run this command in the source folder. The Chrome, Edge, and Firefox extensions will appear under `dist/browser`.",
-          {"command": "python3 extension/build.py all --out dist/browser"},
-          "Open `chrome://extensions` in Chrome or `edge://extensions` in Edge. Turn on Developer mode, click Load unpacked, and select your browser’s folder under `dist/browser`.",
-          "In Firefox, open `about:debugging`, choose This Firefox, click Load Temporary Add-on, and select `dist/browser/firefox/manifest.json`."
+          "Find v0.3.10 on GitHub Releases and download `trn-extension-0.3.10-<browser>-linux-amd64-dev.zip` from Assets, where `<browser>` is `chrome`, `edge`, or `firefox`. Extract the ZIP to get `extension/`, `trn`, `INSTALL.md`, and `LICENSE`. Everything is ready to use without a build step.",
+          "Open `chrome://extensions` in Chrome or `edge://extensions` in Edge. Turn on Developer mode, click Load unpacked, and select the extracted `extension/` folder.",
+          "In Firefox 140 or later, open `about:debugging`, choose This Firefox, click Load Temporary Add-on, and select the extracted `extension/manifest.json`. Reload it after each Firefox restart."
         ],
-        "caption": "Chrome and Edge load their generated folders. Firefox loads the `manifest.json` file in its generated folder."
+        "caption": "Extract the developer ZIP for your browser. Chrome and Edge load `extension/`. Firefox temporarily loads `extension/manifest.json`."
       },
       {
         "title": "Start the local translation service",
         "paragraphs": [
-          "Open a terminal on the same computer as your browser. Run `trn start` (or `./trn start` if running a standalone executable in the current folder). Stay online for the first startup so trn can download the Gemma model automatically.",
-          "When the service is ready, copy the full local translation service URL shown in the terminal, including `http://` and the actual port. To see it again, run `./trn status` (or `trn status` if trn is on your `PATH`). Leave out the internal inference port."
+          "On the same computer as your browser, open a terminal in the extracted folder. While online, run `./trn model`, use the arrow keys and Enter to select a model, then choose Download and use. Once the model is ready, run `./trn start`. If v0.3.10 is already on your `PATH`, use `trn model` and `trn start`.",
+          "When the service is ready, copy the full local translation service URL shown in the terminal, including `http://` and the actual port. To see the service URL again, run `./trn status` (or `trn status`). Leave out the internal inference port."
         ],
-        "caption": "The terminal shows `./trn start` followed by the local translation service URL. The example uses the default address, `http://127.0.0.1:47831`."
+        "caption": "Prepare a model with `./trn model`, then run `./trn start`. The example shows the default service URL `http://127.0.0.1:47831`."
       },
       {
         "title": "Test the connection and choose a target language",
         "paragraphs": [
           "Open the trn popup from the browser toolbar and paste the full URL into the Server URL field. Click 测试连接 (Test connection) to save the address automatically and test the connection.",
-          "Wait for Connection successful, then choose the language you want to translate into under Target."
+          "A successful test shows `Connection successful · model: …`. Choose the output language under Target. You can leave Source set to Auto-detect."
         ],
         "caption": "Enter `http://127.0.0.1:47831` in Server URL, then click 测试连接 to save the address and test the connection."
       },
@@ -103,40 +101,39 @@
       },
       {
         "title": "What if the translation option is missing?",
-        "body": "Make sure the new extension is loaded. Select text on a regular web page or in an email, then right-click the selection."
+        "body": "Make sure the v0.3.10 extension is loaded. Try selecting text on a regular web page or in webmail, then right-click the selection. Restricted pages such as internal browser pages and extension stores do not support translation."
       }
     ]
   },
   "ja": {
     "title": "trn ブラウザー拡張機能ガイド",
     "intro": "同じパソコンで動く trn に接続すると、ウェブページやメールで選択した文章を右クリックで翻訳できます。",
-    "note": "このガイドは右クリック翻訳に対応した開発版向けです。トップページの v0.3.9 の配布パッケージは旧版です。",
-    "source_link": "新版の拡張機能のソースをダウンロード",
+    "note": "このガイドは Linux amd64（x86-64）向けのビルド済み v0.3.10 開発用 ZIP が対象です。拡張機能は手動で読み込みます。ブラウザーや組織のポリシーで読み込みが禁止されている場合があります。",
+    "release_link": "GitHub Releases を開く",
     "jump": ["インストール", "サービス起動", "接続", "翻訳"],
     "steps": [
       {
         "title": "拡張機能をダウンロードして読み込む",
         "paragraphs": [
-          "新版のソースをダウンロードして展開し、ソースのフォルダーで次のコマンドを実行します。Chrome、Edge、Firefox 向けの拡張機能は `dist/browser` に作成されます。",
-          {"command": "python3 extension/build.py all --out dist/browser"},
-          "Chrome では `chrome://extensions`、Edge では `edge://extensions` を開きます。開発者モード（Developer mode）をオンにし、Load unpacked をクリックして、`dist/browser` 内の該当するブラウザーのフォルダーを選びます。",
-          "Firefox では `about:debugging` を開き、この Firefox（This Firefox）を選びます。一時的なアドオンを読み込む（Load Temporary Add-on）をクリックし、`dist/browser/firefox/manifest.json` を選びます。"
+          "GitHub Releases で v0.3.10 を探し、Assets から `trn-extension-0.3.10-<browser>-linux-amd64-dev.zip` をダウンロードします。`<browser>` は `chrome`、`edge`、`firefox` のいずれかです。ZIP を展開すると `extension/`、`trn`、`INSTALL.md`、`LICENSE` が入っています。ビルドは不要です。",
+          "Chrome では `chrome://extensions`、Edge では `edge://extensions` を開きます。開発者モード（Developer mode）をオンにし、Load unpacked をクリックして、展開した `extension/` フォルダーを選びます。",
+          "Firefox 140 以降では `about:debugging` を開き、この Firefox（This Firefox）を選びます。一時的なアドオンを読み込む（Load Temporary Add-on）をクリックし、展開した `extension/manifest.json` を選びます。Firefox を再起動するたびに読み込み直してください。"
         ],
-        "caption": "拡張機能の読み込み画面の例です。Chrome と Edge では生成されたフォルダーを選びます。Firefox では `firefox` フォルダーの `manifest.json` を選びます。"
+        "caption": "お使いのブラウザー向けの開発用 ZIP を展開します。Chrome と Edge は `extension/`、Firefox は `extension/manifest.json` を一時的に読み込みます。"
       },
       {
         "title": "ローカル翻訳サービスを起動する",
         "paragraphs": [
-          "ブラウザーを使っているパソコンでターミナルを開き、`trn start` を実行します（実行ファイルが現在のフォルダーにある場合は `./trn start`）。初回は Gemma モデルが自動でダウンロードされるため、インターネットに接続しておきます。",
-          "起動が完了したら、ターミナルに表示されたローカル翻訳サービスの URL を、`http://` と実際のポート番号を含めてコピーします。URL は `./trn status`（trn が `PATH` にある場合は `trn status`）で再確認できます。内部推論用のポートは入力しません。"
+          "ブラウザーと同じパソコンで、ZIP を展開したフォルダーをターミナルで開きます。インターネットに接続した状態で `./trn model` を実行し、矢印キーと Enter でモデルを選んで「ダウンロードして選択」を実行します。準備が終わったら `./trn start` を実行します。v0.3.10 の trn が `PATH` にある場合は `trn model` と `trn start` を使えます。",
+          "起動が完了したら、ターミナルに表示されたローカル翻訳サービスの URL を、`http://` と実際のポート番号を含めてコピーします。URL は `./trn status`（または `trn status`）で再確認できます。内部推論用のポートは入力しません。"
         ],
-        "caption": "ターミナルで `./trn start` を実行すると、ローカル翻訳サービスの URL が表示されます。この例では既定の `http://127.0.0.1:47831` が表示されています。"
+        "caption": "`./trn model` でモデルを準備してから `./trn start` を実行します。この例のサービス URL は既定の `http://127.0.0.1:47831` です。"
       },
       {
         "title": "接続を確認して翻訳先の言語を選ぶ",
         "paragraphs": [
           "ブラウザーのツールバーから trn のポップアップを開き、Server URL 欄に URL 全体を貼り付けます。测试连接（接続テスト）をクリックすると、アドレスが自動で保存され、接続テストが実行されます。",
-          "Connection successfulが表示されたら、Target で翻訳先の言語を選びます。"
+          "接続に成功すると `Connection successful · model: …` と表示されます。Target で翻訳先の言語を選びます。Source は Auto-detect のままでも使えます。"
         ],
         "caption": "Server URL に `http://127.0.0.1:47831` を入力し、测试连接を押してアドレスを保存し、接続を確認します。"
       },
@@ -157,7 +154,7 @@
       },
       {
         "title": "右クリックメニューに翻訳が表示されない場合は？",
-        "body": "新版の拡張機能を読み込んだことを確認してください。通常のウェブページやメールの本文を選択して、選択範囲を右クリックします。"
+        "body": "v0.3.10 の拡張機能を読み込んだことを確認してください。通常のウェブページやウェブメールの本文を選択し、選択範囲を右クリックします。ブラウザーの内部ページや拡張機能ストアなど、アクセスが制限されたページでは翻訳できません。"
       }
     ]
   }

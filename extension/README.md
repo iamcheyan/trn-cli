@@ -1,20 +1,18 @@
 # trn Local Translate
 
-Stage unpacked Chrome, Edge, and Firefox variants with Python 3:
+Build unpacked Chrome, Edge, and Firefox variants with Python 3:
 
 ```sh
 python3 extension/build.py all --out /tmp/trn-extension
 node --test extension/tests/*.test.cjs
 ```
 
-Each output directory contains its browser specific Manifest V3 manifest and runtime files. Chrome and Edge use a service worker. Firefox 140 and later use background scripts and the Gecko ID `{71be9b71-fe15-492d-a05b-d29a405be20f}`.
+Chrome and Edge use a Manifest V3 service worker. Firefox 140 and later use background scripts and retain the Gecko ID `{71be9b71-fe15-492d-a05b-d29a405be20f}`.
 
-The extension communicates with the local trn HTTP service. Start it with `trn start`; the default address is `http://127.0.0.1:47831`. Open the toolbar popup to edit **服务地址** and click **测试连接** to confirm the service and see its model. Only HTTP loopback addresses (`localhost`, `127.0.0.1`, or `[::1]`) are accepted. The service must allow the browser extension origin through CORS.
+Select text on a page and choose **Translate selection with trn** from the right-click menu, or use the configured keyboard shortcut. The popup lets you set source and target languages, the server URL, and the shortcut, and test the connection. Some browsers cannot change a shortcut from an extension popup; in that case the popup explains how to set it in the browser’s Extensions keyboard shortcut settings. The context menu remains available in every tab.
 
-Set the source, target, text unit, and button position in the popup. Select **Enable on this tab**, then click **trn** on the page edge. Click the control beside a text unit to show or hide its translation. A sentence translation appears below its containing block, in sentence order when several are open. To translate another view, scroll and click **trn** again. The edge stop button cancels the snapshot. The toolbar popup can disable the page controls and clear the document’s cache.
+The default local service is `http://127.0.0.1:47831`; start it with `trn start`. Only HTTP loopback addresses (`localhost`, `127.0.0.1`, or `[::1]`) are accepted. The service must allow the browser extension origin through CORS.
 
-Each snapshot queues up to 20 units and 8,000 Unicode code points, with a 700-code-point ceiling per unit and support for a smaller ceiling advertised by the server. Long paragraphs can be handled in sentence mode when their complete sentences fit. Capture uses top-level page text ranges and checks viewport bounds, overflow clipping, and common occlusion. Frames, shadow trees, form and editable regions, and blocks outside the current view are outside the capture scope. Page layout and occlusion checks are conservative approximations.
+On a user initiated menu or shortcut action, the extension reads only `window.getSelection().toString()` and that selection’s bounding rectangle. It sends only `{text, source_lang, target_lang}` to `/translate`; it does not read or upload page content, URLs, titles, or HTML. The translation or a friendly error appears in an extension owned shadow toast next to the selection. A selection is limited to 700 characters or the smaller limit advertised by `/capabilities`.
 
-Only settings go into extension storage. The extension sends selected text and its source and target language to the configured loopback server; it never sends page URLs, titles, or HTML. Completed translations are cached in document memory. Translation requests have a 90 second timeout and can be canceled when the snapshot stops or the source text changes.
-
-If the connection fails, run `trn start` and check the server address in settings. HTTP error messages from the server are shown directly. The extension does not use Native Messaging and has no native host or install script.
+The extension stores only settings and communicates with the local trn HTTP service. It has no content scripts, Native Messaging, page edge button, snapshot feature, or all sites host permission.

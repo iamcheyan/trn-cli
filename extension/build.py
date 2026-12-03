@@ -7,19 +7,26 @@ import shutil
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-FILES = ('shared.js', 'background.js', 'snapshot.js', 'content.js',
-         'popup.html', 'popup.js', 'popup.css')
+FILES = ('shared.js', 'background.js', 'popup.html', 'popup.js', 'popup.css', 'mark.svg',
+         'icon-16.png', 'icon-32.png', 'icon-48.png', 'icon-128.png')
 
 
 def manifest(browser):
     result = {
         'manifest_version': 3,
         'name': 'trn Local Translate',
-        'description': 'Translate visible page text with the local trn HTTP service.',
+        'description': 'Translate selected text with the local trn HTTP service.',
         'version': (HERE.parent / 'VERSION').read_text().strip(),
-        'permissions': ['activeTab', 'scripting', 'storage'],
+        'permissions': ['activeTab', 'scripting', 'storage', 'contextMenus'],
         'host_permissions': ['http://127.0.0.1/*', 'http://localhost/*', 'http://[::1]/*'],
-        'action': {'default_popup': 'popup.html', 'default_title': 'trn Local Translate'},
+        'commands': {'translate-selection': {
+            'suggested_key': {'default': 'Ctrl+Shift+Y'},
+            'description': 'Translate selected text with trn',
+        }},
+        'icons': {str(size): f'icon-{size}.png' for size in (16, 32, 48, 128)},
+        'action': {'default_popup': 'popup.html', 'default_title': 'trn Local Translate',
+                   'default_icon': {'16': 'icon-16.png', '32': 'icon-32.png'}},
+
     }
     if browser == 'firefox':
         result['background'] = {'scripts': ['shared.js', 'background.js']}

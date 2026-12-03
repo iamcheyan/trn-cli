@@ -1,39 +1,40 @@
-# trn 浏览器扩展 · 本地开发版
+# trn 浏览器扩展 · v0.3.10 Linux amd64 开发包
 
-从浏览器工具栏启用当前标签页，再点击页面边缘的 `trn`。扩展预加载当前可视范围内完整可见的段落或句子，点击右侧 `译` 展开译文。滚动后可再次点击边缘按钮。工具栏设置提供目标语言、源语言、边缘位置、句段模式和服务地址。
+在普通网页或网页邮箱里选中文字，右键即可使用同一台电脑上的 trn 服务翻译。扩展通过本机 HTTP API 工作，无需安装原生消息桥。
 
-扩展通过本机 HTTP API 翻译，不联网上传网页内容，也不需要安装原生桥或 Python。
+## 1. 下载并加载扩展
 
-## 先启动服务
+1. 在 [GitHub Releases](https://github.com/iamcheyan/trn-cli/releases) 找到 v0.3.10，从 **Assets** 下载对应浏览器的 `trn-extension-0.3.10-<browser>-linux-amd64-dev.zip`，其中 `<browser>` 为 `chrome`、`edge` 或 `firefox`。预构建包适用于 Linux amd64（x86-64）。解压后可看到 `extension/`、可执行文件 `trn`、`INSTALL.md` 和 `LICENSE`，无需构建。
+2. **Chrome / Edge**：打开 `chrome://extensions` 或 `edge://extensions`，开启开发者模式，点击 **Load unpacked**（加载已解压的扩展程序），选择解压后的 `extension/` 文件夹。保留该文件夹供浏览器使用。
+3. **Firefox 140 或更新版本**：打开 `about:debugging`，选 **This Firefox**（此 Firefox），点击 **Load Temporary Add-on**（临时载入附加组件），选择 `extension/manifest.json`。每次重启 Firefox 后需重新加载。
+
+这些 ZIP 用于手动开发者安装。受管理的浏览器可能通过策略禁止加载，不要绕过策略。Firefox 常规安装需要 Mozilla 签名的 XPI。商店安装、签名发布和 Safari 不在本指南范围内。如需校验下载，可将 `SHA256SUMS-linux-amd64` 与 ZIP 放在同一目录，用 `sha256sum -c SHA256SUMS-linux-amd64 --ignore-missing` 检查已下载的 ZIP。
+
+## 2. 准备模型并启动本机服务
+
+在运行浏览器的同一台电脑上，从 ZIP 解压目录打开终端。联网执行 `./trn model`，用方向键和回车选择模型，再选「下载并设为当前模型」。首次可以选择 `gemma-4b`。模型准备好后运行 `./trn start`。
 
 ```sh
-trn start      # 启动推理服务和本地 HTTP API
-trn status     # 查看地址、模型和内部推理端口
-trn stop       # 停止
+./trn model
+./trn start
+./trn status
 ```
 
-`trn start` 默认监听 `http://127.0.0.1:47831`，端口被占用时会自动顺延到下一个可用端口，并打印实际地址。推理服务在同一台机器的内部回环端口上运行，不对外暴露。`TRN_PORT` 可指定首选端口。
+如果 v0.3.10 的 `trn` 已在 `PATH` 中，可省略 `./`。使用 `./trn stop` 停止服务。
 
-普通翻译命令也会在需要时启动服务，因此先运行一次 `trn -t ja "..."` 之后扩展通常已经可以连接。
+复制 `start` 或 `status` 输出的完整本地翻译服务 URL，包括 `http://` 和实际端口。默认是 `http://127.0.0.1:47831`，端口被占用时 `trn start` 会自动顺延。`TRN_PORT` 可指定首选端口。请勿使用内部推理端口。
 
-## 安装扩展
+## 3. 在工具栏弹窗测试连接
 
-1. 解压对应浏览器、系统和 CPU 架构的 `-dev.zip`。压缩包内含 `extension/`、`trn`、`INSTALL.md` 和 `LICENSE`。
-2. Chrome 在 `chrome://extensions` 打开开发者模式，选择「加载已解压的扩展程序」，指向 `extension/`。Edge 对应页面为 `edge://extensions`。
-3. Firefox 在 `about:debugging#/runtime/this-firefox` 选择「临时载入附加组件」，打开 `extension/manifest.json`。固定 ID 为 `{71be9b71-fe15-492d-a05b-d29a405be20f}`，浏览器重启后需要重新临时加载。
-4. 打开普通网页，从工具栏打开扩展，点击 **Enable on this tab**，再使用页面边缘的 `trn`。
+打开工具栏或扩展菜单中的 **trn Local Translate**。将完整地址粘贴到 **Server URL**，点击 **测试连接** 保存地址并检查服务。连接成功时显示 `Connection successful · model: …`。在 **Target** 选择目标语言，**Source** 可保留 **Auto-detect**。
 
-安装时浏览器会提示扩展可访问 `127.0.0.1` 和 `localhost`。这是连接本机服务所必需的权限；扩展没有其他站点权限，也不读取浏览历史、Cookie 或剪贴板。
+如果地址无效或无法连接，确认服务已启动，并用 `./trn status` 核对端口。只接受 `localhost`、`127.0.0.1` 或 `[::1]` 的 HTTP 回环地址，请勿附加 `/translate` 等路径。
 
-## 服务地址与排错
+## 4. 选中文字并右键翻译
 
-工具栏设置里的「服务地址」默认是 `http://127.0.0.1:47831`。如果 `trn start` 提示端口顺延，把实际地址填到这里。旁边有「测试连接」按钮，会显示已连接的模型或错误信息。
+在普通网页或网页邮箱正文中选中文字，右键点击选区，选择 **Translate selected text with trn**。译文会显示在选区旁的浮窗中。也可使用工具栏弹窗中 **Translation shortcut** 显示的快捷键。若浏览器不允许直接修改，使用弹窗里的 **Configure shortcut in browser settings**。
 
-常见提示：
-
-- **无法连接本机 trn 服务**：先运行 `trn start`；若仍失败，核对设置里的地址和端口。
-- **端口被占用**：`trn start` 会自动换到下一个端口，按输出的地址更新设置即可。
-- 浏览器重启后 Firefox 的临时扩展需要重新加载。
+找不到菜单项时，确认已加载 v0.3.10 扩展，并在普通网页中重新选中文字。浏览器内部页面和扩展商店等受限页面不支持翻译。
 
 ## 接口
 
@@ -45,46 +46,36 @@ trn stop       # 停止
 | `GET /capabilities` | 协议版本 2、模型 ID、可用语言、单段长度上限 |
 | `POST /translate` | 请求 `{"text":"...","source_lang":"auto\|zh\|ja\|en","target_lang":"zh\|ja\|en"}`，返回 `{"translation":"...","model":"..."}` |
 
-请求体上限 64 KB，单段最多 700 个 Unicode 码点。源语言为 `auto` 时由服务端判断；与目标语言相同时原样返回。
+请求体上限 64 KB。扩展最多发送 700 个 Unicode 码点，服务声明更小的上限时以该上限为准。源语言为 `auto` 时由服务端判断。与目标语言相同时原样返回。
 
 ## 模型与非商业许可
 
-服务使用 CLI 当前选中的模型，扩展页面上会显示模型 ID。更改选择后重新启动服务（或重新点击边缘按钮）即可生效。
+服务使用 CLI 当前选中的模型。通过 `trn model` 切换模型后，运行 `trn start` 应用新选择，再从弹窗测试连接查看模型 ID。
 
-- `gemma-4b`、`gemma-12b`：由 `trn start` 管理的 llama.cpp 服务。
-- `nllb-600m`、`nllb-1.3b`：使用已校验的本机权重，翻译时需要装有 `ctranslate2==4.9.1` 和 `sentencepiece==0.2.1` 的解释器，用 `TRN_PYTHON` 指定。两款权重约 0.63 GB 和 1.39 GB，适用 CC-BY-NC-4.0，详见 [NLLB 依赖说明](./guide.zh-CN.md#安装-nllb-依赖)。
+- `gemma-4b`、`gemma-12b` 由 `trn start` 管理的 llama.cpp 服务运行。
+- `nllb-600m`、`nllb-1.3b` 使用已校验的本机权重，翻译时需要装有 `ctranslate2==4.9.1` 和 `sentencepiece==0.2.1` 的解释器，用 `TRN_PYTHON` 指定。两款权重约 0.63 GB 和 1.39 GB，适用 CC-BY-NC-4.0。详见 [NLLB 依赖说明](./guide.zh-CN.md#安装-nllb-依赖)。
 
-推理在本机执行，无 API 调用费用；模型权重需由 CLI 单独准备。
+推理在本机执行，无 API 调用费用。模型权重需由 CLI 单独准备。
 
 ## 本机处理范围
 
-表单、编辑区、隐藏内容和屏外段落不会发送。译文缓存在当前文档内存，关闭页面即清除。全站读取、历史、剪贴板及下载权限均未申请。可见正文仍可能含私人资料，是否点击由用户决定。浏览器受限页面、子框架和站点 Shadow DOM 当前不处理。
+扩展只在用户通过菜单或快捷键发起翻译时读取选中的文字和选区位置。仅将选中文字和源、目标语言发送给本机 trn，不上传网页内容，也不申请全站读取、历史、剪贴板或下载权限。扩展只保存设置。
 
-## 源码构建
+## 开发者从源码构建与测试
+
+以下命令用于仓库开发与打包。使用预构建 ZIP 请按上面的四个步骤操作。
 
 ```sh
 python3 scripts/package-browser-extension.py --goos linux --goarch amd64 --out dist/browser
 python3 extension/build.py all --out dist/browser-unpacked
-```
-
-开发包包含扩展源码、桥接二进制（`trn`，含 `start`/`stop`/`status` 与 HTTP API）、安装说明和许可证。`SHA256SUMS-<os>-<arch>` 可用 `sha256sum -c` 检查。Firefox 常规安装需要 Mozilla 签名的 XPI；Chrome/Edge 开发包用于解压加载，商店分发待审核。Safari 需要 macOS/Xcode 构建容器应用和签名验证，本轮没有 Safari 产物。
-
-## 开发验证
-
-```sh
 go test -race ./...
 node --test extension/tests/*.test.cjs
-xvfb-run -a node extension/tests/chromium-e2e.mjs chrome /path/to/chrome
-xvfb-run -a python3 extension/tests/firefox-e2e.py <firefox-linux-amd64-dev.zip>
 ```
 
-端到端测试需要先运行 `trn start`，并使用隔离的临时浏览器配置。
+打包脚本用仓库的 `VERSION` 命名 ZIP，并生成 `SHA256SUMS-linux-amd64`。单独运行 `extension/build.py` 只生成各浏览器的解压目录。端到端测试方法见 [扩展开发说明](../extension/README.md)及 [测试目录](../extension/tests/)。
 
-| 浏览器 | Debian x86-64 验证 |
-| --- | --- |
-| Chrome for Testing 159.0.8154.6 | 工具栏授权、加载、页面按钮和真实本机模型经 HTTP 翻译通过 |
-| Edge 142.0.3595.94 | 工具栏启用当前标签页后经 HTTP 翻译通过，表单文字未生成按钮 |
-| Firefox 140.16.0 ESR | 临时加载开发包后经 HTTP 翻译通过 |
-| Safari | 待 macOS/Xcode 环境，尚无构建产物 |
+## 既有验证记录
 
-截图见[验收索引](./evidence/browser-extension/README.md)。Windows/macOS 的安装和签名还需要在目标系统验收。调研来源和范围见[准备方案](./browser-extension-plan.md)，资产和签名要求见[发布清单](./browser-extension-release.md)。
+Issue 189 的选区翻译复验截图显示 `Good morning.` 经本机 HTTP 服务翻译为 `早上好。`。这些截图记录此前的开发验证。发布 ZIP 的实际安装和校验需单独验证。[Chrome 截图](./evidence/browser-extension/chrome-selection-http-issue189.png) · [Firefox 截图](./evidence/browser-extension/firefox-selection-http-issue189.png)
+
+更早的页面边缘按钮和 Native Messaging 截图保留在[验收索引](./evidence/browser-extension/README.md)。各平台产物与签名要求见[发布清单](./browser-extension-release.md)。

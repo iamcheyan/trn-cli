@@ -6,13 +6,13 @@ import json
 from string import Template
 from urllib.parse import quote
 
-from build_report import LOCALES, ROOT, highlight_command, inline, render_header
+from build_report import LOCALES, ROOT, inline, render_header
 
 SCRIPTS = ROOT / 'scripts'
 SITE = ROOT / 'site'
 ANCHORS = ('install', 'start-service', 'connect', 'translate')
 ADDRESS = 'http://127.0.0.1:47831'
-EXTENSION_SOURCE = 'https://github.com/iamcheyan/trn-cli/archive/9b6b7128cad86915a848215d16e5aea3be8134b4.zip'
+RELEASES = 'https://github.com/iamcheyan/trn-cli/releases'
 
 
 def mock(title, content):
@@ -23,19 +23,24 @@ def mock(title, content):
 
 
 def illustrations(labels):
-    load, terminal, service, inbox, subject, translation = map(escape, labels)
+    terminal, service, inbox, subject, translation = map(escape, labels)
     return (
-        mock('chrome://extensions', f'''
+        mock('GitHub Releases · v0.3.10', '''
+          <p><code>trn-extension-0.3.10-chrome-linux-amd64-dev.zip</code></p>
           <p class="mock-label">Chrome / Edge</p>
-          <div class="mock-flow"><span class="mock-action">{load}</span><span>→</span><code>dist/browser/chrome/</code></div>
-          <div class="mock-flow"><span class="mock-label">Firefox</span><span>→</span><code>dist/browser/firefox/manifest.json</code></div>'''),
+          <div class="mock-flow"><span class="mock-action" lang="en">Load unpacked</span><span>→</span><code>extension/</code></div>
+          <p class="mock-label">Firefox</p>
+          <div class="mock-flow"><span class="mock-action" lang="en">Load Temporary Add-on</span><span>→</span><code>extension/manifest.json</code></div>'''),
         mock(terminal, f'''
-          <pre class="mock-command"><span>$ </span><code>./trn start</code></pre>
+          <pre class="mock-command"><span>$ </span><code>./trn model</code>
+<span>$ </span><code>./trn start</code></pre>
           <p class="mock-label">{service}</p><code class="mock-url">{ADDRESS}</code>'''),
         mock('trn Local Translate', f'''
+          <p class="mock-target" lang="en"><span class="mock-label">Source</span><span>Auto-detect</span></p>
+          <p class="mock-target" lang="en"><span class="mock-label">Target</span><span lang="zh-CN">中文</span></p>
           <p class="mock-label" lang="en">Server URL</p><code class="mock-field">{ADDRESS}</code>
-          <div class="mock-actions" lang="zh-CN"><span class="mock-action">测试连接</span><span>→</span><span class="mock-success" lang="en">✓ Connection successful</span></div>
-          <p class="mock-target"><span class="mock-label" lang="en">Target</span><span lang="zh-CN">中文</span></p>'''),
+          <p class="mock-label" lang="en">Translation shortcut</p><code class="mock-field">Ctrl+Shift+Y</code>
+          <div class="mock-actions"><span class="mock-action" lang="zh-CN">测试连接</span><span class="mock-success" lang="en">Connection successful · model: gemma-4b</span></div>'''),
         mock(inbox, f'''
           <p class="mock-label">{subject}</p>
           <p class="mock-mail" lang="en"><mark>Could we move our meeting to Thursday?</mark></p>
@@ -45,9 +50,9 @@ def illustrations(labels):
 
 
 FIGURE_LABELS = {
-    'zh-CN': ('加载已解压的扩展程序', '终端', '本地翻译服务', '网页邮箱 · 阅读邮件', '会议改期', '我们能把会议改到周四吗？'),
-    'en': ('Load unpacked', 'Terminal', 'Local translation service', 'Webmail · Reading a message', 'Rescheduling a meeting', '我们能把会议改到周四吗？'),
-    'ja': ('パッケージ化されていない拡張機能を読み込む', 'ターミナル', 'ローカル翻訳サービス', 'ウェブメール · メールを読む', '会議の日程変更', '我们能把会议改到周四吗？'),
+    'zh-CN': ('终端', '本地翻译服务', '网页邮箱 · 阅读邮件', '会议改期', '我们能把会议改到周四吗？'),
+    'en': ('Terminal', 'Local translation service', 'Webmail · Reading a message', 'Rescheduling a meeting', '我们能把会议改到周四吗？'),
+    'ja': ('ターミナル', 'ローカル翻訳サービス', 'ウェブメール · メールを読む', '会議の日程変更', '我们能把会议改到周四吗？'),
 }
 
 
@@ -62,18 +67,14 @@ def build(locale, copy, labels):
     jump = []
     for i, (anchor, step, label, figure) in enumerate(zip(ANCHORS, copy['steps'], copy['jump'], figures, strict=True), 1):
         jump.append(f'<a href="#{anchor}"><b aria-hidden="true">{i:02}</b>{escape(label)}</a>')
-        paragraphs = '\n'.join(
-            f'<p>{inline(paragraph)}</p>' if isinstance(paragraph, str)
-            else f'<pre class="code-block"><code>{highlight_command(paragraph["command"])}</code></pre>'
-            for paragraph in step['paragraphs']
-        )
-        install_link = f'<a href="{EXTENSION_SOURCE}">{escape(copy["source_link"])} ↓</a>' if i == 1 else ''
+        paragraphs = '\n'.join(f'<p>{inline(paragraph)}</p>' for paragraph in step['paragraphs'])
+        install_link = f'<p><a href="{RELEASES}">{escape(copy["release_link"])} ↓</a></p>' if i == 1 else ''
         steps.append(f'''<section class="guide-step" id="{anchor}" aria-labelledby="{anchor}-title">
   <div class="step-copy">
     <p class="eyebrow" aria-hidden="true">{i:02} / 04</p>
     <h2 id="{anchor}-title">{escape(step['title'])}</h2>
-    {paragraphs}
     {install_link}
+    {paragraphs}
   </div>
   <figure class="guide-figure">{figure}<figcaption>{inline(step['caption'])}</figcaption></figure>
 </section>''')

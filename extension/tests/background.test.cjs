@@ -1,134 +1,100 @@
 const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
+const { readFileSync, readdirSync } = require('node:fs');
 const { join } = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
 
 function event() {
   const listeners = [];
-  return {
-    addListener: (fn) => listeners.push(fn),
-    emit: async (...args) => Promise.all(listeners.map((fn) => fn(...args))),
-  };
+  return { addListener: (fn) => listeners.push(fn), emit: async (...args) => Promise.all(listeners.map((fn) => fn(...args))) };
 }
-
-function port() {
-  return {
-    onMessage: event(), onDisconnect: event(), sent: [], disconnects: 0,
-    postMessage(message) { this.sent.push(structuredClone(message)); },
-    disconnect() { this.disconnects++; void this.onDisconnect.emit(); },
-  };
-}
-
-const capsBody = { ok: true, protocol: 2, model: 'gemma-4b', languages: ['zh', 'ja', 'en'], maxChars: 700, service: 'http' };
-const translate = { op: 'translate', id: 'translation-1', text: 'Original', source: 'auto', target: 'en', title: 'private title', url: 'https://private.test' };
 const ok = (body, status = 200) => ({ ok: status >= 200 && status < 300, status, json: async () => body });
+const caps = { ok: true, protocol: 2, model: 'local-model', languages: ['zh', 'ja', 'en'], maxChars: 700 };
 
-function setup(fetchImpl = async (url) => url.endsWith('/capabilities') ? ok(capsBody) : ok({ translation: 'Translated', model: capsBody.model })) {
-  const onConnect = event();
-  const onMessage = event();
-  const requests = [];
-  const timers = new Map();
-  let timerId = 0;
-  const browser = { runtime: { id: 'extension-id', onConnect, onMessage }, storage: { local: {
-    get: async (defaults) => ({ ...defaults }),
-  } } };
-  const context = vm.createContext({ browser, AbortController, URL,
-    fetch(url, options) { requests.push({ url, options }); return fetchImpl(url, options, requests); },
-    setTimeout(fn, delay) { timers.set(++timerId, { fn, delay }); return timerId; },
-    clearTimeout(id) { timers.delete(id); },
-  });
-  for (const name of ['shared.js', 'background.js']) {
-    vm.runInContext(readFileSync(join(__dirname, '..', name), 'utf8'), context, { filename: name });
-  }
-  return {
-    requests, timers,
-    async connect(tab = 1, frameId = 0) {
-      const client = Object.assign(port(), { name: 'trn-page', sender: { tab: { id: tab }, frameId } });
-      await onConnect.emit(client);
-      return client;
-    },
+function setup(fetchImpl) {
+  const onInstalled = event(), menuClicked = event(), message = event(), command = event();
+  const executeCalls = [], requests = [], menuCreates = [], shortcutUpdates = [];
+  const browser = {
+    runtime: { id: 'ext', onInstalled, onMessage: message },
+    contextMenus: { removeAll: async () => {}, create: (item) => menuCreates.push(item), onClicked: menuClicked },
+    commands: { onCommand: command, update: async (item) => shortcutUpdates.push(item) },
+    tabs: { query: async () => [{ id: 7 }] },
+    storage: { local: { get: async (defs) => ({ ...defs, source: 'auto', target: 'ja' }) } },
+    scripting: { executeScript: async (args) => {
+      executeCalls.push(args);
+      if (args.func.toString().includes('window.getSelection')) return [{ result: { text: 'Only selected words', languageTag: 'en', rect: { left: 20, top: 30, right: 90, bottom: 50 } } }];
+      return [];
+    } },
   };
+  const context = vm.createContext({ browser, AbortController, URL,
+    fetch(url, options) { requests.push({ url, options }); return fetchImpl(url, options); },
+    setTimeout, clearTimeout });
+  for (const file of ['shared.js', 'background.js']) vm.runInContext(readFileSync(join(__dirname, '..', file), 'utf8'), context, { filename: file });
+  return { browser, executeCalls, requests, menuCreates, onInstalled, menuClicked, message, command, shortcutUpdates };
 }
 
-async function handshake(client) {
-  await client.onMessage.emit({ id: 'caps', op: 'capabilities' });
-  return client.sent.at(-1);
-}
-
-async function tick() { await new Promise((resolve) => setImmediate(resolve)); }
-
-test('fetches capabilities and posts only text and language fields', async () => {
-  const { connect, requests } = setup();
-  const client = await connect();
-  assert.deepEqual(await handshake(client), { id: 'caps', ...capsBody, maxChars: 700 });
-  assert.equal(requests[0].url, 'http://127.0.0.1:47831/capabilities');
-  await client.onMessage.emit(translate);
-  await tick();
-  const request = requests[1];
-  assert.equal(request.url, 'http://127.0.0.1:47831/translate');
-  assert.equal(request.options.method, 'POST');
-  assert.deepEqual(JSON.parse(request.options.body), { text: 'Original', source_lang: 'auto', target_lang: 'en' });
-  assert.deepEqual(client.sent.at(-1), { id: translate.id, ok: true, text: 'Translated', model: 'gemma-4b' });
-});
-
-test('passes server error messages through', async () => {
-  const { connect } = setup(async (url) => url.endsWith('/capabilities') ? ok(capsBody) : ok({ error: 'Unsupported language pair' }, 422));
-  const client = await connect();
-  await handshake(client);
-  await client.onMessage.emit(translate);
-  await tick();
-  assert.deepEqual(client.sent.at(-1), { id: translate.id, ok: false, error: 'Unsupported language pair' });
-});
-
-test('network failures explain how to start the server and check its address', async () => {
-  const { connect } = setup(async () => { throw new TypeError('connection refused'); });
-  const client = await connect();
-  const result = await handshake(client);
-  assert.match(result.error, /trn start/);
-  assert.match(result.error, /http:\/\/127\.0\.0\.1:47831/);
-});
-
-test('cancel aborts the request and immediately releases its tab slot', async () => {
-  let signal;
-  const { connect, requests } = setup(async (url, options) => {
-    if (url.endsWith('/capabilities')) return ok(capsBody);
-    signal = options.signal;
-    return new Promise((resolve, reject) => options.signal.addEventListener('abort', () => reject(new Error('aborted'))));
+test('registers all-tabs context menu and translates only the selected text', async () => {
+  const state = setup(async (url) => url.endsWith('/capabilities') ? ok(caps) : ok({ translation: '翻訳', model: 'local-model' }));
+  await state.onInstalled.emit();
+  assert.deepEqual(JSON.parse(JSON.stringify(state.menuCreates[0])), {
+    id: 'trn-translate-selection', title: 'Translate selected text with trn', contexts: ['selection'],
   });
-  const first = await connect(7);
-  await handshake(first);
-  void first.onMessage.emit(translate);
-  await tick();
-  assert.equal(requests.length, 2);
-  await first.onMessage.emit({ id: translate.id, op: 'cancel' });
-  await tick();
-  assert.equal(signal.aborted, true);
-  assert.match(first.sent.at(-1).error, /canceled/i);
-  const second = await connect(7);
-  await handshake(second);
-  void second.onMessage.emit({ ...translate, id: 'retry' });
-  await tick();
-  assert.equal(requests.filter((request) => request.url.endsWith('/translate')).length, 2);
-  await second.onMessage.emit({ id: 'retry', op: 'cancel' });
+  await state.menuClicked.emit({ menuItemId: 'trn-translate-selection', selectionText: 'Only selected words' }, { id: 4 });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(state.executeCalls.length, 2);
+  assert.deepEqual(JSON.parse(state.requests.at(-1).options.body), {
+    text: 'Only selected words', source_lang: 'auto', target_lang: 'ja',
+  });
+  assert.deepEqual(state.requests.map((request) => new URL(request.url).pathname), ['/capabilities', '/translate']);
+  assert.equal(state.executeCalls[1].args[0], '翻訳');
+  assert.match(state.executeCalls[1].func.toString(), /attachShadow/);
 });
 
-test('rejects invalid protocol and model responses', async () => {
-  const badProtocol = setup(async () => ok({ ...capsBody, protocol: 1 }));
-  assert.match((await handshake(await badProtocol.connect())).error, /incompatible/);
-  const badModel = setup(async (url) => url.endsWith('/capabilities') ? ok(capsBody) : ok({ translation: 'text', model: 'other' }));
-  const client = await badModel.connect();
-  await handshake(client);
-  await client.onMessage.emit(translate);
-  await tick();
-  assert.match(client.sent.at(-1).error, /invalid translation response/);
+test('keyboard shortcut translates the active tab selection only', async () => {
+  const state = setup(async (url) => url.endsWith('/capabilities') ? ok(caps) : ok({ translation: 'translated', model: 'local-model' }));
+  await state.command.emit('translate-selection');
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(JSON.parse(state.requests.at(-1).options.body), {
+    text: 'Only selected words', source_lang: 'auto', target_lang: 'ja',
+  });
+  assert.equal(state.executeCalls.length, 2);
 });
 
-test('rejects oversized text before making a translation request', async () => {
-  const { connect, requests } = setup(async (url) => url.endsWith('/capabilities') ? ok({ ...capsBody, maxChars: 2 }) : ok({ translation: 'x', model: 'gemma-4b' }));
-  const client = await connect();
-  await handshake(client);
-  await client.onMessage.emit({ ...translate, text: '𠀀語文' });
-  assert.match(client.sent.at(-1).error, /Invalid translation request/);
-  assert.equal(requests.filter((request) => request.url.endsWith('/translate')).length, 0);
+test('popup-configured shortcut updates the browser command', async () => {
+  const state = setup(async () => ok(caps));
+  let response;
+  await state.message.emit({ trn: 'set-shortcut', shortcut: 'Alt+Shift+T' }, { id: 'ext' }, (value) => { response = value; });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(JSON.parse(JSON.stringify(response)), { ok: true, shortcut: 'Alt+Shift+T' });
+  assert.deepEqual(JSON.parse(JSON.stringify(state.shortcutUpdates)), [{ name: 'translate-selection', shortcut: 'Alt+Shift+T' }]);
+});
+
+test('empty context-menu selection shows friendly feedback without calling the API', async () => {
+  const state = setup(async () => { throw new Error('must not fetch'); });
+  state.browser.scripting.executeScript = async (args) => {
+    state.executeCalls.push(args);
+    return [{ result: { text: '  ', rect: null, languageTag: '' } }];
+  };
+  await state.menuClicked.emit({ menuItemId: 'trn-translate-selection', selectionText: '' }, { id: 4 });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(state.requests.length, 0);
+  assert.equal(state.executeCalls[1].args[0], 'Select some text first.');
+});
+
+test('API failures are displayed in the page toast', async () => {
+  const state = setup(async (url) => url.endsWith('/capabilities') ? ok(caps) : ok({ error: 'Unsupported language pair' }, 422));
+  await state.menuClicked.emit({ menuItemId: 'trn-translate-selection', selectionText: 'Selected only' }, { id: 4 });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(state.executeCalls[1].args[0], 'Unsupported language pair');
+});
+
+test('manifests provide selection-only all-tabs behavior and the shared web icon', () => {
+  const build = readFileSync(join(__dirname, '..', 'build.py'), 'utf8');
+  assert.match(build, /'permissions': \['activeTab', 'scripting', 'storage', 'contextMenus'\]/);
+  assert.match(build, /'commands': \{'translate-selection'/);
+  assert.match(build, /'host_permissions': \['http:\/\/127\.0\.0\.1\/\*', 'http:\/\/localhost\/\*', 'http:\/\/\[::1\]\/\*'\]/);
+  assert.doesNotMatch(build, /nativeMessaging|content_scripts|<all_urls>|selection\.js|content\.js|snapshot\.js|button position|Text units/i);
+  const files = readdirSync(join(__dirname, '..'));
+  assert.ok(!files.includes('content.js') && !files.includes('snapshot.js') && !files.includes('selection.js'));
+  assert.ok(files.includes('icon-32.png') && files.includes('mark.svg'));
 });

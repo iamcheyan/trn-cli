@@ -47,6 +47,7 @@ type updater struct {
 	listURL, downloadURL string
 	platform, arch       string
 	out                  io.Writer
+	confirm              func(string) (bool, error)
 }
 
 func runUpdate(args []string) error {
@@ -66,8 +67,19 @@ func runUpdate(args []string) error {
 		return errors.New("用法：trn update [--check]")
 	}
 	client := &http.Client{Timeout: 3 * time.Minute, CheckRedirect: updateRedirect}
-	u := updater{client, releaseListURL, releaseDownloadURL, runtime.GOOS, runtime.GOARCH, os.Stdout}
+	u := updater{client: client, listURL: releaseListURL, downloadURL: releaseDownloadURL, platform: runtime.GOOS, arch: runtime.GOARCH, out: os.Stdout, confirm: confirmUpdate}
 	return u.run(version, *check, os.Executable)
+}
+
+func confirmUpdate(tag string) (accepted bool, err error) {
+	lang := currentUILanguage()
+	err = terminalMenu("update", func(pick menuPicker) error {
+		install := settingsText(lang, "installUpdate") + " " + tag
+		choice, err := pick(install+"?", lang, []string{settingsText(lang, "back"), install}, 0)
+		accepted = choice == 1
+		return err
+	})
+	return accepted, err
 }
 
 func updateRedirect(req *http.Request, via []*http.Request) error {
@@ -225,6 +237,12 @@ func (u updater) run(current string, check bool, executable func() (string, erro
 	if check {
 		fmt.Fprintf(u.out, "当前版本 %s，可更新至 %s；运行 trn update 安装。\n", current, r.Tag[1:])
 		return nil
+	}
+	if u.confirm != nil {
+		accepted, err := u.confirm(r.Tag)
+		if err != nil || !accepted {
+			return err
+		}
 	}
 	path, err := executable()
 	if err != nil {

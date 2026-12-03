@@ -324,7 +324,7 @@ func launchLlama(key string, port int) (*exec.Cmd, error) {
 	if err != nil {
 		return nil, err
 	}
-	path, err := ensureModel(key)
+	path, err := filepath.Abs(modelPath(key))
 	if err != nil {
 		return nil, err
 	}
@@ -375,6 +375,12 @@ func launchLlama(key string, port int) (*exec.Cmd, error) {
 func runServe(args []string) error {
 	key, err := parseServeArgs(args)
 	if err != nil {
+		return err
+	}
+	if err := requireModel(key, currentUILanguage()); err != nil {
+		return err
+	}
+	if err := verifyModel(key); err != nil {
 		return err
 	}
 	server := apiServer{key: key}

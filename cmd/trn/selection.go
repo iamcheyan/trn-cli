@@ -1,15 +1,12 @@
 package main
 
 import (
-	"bufio"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
 	"runtime"
-	"strings"
 )
 
 type selectionConfig struct {
@@ -45,7 +42,7 @@ func readSelection(path string) (string, error) {
 	if err == nil {
 		var cfg selectionConfig
 		if json.Unmarshal(data, &cfg) != nil || !validModel(cfg.Model) {
-			return "", errors.New("trn 配置中的模型无效；请用 trn -model ID 重新选择")
+			return "", errors.New("trn 配置中的模型无效；请运行 trn model 重新选择")
 		}
 		return canonicalModel(cfg.Model), nil
 	} else if !errors.Is(err, os.ErrNotExist) {
@@ -102,22 +99,3 @@ func validModel(key string) bool {
 }
 
 var modelKeys = []string{"gemma-4b", "gemma-12b", "nllb-600m", "nllb-1.3b"}
-
-func pickModel(input io.Reader, current string) (string, error) {
-	fmt.Fprintf(os.Stderr, "当前模型：%s\n", current)
-	for i, key := range modelKeys {
-		fmt.Fprintf(os.Stderr, "  %d. %s — %s\n", i+1, key, modelName(key))
-	}
-	fmt.Fprint(os.Stderr, "选择模型：")
-	value, err := bufio.NewReader(input).ReadString('\n')
-	if err != nil && !errors.Is(err, io.EOF) {
-		return "", err
-	}
-	value = strings.TrimSpace(value)
-	for i, key := range modelKeys {
-		if value == fmt.Sprint(i+1) || value == key {
-			return key, nil
-		}
-	}
-	return "", errors.New("无效模型选择")
-}
