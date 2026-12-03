@@ -15,6 +15,29 @@ h2 { font-size: clamp(1.94rem, 3.4vw, 3rem); line-height: 1.13; letter-spacing: 
 h3 { font-size: 1.0625rem; line-height: 1.45; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 pre, code { font-family: var(--mono); }
+:where(p, h3, li, figcaption) code:not(:where(pre code)) {
+  padding: .04em .32em;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: .88em;
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.code-block {
+  margin-block: 10px 14px;
+  padding: 11px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: .88rem;
+  line-height: 1.6;
+}
+.code-block code { font-size: inherit; }
+.code-block .code-option { color: var(--accent); }
 img { display: block; max-width: 100%; }
 .wrap { width: min(calc(100% - clamp(36px, 8vw, 120px)), 1232px); margin-inline: auto; }
 [id] { scroll-margin-top: 16px; }

@@ -18,9 +18,9 @@
   <link rel="icon" type="image/svg+xml" sizes="any" href="./mark.svg?v=3">
   <script src="./theme.js?v=3"></script>
   <link rel="stylesheet" href="./palette.css?v=4">
-  <link rel="stylesheet" href="./layout.css?v=1">
-  <link rel="stylesheet" href="./style.css?v=10">
-  <script src="./language.js?v=19" defer></script>
+  <link rel="stylesheet" href="./layout.css?v=2">
+  <link rel="stylesheet" href="./style.css?v=11">
+  <script src="./language.js?v=20" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#main" data-copy="skip">跳到正文</a>
@@ -66,7 +66,7 @@
           <div class="specimen-head eyebrow"><span><span class="ink-dot" aria-hidden="true"></span> <span data-copy="sample">翻译样本</span></span><span>S1 / ZH → JA</span></div>
           <div class="specimen-body">
             <p class="eyebrow specimen-label" data-copy="command">终端输入</p>
-            <pre class="sample-command"><span aria-hidden="true">$ </span><code>trn --from zh -t ja --no-kana <span lang="zh-CN">"到家了给我发个消息。"</span></code></pre>
+            <pre class="sample-command code-block"><span aria-hidden="true">$ </span><code>trn <span class="code-option">--from</span> zh <span class="code-option">-t</span> ja <span class="code-option">--no-kana</span> <span lang="zh-CN">"到家了给我发个消息。"</span></code></pre>
             <p class="eyebrow specimen-label" data-copy="output">模型输出</p>
             <blockquote lang="ja">家に到着したら、<br>メッセージを送ってください。</blockquote>
           </div>
@@ -93,7 +93,7 @@
               </svg>
               Linux
             </h3>
-            <p data-copy="linux">glibc 2.34 或更新版本</p>
+            <p data-copy="linux" data-code><code>glibc 2.34</code> 或更新版本</p>
           </div>
           <a class="package" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.9/trn-0.3.9-linux-amd64.tar.gz" aria-label="下载 Linux x86-64 (amd64) .tar.gz" data-copy="linuxAMD" data-attr="aria-label"><strong>x86-64</strong><span>amd64 · .tar.gz</span><span class="arrow" aria-hidden="true">↓</span></a>
           <a class="package" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.9/trn-0.3.9-linux-arm64.tar.gz" aria-label="下载 Linux ARM 64 位 (arm64) .tar.gz" data-copy="linuxARM" data-attr="aria-label"><strong>ARM64</strong><span>arm64 · .tar.gz</span><span class="arrow" aria-hidden="true">↓</span></a>
@@ -120,12 +120,12 @@
               </svg>
               Windows
             </h3>
-            <p data-copy="windows">解压后运行 trn.exe</p>
+            <p data-copy="windows" data-code>解压后运行 <code>trn.exe</code></p>
           </div>
           <a class="package" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.9/trn-0.3.9-windows-amd64.zip" aria-label="下载 Windows x86-64 (amd64) .zip" data-copy="winAMD" data-attr="aria-label"><strong>x86-64</strong><span>amd64 · .zip</span><span class="arrow" aria-hidden="true">↓</span></a>
           <a class="package" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.9/trn-0.3.9-windows-arm64.zip" aria-label="下载 Windows ARM 64 位 (arm64) .zip" data-copy="winARM" data-attr="aria-label"><strong>ARM64</strong><span>arm64 · .zip</span><span class="arrow" aria-hidden="true">↓</span></a>
         </article>
-        <p class="note"><span data-copy="update">已有 0.3.3-go 或更新版本？联网运行 trn update 从 GitHub 安装新版，或用 trn update --check 仅检查。</span> <a href="https://github.com/iamcheyan/trn-cli/blob/main/docs/guide.zh-CN.md#更新程序" hreflang="zh-CN" data-guide="update" data-copy="updateLink">更新说明</a></p>
+        <p class="note"><span data-copy="update" data-code>已有 <code>0.3.3-go</code> 或更新版本？联网运行 <code>trn update</code> 从 GitHub 安装新版，或用 <code>trn update --check</code> 仅检查。</span> <a href="https://github.com/iamcheyan/trn-cli/blob/main/docs/guide.zh-CN.md#更新程序" hreflang="zh-CN" data-guide="update" data-copy="updateLink">更新说明</a></p>
       </div>
     </section>
 
@@ -160,7 +160,7 @@
           </h3>
           <div>
             <p><a class="text-link" data-copy="extensionDev" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.9/trn-extension-0.3.9-chrome-linux-amd64-dev.zip">下载 Linux x86-64 开发包</a></p>
-            <p data-copy="extensionChromium">解压后在开发者模式加载；先运行 trn start。商店版尚未上架。</p>
+            <p data-copy="extensionChromium" data-code>解压后在开发者模式加载；先运行 <code>trn start</code>。商店版尚未上架。</p>
           </div>
         </article>
         <article class="extension-row" aria-labelledby="extension-edge">
@@ -173,7 +173,7 @@
           </h3>
           <div>
             <p><a class="text-link" data-copy="extensionDev" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.9/trn-extension-0.3.9-edge-linux-amd64-dev.zip">下载 Linux x86-64 开发包</a></p>
-            <p data-copy="extensionChromium">解压后在开发者模式加载；先运行 trn start。商店版尚未上架。</p>
+            <p data-copy="extensionChromium" data-code>解压后在开发者模式加载；先运行 <code>trn start</code>。商店版尚未上架。</p>
           </div>
         </article>
         <article class="extension-row" aria-labelledby="extension-firefox">
@@ -185,7 +185,7 @@
           </h3>
           <div>
             <p><a class="text-link" data-copy="extensionDev" href="https://github.com/iamcheyan/trn-cli/releases/download/v0.3.9/trn-extension-0.3.9-firefox-linux-amd64-dev.zip">下载 Linux x86-64 开发包</a></p>
-            <p data-copy="extensionFirefox">临时加载即可使用（需 trn start）。常规安装需要 Mozilla 签名的 XPI。</p>
+            <p data-copy="extensionFirefox" data-code>临时加载即可使用（需 <code>trn start</code>）。常规安装需要 Mozilla 签名的 XPI。</p>
           </div>
         </article>
         <article class="extension-row" aria-labelledby="extension-safari">
@@ -208,13 +208,13 @@
       <div class="section-intro">
         <p class="eyebrow"><span aria-hidden="true">02 / </span><span data-copy="start">上手</span></p>
         <h2 id="start-title" data-copy="startTitle">先联网，再离线</h2>
-        <p data-copy="startIntro">用 -t zh、-t ja 或 -t en 选择输出语言。遇到混合文本或只有汉字的日文，建议用 --from 明确指定源语言。</p>
+        <p data-copy="startIntro" data-code>用 <code>-t zh</code>、<code>-t ja</code> 或 <code>-t en</code> 选择输出语言。遇到混合文本或只有汉字的日文，建议用 <code>--from</code> 明确指定源语言。</p>
       </div>
       <ol class="steps" role="list">
-        <li><div><h3 data-copy="step1">解压到 PATH</h3><p data-copy="step1Body">将 trn（Windows 上是 trn.exe）放进 PATH 中的目录。使用默认 TranslateGemma 时，不用预装 Go、Python 或 llama.cpp。</p></div></li>
+        <li><div><h3 data-copy="step1" data-code>解压到 <code>PATH</code></h3><p data-copy="step1Body" data-code>将 <code>trn</code>（Windows 上是 <code>trn.exe</code>）放进 <code>PATH</code> 中的目录。使用默认 TranslateGemma 时，不用预装 Go、Python 或 llama.cpp。</p></div></li>
         <li><div><h3 data-copy="step2">首次翻译保持联网</h3><p data-copy="step2Body">trn 会自动下载并校验运行时和所选模型，不必手动下载。</p></div></li>
-        <li><div><h3 data-copy="step3">缓存就绪后断网翻译</h3><p data-copy="step3Body">TranslateGemma 的输入只发给本机的回环服务。可直接输入文字，或用 --file 读取 UTF-8 文本：</p><pre class="command"><code>trn --from ja -t zh <span lang="ja">"お先に失礼します。"</span>
-trn --from zh -t en --file notes.txt</code></pre></div></li>
+        <li><div><h3 data-copy="step3">缓存就绪后断网翻译</h3><p data-copy="step3Body" data-code>TranslateGemma 的输入只发给本机的回环服务。可直接输入文字，或用 <code>--file</code> 读取 UTF-8 文本：</p><pre class="code-block"><code>trn <span class="code-option">--from</span> ja <span class="code-option">-t</span> zh <span lang="ja">"お先に失礼します。"</span>
+trn <span class="code-option">--from</span> zh <span class="code-option">-t</span> en <span class="code-option">--file</span> notes.txt</code></pre></div></li>
       </ol>
     </section>
 

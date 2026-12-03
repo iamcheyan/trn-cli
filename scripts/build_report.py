@@ -44,6 +44,12 @@ def inline(text):
     return ''.join(chunks)
 
 
+def highlight_command(command):
+    parts = re.split(r'(?<!\S)(--?[a-z][a-z0-9-]*)(?=\s|$)', command)
+    return ''.join(escape(part) if i % 2 == 0 else f'<span class="code-option">{escape(part)}</span>'
+                   for i, part in enumerate(parts))
+
+
 def prose(text):
     return '\n'.join(f'<p>{inline(p)}</p>' for p in paragraphs(text))
 
@@ -211,7 +217,7 @@ def build(locale='zh-CN'):
         report_url=REPO + REPORT, summary=inline(content['summary']), technical=inline(content['technical']),
         environment=environment_list, timing_heading=timing_heading, timing_rows='\n'.join(timing_rows),
         groups='\n'.join(groups), toc='\n'.join(toc), regression=prose(content['regression']),
-        command_note=inline(content['command_note']), command=escape(command), usage=inline(content['usage']),
+        command_note=inline(content['command_note']), command=highlight_command(command), usage=inline(content['usage']),
     )
 
 

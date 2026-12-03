@@ -26,7 +26,7 @@ h1 span + span { color: var(--accent); }
 .ink-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; vertical-align: .08em; }
 .specimen-body { padding: 19px clamp(12px, 2.1vw, 25px) 21px; }
 .specimen-label, .specimen-foot { color: var(--muted); }
-.sample-command { margin: 6px 0 16px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); font: .86rem/1.65 var(--mono); }
+.sample-command { margin: 6px 0 16px; font-size: .86rem; }
 blockquote { margin-top: 7px; font: 700 clamp(1.1rem, 2.05vw, 1.79rem)/1.52 "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif; letter-spacing: -.035em; }
 .specimen-foot { border-top: 1px solid var(--rule); }
 figcaption { margin-top: 16px; color: var(--muted); font-size: .82rem; }
@@ -85,7 +85,6 @@ figcaption { margin-top: 16px; color: var(--muted); font-size: .82rem; }
 .steps li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 12px; padding-block: 16px; border-bottom: 1px solid var(--rule); }
 .steps li::before { counter-increment: step; content: counter(step, decimal-leading-zero) / ""; padding-top: 3px; color: var(--accent); font: 650 .82rem/1.5 var(--mono); }
 .steps p { margin-top: 5px; }
-.command { margin-top: 11px; background: var(--panel); border-radius: 3px; padding: 9px 13px; color: var(--ink); font-size: .83rem; }
 .note { margin-top: 13px; font-size: .9rem; }
 .quality-copy p + p { margin-top: 8px; }
 .site-footer { border-top: 1px solid var(--rule); background: var(--panel); }

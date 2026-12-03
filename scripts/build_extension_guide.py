@@ -6,7 +6,7 @@ import json
 from string import Template
 from urllib.parse import quote
 
-from build_report import LOCALES, ROOT, render_header
+from build_report import LOCALES, ROOT, highlight_command, inline, render_header
 
 SCRIPTS = ROOT / 'scripts'
 SITE = ROOT / 'site'
@@ -62,7 +62,11 @@ def build(locale, copy, labels):
     jump = []
     for i, (anchor, step, label, figure) in enumerate(zip(ANCHORS, copy['steps'], copy['jump'], figures, strict=True), 1):
         jump.append(f'<a href="#{anchor}"><b aria-hidden="true">{i:02}</b>{escape(label)}</a>')
-        paragraphs = '\n'.join(f'<p>{escape(paragraph)}</p>' for paragraph in step['paragraphs'])
+        paragraphs = '\n'.join(
+            f'<p>{inline(paragraph)}</p>' if isinstance(paragraph, str)
+            else f'<pre class="code-block"><code>{highlight_command(paragraph["command"])}</code></pre>'
+            for paragraph in step['paragraphs']
+        )
         install_link = f'<a href="{EXTENSION_SOURCE}">{escape(copy["source_link"])} ↓</a>' if i == 1 else ''
         steps.append(f'''<section class="guide-step" id="{anchor}" aria-labelledby="{anchor}-title">
   <div class="step-copy">
@@ -71,9 +75,9 @@ def build(locale, copy, labels):
     {paragraphs}
     {install_link}
   </div>
-  <figure class="guide-figure">{figure}<figcaption>{escape(step['caption'])}</figcaption></figure>
+  <figure class="guide-figure">{figure}<figcaption>{inline(step['caption'])}</figcaption></figure>
 </section>''')
-    faq = '\n'.join(f'<details><summary>{escape(item["title"])}</summary><p>{escape(item["body"])}</p></details>' for item in copy['faq'])
+    faq = '\n'.join(f'<details><summary>{escape(item["title"])}</summary><p>{inline(item["body"])}</p></details>' for item in copy['faq'])
     template = Template((SCRIPTS / 'extension_guide.html').read_text(encoding='utf-8'))
     language_script = Template((SCRIPTS / 'report/language.js').read_text(encoding='utf-8')).substitute(routes=json.dumps(paths))
     return template.substitute(

@@ -8,7 +8,6 @@
 .guide-step { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 24px clamp(24px, 6vw, 86px); align-items: center; padding-block: clamp(27px, 5vw, 65px); border-top: 1px solid var(--rule); }
 .guide-step h2 { margin-block: 8px 14px; }
 .step-copy > p:not(.eyebrow) { color: var(--muted); margin-block: 10px; overflow-wrap: anywhere; }
-.step-copy code, .guide-faq code { color: var(--ink); }
 .guide-figure { min-width: 0; }
 .guide-figure figcaption { margin-top: 10px; color: var(--muted); font-size: .83rem; }
 .guide-mock { border: 1px solid var(--rule); background: var(--paper); border-radius: 4px; overflow: hidden; overflow-wrap: anywhere; }

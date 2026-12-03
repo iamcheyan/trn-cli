@@ -9,19 +9,20 @@
       {
         "title": "下载并加载扩展",
         "paragraphs": [
-          "下载新版扩展源码并解压。在源码目录运行 python3 extension/build.py all --out dist/browser，生成 Chrome、Edge 和 Firefox 的扩展文件夹。",
-          "Chrome 打开 chrome://extensions，Edge 打开 edge://extensions。开启开发者模式（Developer mode），点击加载解压的扩展（Load unpacked），选择 dist/browser 下对应浏览器的文件夹。",
-          "Firefox 打开 about:debugging，选择此 Firefox（This Firefox），点击临时载入附加组件（Load Temporary Add-on），选择 dist/browser/firefox/manifest.json。"
+          "下载新版扩展源码并解压，在源码目录运行下面的命令。生成的 Chrome、Edge 和 Firefox 扩展位于 `dist/browser`。",
+          {"command": "python3 extension/build.py all --out dist/browser"},
+          "Chrome 打开 `chrome://extensions`，Edge 打开 `edge://extensions`。开启开发者模式（Developer mode），点击加载解压的扩展（Load unpacked），选择 `dist/browser` 下对应浏览器的文件夹。",
+          "Firefox 打开 `about:debugging`，选择此 Firefox（This Firefox），点击临时载入附加组件（Load Temporary Add-on），选择 `dist/browser/firefox/manifest.json`。"
         ],
-        "caption": "扩展管理界面示意。Chrome 和 Edge 选择各自生成的文件夹，Firefox 选择 firefox 文件夹里的 manifest.json。"
+        "caption": "扩展管理界面示意。Chrome 和 Edge 选择各自生成的文件夹，Firefox 选择 `firefox` 文件夹里的 `manifest.json`。"
       },
       {
         "title": "启动本地翻译服务",
         "paragraphs": [
-          "在运行浏览器的同一台电脑上打开终端，运行已安装的 trn start（使用独立可执行文件时运行 ./trn start）。首次启动时请保持联网，trn 会自动下载所需的 Gemma 模型。",
-          "服务就绪后，复制终端显示的完整本地翻译服务地址，包括 http:// 和实际端口。可运行 ./trn status（已将 trn 加入 PATH 时可运行 trn status）再次查看地址。请勿复制内部推理端口。"
+          "在运行浏览器的同一台电脑上打开终端，运行已安装的 `trn start`（使用独立可执行文件时运行 `./trn start`）。首次启动时请保持联网，trn 会自动下载所需的 Gemma 模型。",
+          "服务就绪后，复制终端显示的完整本地翻译服务地址，包括 `http://` 和实际端口。可运行 `./trn status`（已将 trn 加入 `PATH` 时可运行 `trn status`）再次查看地址。请勿复制内部推理端口。"
         ],
-        "caption": "终端中运行 ./trn start 后，显示本地翻译服务地址 http://127.0.0.1:47831。图中使用默认端口。"
+        "caption": "终端中运行 `./trn start` 后，显示本地翻译服务地址 `http://127.0.0.1:47831`。图中使用默认端口。"
       },
       {
         "title": "测试连接并设置目标语言",
@@ -29,7 +30,7 @@
           "在浏览器工具栏中打开 trn 弹窗，将完整地址粘贴到「Server URL」。点击“测试连接”，扩展会自动保存地址并测试连接。",
           "等到弹窗显示「Connection successful」，然后在 Target 中选择要译成的语言。"
         ],
-        "caption": "trn 工具栏弹窗中，在 Server URL 填入 http://127.0.0.1:47831，点击「测试连接」即可保存地址并验证连接。"
+        "caption": "trn 工具栏弹窗中，在 Server URL 填入 `http://127.0.0.1:47831`，点击「测试连接」即可保存地址并验证连接。"
       },
       {
         "title": "选中文字，右键翻译",
@@ -44,7 +45,7 @@
     "faq": [
       {
         "title": "服务地址报错或连接失败怎么办？",
-        "body": "确认 trn 服务与浏览器运行在同一台电脑上。仅支持 localhost、127.0.0.1 或 [::1] 这三个本机 HTTP 回环地址，且地址中不能有路径（如 /translate）。如果 trn status 显示的端口不同于默认的 47831，请在服务地址中换成实际端口，再点击测试连接。"
+        "body": "确认 trn 服务与浏览器运行在同一台电脑上。仅支持 `localhost`、`127.0.0.1` 或 `[::1]` 这三个本机 HTTP 回环地址，且地址中不能有路径（如 `/translate`）。如果 `trn status` 显示的端口不同于默认的 `47831`，请在服务地址中换成实际端口，再点击测试连接。"
       },
       {
         "title": "右键菜单里找不到翻译怎么办？",
@@ -62,19 +63,20 @@
       {
         "title": "Download and load the extension",
         "paragraphs": [
-          "Download and unzip the new extension source. In the source folder, run python3 extension/build.py all --out dist/browser to build the Chrome, Edge, and Firefox extensions.",
-          "Open chrome://extensions in Chrome or edge://extensions in Edge. Turn on Developer mode, click Load unpacked, and select your browser’s folder under dist/browser.",
-          "In Firefox, open about:debugging, choose This Firefox, click Load Temporary Add-on, and select dist/browser/firefox/manifest.json."
+          "Download and unzip the new extension source, then run this command in the source folder. The Chrome, Edge, and Firefox extensions will appear under `dist/browser`.",
+          {"command": "python3 extension/build.py all --out dist/browser"},
+          "Open `chrome://extensions` in Chrome or `edge://extensions` in Edge. Turn on Developer mode, click Load unpacked, and select your browser’s folder under `dist/browser`.",
+          "In Firefox, open `about:debugging`, choose This Firefox, click Load Temporary Add-on, and select `dist/browser/firefox/manifest.json`."
         ],
-        "caption": "Chrome and Edge load their generated folders. Firefox loads the manifest.json file in its generated folder."
+        "caption": "Chrome and Edge load their generated folders. Firefox loads the `manifest.json` file in its generated folder."
       },
       {
         "title": "Start the local translation service",
         "paragraphs": [
-          "Open a terminal on the same computer as your browser. Run trn start (or ./trn start if running a standalone executable in the current folder). Stay online for the first startup so trn can download the Gemma model automatically.",
-          "When the service is ready, copy the full local translation service URL shown in the terminal, including http:// and the actual port. To see it again, run ./trn status (or trn status if trn is on your PATH). Leave out the internal inference port."
+          "Open a terminal on the same computer as your browser. Run `trn start` (or `./trn start` if running a standalone executable in the current folder). Stay online for the first startup so trn can download the Gemma model automatically.",
+          "When the service is ready, copy the full local translation service URL shown in the terminal, including `http://` and the actual port. To see it again, run `./trn status` (or `trn status` if trn is on your `PATH`). Leave out the internal inference port."
         ],
-        "caption": "The terminal shows ./trn start followed by the local translation service URL. The example uses the default address, http://127.0.0.1:47831."
+        "caption": "The terminal shows `./trn start` followed by the local translation service URL. The example uses the default address, `http://127.0.0.1:47831`."
       },
       {
         "title": "Test the connection and choose a target language",
@@ -82,7 +84,7 @@
           "Open the trn popup from the browser toolbar and paste the full URL into the Server URL field. Click 测试连接 (Test connection) to save the address automatically and test the connection.",
           "Wait for Connection successful, then choose the language you want to translate into under Target."
         ],
-        "caption": "Enter http://127.0.0.1:47831 in Server URL, then click 测试连接 to save the address and test the connection."
+        "caption": "Enter `http://127.0.0.1:47831` in Server URL, then click 测试连接 to save the address and test the connection."
       },
       {
         "title": "Select text and translate with a right-click",
@@ -97,7 +99,7 @@
     "faq": [
       {
         "title": "What if the service address is rejected or the connection fails?",
-        "body": "Make sure trn is running on the same computer as the browser. Use an HTTP loopback address with localhost, 127.0.0.1, or [::1] and leave out any URL path such as /translate. If trn status shows a port other than the default 47831, replace 47831 in the service address with that port and test again."
+        "body": "Make sure trn is running on the same computer as the browser. Use an HTTP loopback address with `localhost`, `127.0.0.1`, or `[::1]` and leave out any URL path such as `/translate`. If `trn status` shows a port other than the default `47831`, replace `47831` in the service address with that port and test again."
       },
       {
         "title": "What if the translation option is missing?",
@@ -115,19 +117,20 @@
       {
         "title": "拡張機能をダウンロードして読み込む",
         "paragraphs": [
-          "新版のソースをダウンロードして展開します。ソースのフォルダーで python3 extension/build.py all --out dist/browser を実行し、Chrome、Edge、Firefox 向けの拡張機能を作成します。",
-          "Chrome では chrome://extensions、Edge では edge://extensions を開きます。開発者モード（Developer mode）をオンにし、Load unpacked をクリックして、dist/browser 内の該当するブラウザーのフォルダーを選びます。",
-          "Firefox では about:debugging を開き、この Firefox（This Firefox）を選びます。一時的なアドオンを読み込む（Load Temporary Add-on）をクリックし、dist/browser/firefox/manifest.json を選びます。"
+          "新版のソースをダウンロードして展開し、ソースのフォルダーで次のコマンドを実行します。Chrome、Edge、Firefox 向けの拡張機能は `dist/browser` に作成されます。",
+          {"command": "python3 extension/build.py all --out dist/browser"},
+          "Chrome では `chrome://extensions`、Edge では `edge://extensions` を開きます。開発者モード（Developer mode）をオンにし、Load unpacked をクリックして、`dist/browser` 内の該当するブラウザーのフォルダーを選びます。",
+          "Firefox では `about:debugging` を開き、この Firefox（This Firefox）を選びます。一時的なアドオンを読み込む（Load Temporary Add-on）をクリックし、`dist/browser/firefox/manifest.json` を選びます。"
         ],
-        "caption": "拡張機能の読み込み画面の例です。Chrome と Edge では生成されたフォルダーを選びます。Firefox では firefox フォルダーの manifest.json を選びます。"
+        "caption": "拡張機能の読み込み画面の例です。Chrome と Edge では生成されたフォルダーを選びます。Firefox では `firefox` フォルダーの `manifest.json` を選びます。"
       },
       {
         "title": "ローカル翻訳サービスを起動する",
         "paragraphs": [
-          "ブラウザーを使っているパソコンでターミナルを開き、trn start を実行します（実行ファイルが現在のフォルダーにある場合は ./trn start）。初回は Gemma モデルが自動でダウンロードされるため、インターネットに接続しておきます。",
-          "起動が完了したら、ターミナルに表示されたローカル翻訳サービスの URL を、http:// と実際のポート番号を含めてコピーします。URL は ./trn status（trn が PATH にある場合は trn status）で再確認できます。内部推論用のポートは入力しません。"
+          "ブラウザーを使っているパソコンでターミナルを開き、`trn start` を実行します（実行ファイルが現在のフォルダーにある場合は `./trn start`）。初回は Gemma モデルが自動でダウンロードされるため、インターネットに接続しておきます。",
+          "起動が完了したら、ターミナルに表示されたローカル翻訳サービスの URL を、`http://` と実際のポート番号を含めてコピーします。URL は `./trn status`（trn が `PATH` にある場合は `trn status`）で再確認できます。内部推論用のポートは入力しません。"
         ],
-        "caption": "ターミナルで ./trn start を実行すると、ローカル翻訳サービスの URL が表示されます。この例では既定の http://127.0.0.1:47831 が表示されています。"
+        "caption": "ターミナルで `./trn start` を実行すると、ローカル翻訳サービスの URL が表示されます。この例では既定の `http://127.0.0.1:47831` が表示されています。"
       },
       {
         "title": "接続を確認して翻訳先の言語を選ぶ",
@@ -135,7 +138,7 @@
           "ブラウザーのツールバーから trn のポップアップを開き、Server URL 欄に URL 全体を貼り付けます。测试连接（接続テスト）をクリックすると、アドレスが自動で保存され、接続テストが実行されます。",
           "Connection successfulが表示されたら、Target で翻訳先の言語を選びます。"
         ],
-        "caption": "Server URL に http://127.0.0.1:47831 を入力し、测试连接を押してアドレスを保存し、接続を確認します。"
+        "caption": "Server URL に `http://127.0.0.1:47831` を入力し、测试连接を押してアドレスを保存し、接続を確認します。"
       },
       {
         "title": "文章を選択して右クリックで翻訳する",
@@ -150,7 +153,7 @@
     "faq": [
       {
         "title": "アドレスが無効と表示されたり、接続できなかったりする場合は？",
-        "body": "ブラウザーと同じパソコンで trn が動いていることを確認してください。使用できるのは localhost、127.0.0.1、[::1] の HTTP ループバックアドレスのみです。/translate などのパスは付けません。trn status に既定の 47831 とは異なるポート番号が表示されたら、アドレスのポート番号をその値に置き換えて再度接続テストを行ってください。"
+        "body": "ブラウザーと同じパソコンで trn が動いていることを確認してください。使用できるのは `localhost`、`127.0.0.1`、`[::1]` の HTTP ループバックアドレスのみです。`/translate` などのパスは付けません。`trn status` に既定の `47831` とは異なるポート番号が表示されたら、アドレスのポート番号をその値に置き換えて再度接続テストを行ってください。"
       },
       {
         "title": "右クリックメニューに翻訳が表示されない場合は？",
