@@ -200,7 +200,20 @@ func TestBareInvocationPrintsHelp(t *testing.T) {
 			t.Errorf("help is missing %q", want)
 		}
 	}
+	if !strings.HasPrefix(stdout, "还没有下载模型。请运行 trn model") {
+		t.Error("download instructions should appear before the help")
+	}
 	if stderr != "" {
 		t.Errorf("help wrote to stderr: %q", stderr)
+	}
+}
+
+func TestBareInvocationWithCachedModelSkipsDownloadHint(t *testing.T) {
+	t.Setenv("TRN_MODEL_PATH", "")
+	t.Setenv("LC_ALL", "zh_CN.UTF-8")
+	stageNLLBFixture(t, "nllb-600m")
+	stdout, stderr := captureTranslation(t, nil)
+	if !strings.Contains(stdout, "用法：") || strings.Contains(stdout, "还没有下载模型") || stderr != "" {
+		t.Fatalf("expected only help when a model is cached, got stdout=%q stderr=%q", stdout, stderr)
 	}
 }

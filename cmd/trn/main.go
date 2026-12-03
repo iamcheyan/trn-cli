@@ -97,10 +97,10 @@ func run(args []string) error {
 	}
 	if len(args) == 0 {
 		fs.SetOutput(os.Stdout)
-		fs.Usage()
 		if hint := modelSetupHint(currentUILanguage()); hint != "" {
-			fmt.Fprintln(fs.Output(), "\n"+hint)
+			fmt.Fprint(fs.Output(), hint, "\n\n")
 		}
+		fs.Usage()
 		return nil
 	}
 	if err := fs.Parse(args); err != nil {
