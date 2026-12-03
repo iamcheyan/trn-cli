@@ -156,28 +156,31 @@ jobs:
           tag="v$version"
           gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "trn $version" \
             --notes "trn $version includes the CLI and Linux x86-64 developer-install ZIPs for Chrome, Edge and Firefox. See INSTALL.md inside each ZIP. Firefox loads temporarily. Store packages and Safari are pending. Run trn update --check to check for CLI updates." dist/trn-* dist/browser/*
-      - name: Publish the one-time updater compatibility release
+      - name: Publish the legacy updater compatibility release
         # Older updaters only recognize -go tags and unversioned assets.
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           version=$(tr -d '\r\n' < VERSION)
-          [[ "$version" == 0.3.5 ]] || exit 0
-          [[ '${{ steps.version.outputs.publish }}' == true || '${{ github.event_name }}' == workflow_dispatch ]] || exit 0
           tag="v$version-go"
           if gh release view "$tag" --repo "$GH_REPO" >/dev/null 2>&1; then exit 0; fi
+          if ! gh release view "v$version" --repo "$GH_REPO" >/dev/null 2>&1; then exit 0; fi
           target=$(gh api "repos/$GH_REPO/git/ref/tags/v$version" --jq '.object.sha')
-          if [[ "$target" != "$GITHUB_SHA" ]]; then
-            echo 'Run the release workflow at the canonical release commit to publish the bridge.'
-            exit 1
-          fi
-          mkdir -p bridge
-          for file in dist/*.tar.gz dist/*.zip; do
-            legacy="trn-${file#dist/trn-$version-}"
-            cp "$file" "bridge/$legacy"
-            (cd bridge && sha256sum "$legacy" > "${legacy%%.*}.SHA256SUMS")
+          mkdir -p canonical bridge
+          gh release download "v$version" --repo "$GH_REPO" --dir canonical \
+            --pattern "trn-$version-*.tar.gz" --pattern "trn-$version-*.zip" --pattern "trn-$version-*.SHA256SUMS"
+          for platform in linux darwin windows; do
+            extension=tar.gz
+            if [[ "$platform" == windows ]]; then extension=zip; fi
+            for arch in amd64 arm64; do
+              name="trn-$version-$platform-$arch"
+              (cd canonical && sha256sum -c "$name.SHA256SUMS")
+              legacy="trn-$platform-$arch"
+              cp "canonical/$name.$extension" "bridge/$legacy.$extension"
+              (cd bridge && sha256sum "$legacy.$extension" > "$legacy.SHA256SUMS")
+            done
           done
           gh release create "$tag" --target "$target" --prerelease --latest=false \
             --title "trn $version (legacy updater bridge)" \
-            --notes "Compatibility only for trn update on v0.3.3-go and v0.3.4-go. For manual downloads use https://github.com/$GH_REPO/releases/tag/v$version." bridge/trn-*
+            --notes "Compatibility for older trn update clients. For manual downloads use https://github.com/$GH_REPO/releases/tag/v$version." bridge/trn-*
