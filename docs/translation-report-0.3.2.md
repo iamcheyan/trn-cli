@@ -9,10 +9,10 @@
 ## 环境与计时
 
 - 二进制：`trn 0.3.2-go`，来自 GitHub `v0.3.2-go` Linux amd64 发布包。
-- 模型：TranslateGemma 4B Q4_K_M；Debian 13，Intel Core i5-1155G7，4 个逻辑核心，16 GiB 内存。
+- 模型为 TranslateGemma 4B Q4_K_M。
 - 模型与 llama.cpp 运行时已缓存；首次服务启动 **5.8 秒**。下表时间是服务已驻留后的 CLI 命令耗时，不包含下载和服务启动；每个样本仅测一次。
 - 长文使用仓库现有 [`benchmarks/long_zh.txt`](../benchmarks/long_zh.txt)，836 字符、4 段。输入显式指定源语言，日语输出使用 `--no-kana`，仅评估翻译本身。
-- 这是本机 CPU 的实用样本检查，不是标准化基准。
+- 测试在一台 Debian 13 虚拟机上运行。CPU 型号为 Intel Core i5-1155G7，虚拟机分配了 4 个 vCPU 和 16 GiB 内存。全部样本均使用 CPU 推理。
 
 | 类型 | 样本数 | 耗时 |
 |---|---:|---:|

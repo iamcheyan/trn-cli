@@ -3,10 +3,10 @@
   "technical": "0.3.1-go の Go クライアントは、TranslateGemma の言語メタデータを OpenAI 形式の `content` 配列に入れて送信していた。現行の llama.cpp の OpenAI 互換パーサーはこれらの追加フィールドを破棄するため、モデルが既定の言語（今回の再現テストでは英語）で応答することがある。0.3.2-go では、`chat_template_kwargs` 経由で `source_lang_code` と `target_lang_code` を渡すようにした。同じ日本語から中国語への翻訳サンプルで、出力が英語から中国語に変わった。この形式は、[TranslateGemma 公式モデルカード](https://huggingface.co/google/translategemma-4b-it)に記載された言語コードの要件と、[llama.cpp Server API](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md)のテンプレート引数の仕様に沿っている。",
   "environment": [
     "実行には、GitHub の `v0.3.2-go` リリースで配布された Linux amd64 向けパッケージの `trn 0.3.2-go` バイナリを使用した。",
-    "モデルは TranslateGemma 4B Q4_K_M。実行環境は Debian 13、Intel Core i5-1155G7、論理コア4基、メモリ16 GiB。",
+    "モデルは TranslateGemma 4B Q4_K_M。",
     "モデルと llama.cpp ランタイムはキャッシュ済みで、初回のサーバー起動には **5.8秒** かかった。下表はサーバー起動後のCLIコマンドの実行時間で、ダウンロードやサーバー起動の時間は含まない。各サンプルの計測は1回のみ。",
     "長文には、リポジトリにある [`benchmarks/long_zh.txt`](../benchmarks/long_zh.txt)（836文字、4段落）を使用した。原文の言語を明示し、日本語への翻訳では `--no-kana` を使って、翻訳そのものを評価した。",
-    "標準化されたベンチマークではなく、このマシンのCPUで実用的なサンプルを確認した結果である。"
+    "テストは Debian 13 の仮想マシンで実施した。CPU は Intel Core i5-1155G7 で、仮想マシンには 4 vCPU と 16 GiB のメモリを割り当てた。全サンプルの推論に CPU を使用した。"
   ],
   "regression": "Go の単体回帰テストでは、原文と訳文の言語の組み合わせ全6通りを網羅し、JSON に `chat_template_kwargs.source_lang_code` と `chat_template_kwargs.target_lang_code` が含まれることを確認した。GitHub Actions では `go test ./...` と6プラットフォーム向けのビルドがすべて成功した。リリース版バイナリで実際に推論した13件も、すべて終了コード0を返した。",
   "command_note": "中国語への翻訳を明示するには、次の例のように `-t zh` を指定する。",

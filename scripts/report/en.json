@@ -3,10 +3,10 @@
   "technical": "In 0.3.1-go, the Go client put TranslateGemma’s language metadata in the OpenAI `content` array. The current OpenAI-compatible parser in llama.cpp discards those extra fields, so the model may respond in its default language (English in this test). In 0.3.2-go, the client passes `source_lang_code` and `target_lang_code` via `chat_template_kwargs`. The same Japanese-to-Chinese sample now returns Chinese where it previously returned English. This format follows the language-code requirements in the [official TranslateGemma model card](https://huggingface.co/google/translategemma-4b-it) and the template parameter interface in the [llama.cpp Server API](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md).",
   "environment": [
     "The `trn 0.3.2-go` binary came from the GitHub `v0.3.2-go` release package for Linux amd64.",
-    "We ran TranslateGemma 4B Q4_K_M on Debian 13 with an Intel Core i5-1155G7, four logical cores, and 16 GiB of memory.",
+    "The model was TranslateGemma 4B Q4_K_M.",
     "The model and llama.cpp runtime were already cached. The server took **5.8 seconds** to start for the first time. The table shows CLI command times with the server already running, excluding downloads and server startup. Each sample ran once.",
     "For the long text, we used the repository’s existing [`benchmarks/long_zh.txt`](../benchmarks/long_zh.txt), which has 836 characters across four paragraphs. We specified the source language explicitly and used `--no-kana` for Japanese output to assess the translation alone.",
-    "These samples provide a practical check on this machine’s CPU outside a standardized benchmark."
+    "The tests ran in a Debian 13 virtual machine with an Intel Core i5-1155G7 CPU. The VM was allocated 4 vCPUs and 16 GiB of RAM. All samples used CPU inference."
   ],
   "regression": "Go unit regression tests covered all six source–target combinations and confirmed that the JSON included `chat_template_kwargs.source_lang_code` and `chat_template_kwargs.target_lang_code`. In GitHub Actions, `go test ./...` and the builds for all six platforms passed. All 13 inference runs with the release binary exited with code 0.",
   "command_note": "Use `-t zh` to explicitly request Chinese output, as shown in the example below.",
