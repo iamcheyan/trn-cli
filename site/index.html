@@ -19,7 +19,7 @@
   <script src="./theme.js?v=3"></script>
   <link rel="stylesheet" href="./palette.css?v=3">
   <link rel="stylesheet" href="./style.css?v=4">
-  <script src="./language.js?v=14" defer></script>
+  <script src="./language.js?v=16" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#main" data-copy="skip">跳到正文</a>
@@ -149,7 +149,7 @@
       </div>
       <ol class="steps" role="list">
         <li><div><h3 data-copy="step1">解压到 PATH</h3><p data-copy="step1Body">将 trn（Windows 上是 trn.exe）放进 PATH 中的目录。使用默认 TranslateGemma 时，不用预装 Go、Python 或 llama.cpp。</p></div></li>
-        <li><div><h3 data-copy="step2">联网准备运行时和模型</h3><p data-copy="step2Body">首次使用 TranslateGemma 时，会从 GitHub 和 Hugging Face 下载约 13–25 MB 的 CPU 推理运行时和模型，并验证大小和 SHA-256。也可以提前准备模型：</p><pre class="command"><code>trn download</code></pre></div></li>
+        <li><div><h3 data-copy="step2">联网准备运行时和模型</h3><p data-copy="step2Body">首次使用 TranslateGemma 时，会从 GitHub 和 Hugging Face 下载约 13–25 MB 的 CPU 推理运行时和模型，并验证大小和 SHA-256。也可以提前准备模型：</p><pre class="command"><code>trn model</code></pre></div></li>
         <li><div><h3 data-copy="step3">缓存就绪后断网翻译</h3><p data-copy="step3Body">TranslateGemma 的输入只发给本机的回环服务。可直接输入文字，或用 --file 读取 UTF-8 文本：</p><pre class="command"><code>trn --from ja -t zh <span lang="ja">"お先に失礼します。"</span>
 trn --from zh -t en --file notes.txt</code></pre></div></li>
       </ol>
@@ -177,7 +177,7 @@ trn --from zh -t en --file notes.txt</code></pre></div></li>
           </article>
         </div>
         <p class="note" data-copy="modelNote">Gemma 服务在翻译时自动启动。trn stop 可停止服务并释放内存。</p>
-        <p class="note" data-copy="modelSelection">从 v0.3.9 起，trn models 列出模型。运行 trn -model 并按提示输入编号，或用 trn -model gemma-12b 指定 ID。模型准备成功后才保存选择。</p>
+        <p class="note" data-copy="modelSelection">运行 trn model 打开模型管理菜单，列表显示模型状态，可下载、切换、重新下载或删除；通过校验后才保存选择。运行 trn settings 设置假名、默认目标语言和中/日/英界面语言。</p>
         <p class="note" data-copy="nllbNote">支持 nllb-600m（约 0.63 GB）和 nllb-1.3b（约 1.39 GB），采用 CC-BY-NC-4.0，适合非商业草译。NLLB 使用 CTranslate2 INT8 单次离线推理。Python 虚拟环境和 TRN_PYTHON 的设置步骤见使用说明。</p>
       </div>
     </section>

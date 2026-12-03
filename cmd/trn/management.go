@@ -1,8 +1,8 @@
 package main
 
 import (
+	"bufio"
 	"errors"
-	"flag"
 	"fmt"
 	"net"
 	"os"
@@ -100,27 +100,16 @@ func modelRuntimeHint(key string) string {
 
 func runModelSelection(args []string) error {
 	if len(args) > 1 || (len(args) == 1 && !validModel(args[0])) {
-		return errors.New("用法：trn model [ID]；运行 trn models 查看模型列表")
+		return errors.New("用法：trn model [ID]")
 	}
-	path := configPath()
-	var key string
 	if len(args) == 0 {
-		st, err := os.Stdin.Stat()
-		if err != nil || st.Mode()&os.ModeCharDevice == 0 {
-			return errors.New("非交互环境请使用 trn model ID")
+		if !fileIsTerminal(os.Stdin) {
+			return errors.New("trn model 不带 ID 时需要交互式终端")
 		}
-		current, err := readSelection(path)
-		if err != nil {
-			return err
-		}
-		key, err = pickModel(os.Stdin, current)
-		if err != nil {
-			return err
-		}
-	} else {
-		key = canonicalModel(args[0])
+		return interactiveModelMenu(bufio.NewReader(os.Stdin), os.Stdout)
 	}
-	if err := switchModel(path, key, prepareModel); err != nil {
+	key := canonicalModel(args[0])
+	if err := switchModel(configPath(), key, prepareModel); err != nil {
 		return err
 	}
 	fmt.Printf("当前模型：%s (%s)\n", key, modelName(key))
@@ -131,70 +120,28 @@ func runModelSelection(args []string) error {
 }
 
 func runManagement(command string, args []string) error {
-	switch command {
-	case "download", "remove", "start":
-		fs := flag.NewFlagSet(command, flag.ContinueOnError)
-		id := fs.String("model", "", "模型 ID；默认使用当前模型")
-		if err := fs.Parse(args); err != nil {
-			if errors.Is(err, flag.ErrHelp) {
-				return nil
-			}
+	if command == "start" {
+		if len(args) > 1 {
+			return errors.New("用法：trn start [ID]")
+		}
+		key, err := readSelection(configPath())
+		if err != nil {
 			return err
 		}
-		if fs.NArg() > 1 {
-			return fmt.Errorf("用法：trn %s [ID]", command)
-		}
-		positional := ""
-		if fs.NArg() == 1 {
-			positional = fs.Arg(0)
-		}
-		if positional != "" && *id != "" {
-			return fmt.Errorf("用法：trn %s [ID]", command)
-		}
-		if positional != "" {
-			*id = positional
-		}
-		key := canonicalModel(*id)
-		if *id == "" {
-			var err error
-			key, err = readSelection(configPath())
-			if err != nil {
-				return err
-			}
+		if len(args) == 1 {
+			key = canonicalModel(args[0])
 		}
 		if !validModel(key) {
-			return errors.New("无效模型 ID；请运行 trn models")
+			return errors.New("无效模型 ID；请运行 trn model")
 		}
-		switch command {
-		case "download":
-			if err := prepareModel(key); err != nil {
-				return err
-			}
-			if _, ok := nllbModels[key]; ok {
-				fmt.Printf("NLLB 模型已校验：%q\n", modelPath(key))
-			} else {
-				fmt.Printf("推理运行时已就绪，模型已校验：%q\n", modelPath(key))
-			}
-			if hint := modelRuntimeHint(key); hint != "" {
-				fmt.Fprintln(os.Stderr, hint)
-			}
-			return nil
-		case "remove":
-			return removeModel(key)
-		case "start":
-			return startServer(key)
-		}
+		return startServer(key)
 	}
 	if len(args) != 0 {
 		return fmt.Errorf("trn %s 不接受参数", command)
 	}
 	switch command {
-	case "-v", "version", "--version":
+	case "version":
 		return printInfo()
-	case "models":
-		for _, key := range modelKeys {
-			fmt.Printf("%s: %s (%q)\n", key, modelName(key), modelPath(key))
-		}
 	case "status":
 		state, err := readRuntime()
 		if err != nil || !apiHealthy() {
@@ -257,6 +204,32 @@ func removeModel(key string) error {
 		}
 	} else if err := removeModelFile(path); err != nil {
 		return err
+	}
+	if selected, err := readSelection(configPath()); err == nil && selected == key {
+		fallback := "gemma-4b"
+		for _, candidate := range modelKeys {
+			if candidate != key && modelCacheReady(candidate) {
+				fallback = candidate
+				break
+			}
+		}
+		if err := writeSelection(configPath(), fallback); err != nil {
+			return err
+		}
+		fmt.Printf("当前模型已改为：%s\n", fallback)
+	}
+	if selected, err := readSelection(configPath()); err == nil && selected == key {
+		fallback := "gemma-4b"
+		for _, candidate := range modelKeys {
+			if candidate != key && modelCacheReady(candidate) {
+				fallback = candidate
+				break
+			}
+		}
+		if err := writeSelection(configPath(), fallback); err != nil {
+			return err
+		}
+		fmt.Printf("当前模型已改为：%s\n", fallback)
 	}
 	fmt.Printf("已清理模型缓存：%s\n", key)
 	return nil

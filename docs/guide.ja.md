@@ -63,32 +63,18 @@ trn --from ja -t zh "お先に失礼します。"
 trn --from en -t zh --file article.txt
 cat article.txt | trn --from zh -t en
 
-# 対話形式でモデルを選ぶか、12B を直接指定する
+# 状態確認、ダウンロード、切り替え、再取得、削除をモデルメニューで行う
 trn model
-trn model gemma-12b
+trn model gemma-12b         # ID を直接指定することもできます
 
-# モデルと保存先、ローカルのメタデータを表示する
-trn models
+# プログラムとモデルのローカル情報を表示する
 trn version
-
-# 選択中のモデルを準備するか、選択を変えずに指定のモデルを準備する
-trn download
-trn download nllb-600m
-
-# 選択中、または指定したモデルのキャッシュを削除する
-trn remove
-trn remove nllb-600m
-
-# 選択中、または指定した Gemma を起動する
 trn start
-trn start gemma-4b
 trn status
 trn stop
 ```
 
-引数なしで `trn` を実行すると、コマンド一覧・オプション・例を含むヘルプを表示します。サブコマンドは先頭のハイフンを付けません: `trn model`、`trn download`、`trn start`、`trn update`、`trn settings`。以前の `trn -model`、`trn -v`、`trn download -model ID` も動作しますが、ドキュメントはサブコマンド表記に統一しています。
-
-ID なしの `trn model` は CLI の標準入力プロンプトを使います。ターミナルでモデルの番号を入力してください。番号でも ID でも、準備が成功した場合にだけ選択が保存されます。モデル選択と `download` はモデルファイルの準備までを行います。NLLB の重みは Python の依存関係がなくてもダウンロードと検証ができ、依存関係の不足は翻訳時に通知されます。Gemma サービスは翻訳時に自動で起動します。手動で起動する場合は `trn start` を使います。`start`、`status`、`stop` は Gemma サービス専用です。NLLB は常駐サービスを起動しません。
+引数なしで `trn` を実行するとヘルプを表示します。`trn model` のメニューでは、現在の選択、実行中かどうか、モデルファイルの状態、NLLB の依存関係を確認できます。各モデルを選ぶと、ダウンロードして切り替え、切り替えずにダウンロード、再ダウンロード、削除を選べます。サイズと SHA-256 を検証してから選択を保存します。NLLB の重みは Python の依存関係なしでもダウンロードでき、不足は翻訳時に通知します。`trn models`、`trn download`、`trn remove`、`trn -model`、`trn -v` は削除しました。
 
 ### 翻訳オプション
 
@@ -101,9 +87,7 @@ ID なしの `trn model` は CLI の標準入力プロンプトを使います�
 
 ### CLI の設定を保存する
 
-`trn settings` で設定を確認できます。`trn settings set kana on` または `trn settings set kana off` で読み仮名を切り替えます。既定では有効です。日本語への翻訳では訳文の漢字に読み仮名が付きます。日本語から中国語への翻訳では、読み仮名付きの原文を標準エラー出力に、中国語訳を標準出力に表示します。今回だけ無効にするには `--no-kana` を指定します。
-
-`trn settings set target ja` で既定の訳文言語を保存できます。`zh`、`ja`、`en` に対応し、`none` で解除します。明示的に指定した `-t` が優先されます。
+`trn settings` で読み仮名、既定の翻訳先、表示言語を対話形式で設定できます。表示言語は中国語・日本語・英語に対応し、初回は `LC_ALL`、`LC_MESSAGES`、`LANG` から選び、以降は選択を保存します。読み仮名は既定で有効です。日本語への翻訳では訳文に、日本語から中国語への翻訳では読み仮名付きの原文を標準エラー出力に表示します。`--no-kana` は今回だけ無効にします。既定の翻訳先は `zh`、`ja`、`en` または未設定にでき、明示的な `-t` が優先されます。
 
 ## 4. モデルの選び方とハードウェア
 
@@ -141,7 +125,7 @@ $env:TRN_PYTHON = "$env:USERPROFILE\.venvs\trn-nllb\Scripts\python.exe"
 
 ## 5. オフラインで使う準備
 
-オンラインのうちに `trn download` で選択中のモデルを準備します。選択を変えずに 12B を準備するには `trn download gemma-12b` を実行します。準備と検証が終わるまで待ってください。NLLB の場合は Python の依存関係も事前に準備します（[NLLB のセットアップ](#nllb-のセットアップ)を参照）。`trn models` で保存先を確認できます。ダウンロードが中断したら同じコマンドを再実行してください。
+オンラインのうちに `trn model` メニューでモデルを準備して検証します。「切り替えずにダウンロード」を選ぶと、現在の選択を変えずに準備できます。NLLB の場合は翻訳前に Python の依存関係も必要です（[NLLB のセットアップ](#nllb-のセットアップ)を参照）。メニューでキャッシュの状態を確認し、中断したダウンロードを再試行できます。
 
 コンピューターやユーザーを変えた場合、または `XDG_CACHE_HOME` を変更した場合は、キャッシュを準備し直すか、新しい保存先にコピーします。Windows では `XDG_CACHE_HOME` が未設定なら `%LOCALAPPDATA%` が使われます。
 
@@ -154,7 +138,7 @@ $env:TRN_PYTHON = "$env:USERPROFILE\.venvs\trn-nllb\Scripts\python.exe"
 | `XDG_CACHE_HOME` | キャッシュのルートを指定する。その配下の `trn/models/` にモデルを保存する。 |
 | `TRN_RUNTIME_DIR` | ダウンロードした llama.cpp ランタイムの保存先を指定する。既定はユーザーのキャッシュ配下。 |
 | `TRN_PORT` | ローカルの Gemma サービスのポートを変更する。Gemma での翻訳、`start`、`status`、`stop` で同じ値を使う。 |
-| `TRN_MODEL_PATH` | 上級者向け。Gemma は既存の GGUF ファイル、NLLB は必要なモデルファイルが入った既存のディレクトリを指定する。選択したモデルのファイル検証に合格する必要がある。この設定が有効な間は `trn remove` を実行できない。 |
+| `TRN_MODEL_PATH` | 上級者向け。Gemma は既存の GGUF ファイル、NLLB は必要なモデルファイルが入った既存のディレクトリを指定する。選択したモデルのファイル検証に合格する必要がある。この設定が有効な間、モデルメニューから上書き先を削除することはできません。 |
 | `TRN_PYTHON` | NLLB 用仮想環境の Python の絶対パス。Linux/macOS では `bin/python`、Windows では `Scripts/python.exe`。 |
 | `TRN_LLAMA_SERVER` | インストール済みの llama.cpp サーバーの実行ファイルを使う。 |
 
@@ -165,7 +149,7 @@ $env:TRN_PYTHON = "$env:USERPROFILE\.venvs\trn-nllb\Scripts\python.exe"
 ## 8. トラブルシューティング
 
 - **初回の翻訳に時間がかかる。** 既定のモデルは約 2.49 GB あり、ダウンロード後にメモリへ読み込みます。起動できない場合はネット接続、ディスクの空き容量、ローカルサービスのログを確認してください。
-- **ダウンロードに失敗する。** GitHub と Hugging Face への接続を確認して `trn download` を再実行します。組織のプロキシで証明書エラーが出る場合は、組織から提供された信頼済みの CA 証明書を入れ、証明書検証は有効のままにしてください。
+- **ダウンロードに失敗する。** GitHub と Hugging Face への接続を確認して `trn model` メニューで再ダウンロードを選びます。組織のプロキシで証明書エラーが出る場合は、組織から提供された信頼済みの CA 証明書を入れ、証明書検証は有効のままにしてください。
 - **ポートが使用中、またはローカルサービスが応答しない。** `trn status` を確認し、必要に応じて `trn stop` の後に翻訳をやり直します。`TRN_PORT` を変更した場合は各コマンドで揃えてください。
 - **メモリが足りない。** Gemma サービスを停止し、`trn model gemma-4b` で小さいモデルに切り替えます。
 - **指定と異なる言語で出力される。** `--from` と `-t` を明示します。`0.3.1-go` では中国語を指定しても英語が返る場合がありました。この不具合は `0.3.2-go` で修正されています。`trn --from ja -t zh "お先に失礼します。"` で確認できます。

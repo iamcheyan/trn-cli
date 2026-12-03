@@ -13,32 +13,21 @@
   <main>
     <div class="settings">
       <label>Source
-        <select id="source">
-          <option value="auto">Auto-detect</option><option value="zh">中文</option>
-          <option value="ja">日本語</option><option value="en">English</option>
-        </select>
+        <select id="source"><option value="auto">Auto-detect</option><option value="zh">中文</option><option value="ja">日本語</option><option value="en">English</option></select>
       </label>
       <label>Target
-        <select id="target">
-          <option value="zh">中文</option><option value="ja">日本語</option><option value="en">English</option>
-        </select>
+        <select id="target"><option value="zh">中文</option><option value="ja">日本語</option><option value="en">English</option></select>
       </label>
-      <label>Text units
-        <select id="mode"><option value="paragraph">Paragraphs</option><option value="sentence">Sentences</option></select>
-      </label>
-      <label>Button position
-        <select id="edge">
-          <option value="right">Right</option><option value="left">Left</option>
-          <option value="top">Top</option><option value="bottom">Bottom</option>
-        </select>
-      </label>
-      <label class="server-setting">服务地址
+      <label class="wide">Server URL
         <input id="serverUrl" type="url" inputmode="url" autocomplete="url" spellcheck="false">
       </label>
+      <label class="wide">Translation shortcut
+        <input id="shortcut" type="text" placeholder="Ctrl+Shift+Y" autocomplete="off">
+      </label>
+      <a class="wide" id="shortcutHelp" href="#" hidden>Configure shortcut in browser settings</a>
     </div>
     <button id="testConnection" type="button">测试连接</button>
-    <button id="toggle" disabled>Enable on this tab</button>
-    <p id="status" role="status">Click the page-edge button to translate visible text on this computer.</p>
+    <p id="status" role="status">Select text, then use the context menu or shortcut.</p>
   </main>
 </body>
 </html>

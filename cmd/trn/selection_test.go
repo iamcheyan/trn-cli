@@ -7,7 +7,6 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 )
 
@@ -41,17 +40,6 @@ func TestReadLegacySelection(t *testing.T) {
 	}
 	if key, err := readSelection(path); err != nil || key != "gemma-12b" {
 		t.Fatalf("legacy config = %q, %v", key, err)
-	}
-}
-
-func TestModelPicker(t *testing.T) {
-	for _, in := range []string{"4\n", "nllb-1.3b\n"} {
-		if key, err := pickModel(strings.NewReader(in), "gemma-4b"); err != nil || key != "nllb-1.3b" {
-			t.Fatalf("pickModel = %q, %v", key, err)
-		}
-	}
-	if _, err := pickModel(strings.NewReader("not-a-model\n"), "gemma-4b"); err == nil {
-		t.Fatal("invalid selection accepted")
 	}
 }
 

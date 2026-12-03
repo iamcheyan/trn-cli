@@ -51,13 +51,16 @@ func run(args []string) error {
 		switch args[0] {
 		case "settings":
 			return runSettings(args[1:])
-		case "model", "-model", "--model":
+		case "model":
 			return runModelSelection(args[1:])
-		case "-v", "version", "--version", "models", "remove", "download", "start", "status", "stop":
+		case "version":
 			return runManagement(args[0], args[1:])
-		}
-		if name, value, ok := strings.Cut(args[0], "="); ok && (name == "model" || name == "-model" || name == "--model") {
-			return runModelSelection(append([]string{value}, args[1:]...))
+		case "start", "status", "stop":
+			return runManagement(args[0], args[1:])
+		case "download", "models", "remove":
+			return fmt.Errorf("trn %s 命令已移除；请运行 trn model 交互管理模型", args[0])
+		case "-model", "--model", "-v":
+			return fmt.Errorf("命令 %s 已移除；请运行 trn model 或 trn version", args[0])
 		}
 	}
 	fs := flag.NewFlagSet("trn", flag.ContinueOnError)
@@ -75,14 +78,11 @@ func run(args []string) error {
   trn <命令> [参数]        见下方命令列表
 
 命令：
-  trn model [ID]        选择模型；不带 ID 时按提示输入编号
-  trn models            列出模型和缓存路径
-  trn download [ID]     下载并校验模型，不切换选择
-  trn remove [ID]       删除模型缓存
-  trn start [ID]        启动 Gemma 本地服务
-  trn status            查看 Gemma 服务状态
-  trn stop              停止 Gemma 服务
-  trn settings [list]   查看或修改保存的设置
+  trn model [ID]        交互管理模型，或直接选择 ID
+  trn settings          交互修改假名、默认目标语言和界面语言
+  trn start [ID]        启动本地翻译服务
+  trn status            查看服务状态和地址
+  trn stop              停止本地翻译服务
   trn version           显示程序、路径、模型和后端信息
   trn update [--check]  从 GitHub 更新程序
 

@@ -1,19 +1,16 @@
-/* Chrome loads this as a classic worker; Firefox loads shared.js first. */
+/* Background service for Chrome, Edge, and Firefox. */
 if (!globalThis.Trn) importScripts('shared.js');
 
 (() => {
-  const { api, languages, maxChars, defaults, settings, normalizeServerUrl } = Trn;
-  const connectionHelp = 'Could not reach the local trn server. Run trn start and check the server address in settings (default http://127.0.0.1:47831).';
+  const { api, defaults, settings, languages, maxChars, sourceForText } = Trn;
+  const connectionHelp = 'Could not reach the local trn server. Run trn start and check the server address in settings.';
   const failure = (error) => ({ ok: false, error });
-  const startedTabs = new Map();
 
-  async function requestJson(base, path, options, timeoutMs) {
+  async function requestJson(base, path, options = {}, timeoutMs = 10000) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
-      const response = await fetch(`${base}${path}`, {
-        ...options, signal: controller.signal, credentials: 'omit',
-      });
+      const response = await fetch(`${base}${path}`, { ...options, signal: controller.signal, credentials: 'omit' });
       let body;
       try { body = await response.json(); } catch {
         return failure(`The local trn server returned HTTP ${response.status} with an invalid response.`);
@@ -23,169 +20,149 @@ if (!globalThis.Trn) importScripts('shared.js');
           ? body.error.slice(0, 300) : `The local trn server returned HTTP ${response.status}.`);
       }
       return { ok: true, body };
-    } catch {
-      return failure(connectionHelp);
-    } finally {
-      clearTimeout(timer);
-    }
+    } catch { return failure(connectionHelp); }
+    finally { clearTimeout(timer); }
   }
 
-  async function capabilities(base) {
-    const result = await requestJson(base, '/capabilities', { method: 'GET' }, 10000);
-    if (!result.ok) return result;
-    const reply = result.body;
-    if (reply?.ok !== true || reply.protocol !== 2 || typeof reply.model !== 'string' ||
-        !reply.model.trim() || reply.model.length > 128 || !Array.isArray(reply.languages) ||
-        !languages.every((lang) => reply.languages.includes(lang)) ||
-        !Number.isSafeInteger(reply.maxChars) || reply.maxChars < 1) {
-      return failure('The local trn server uses an incompatible protocol or returned invalid capabilities.');
-    }
-    return {
-      ok: true, protocol: 2, model: reply.model, service: reply.service,
-      languages, maxChars: Math.min(maxChars, reply.maxChars),
-    };
+  async function captureSelection(tabId) {
+    const [result] = await api.scripting.executeScript({ target: { tabId }, func: () => {
+      const selection = window.getSelection();
+      const range = selection?.rangeCount ? selection.getRangeAt(0) : null;
+      const rect = range?.getBoundingClientRect();
+      const languageTag = range?.commonAncestorContainer.parentElement?.closest('[lang]')?.getAttribute('lang') ??
+        document.documentElement.lang ?? '';
+      return { text: selection?.toString() ?? '', languageTag,
+        rect: rect ? { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom } : null };
+    } });
+    return result?.result ?? {};
   }
 
-  async function configuredCapabilities() {
+  async function show(tabId, message, rect, translated = false) {
     try {
-      const values = await api.storage.local.get(defaults);
-      const base = settings(values).serverUrl;
-      return await capabilities(base);
+      await api.scripting.executeScript({ target: { tabId }, func: (text, anchor, success) => {
+        document.getElementById('__trn_selection_toast__')?.remove();
+        const host = document.createElement('div');
+        host.id = '__trn_selection_toast__';
+        Object.assign(host.style, { all: 'initial', position: 'fixed', zIndex: '2147483647',
+          left: `${Math.max(8, Math.min(innerWidth - 368, anchor?.left ?? 16))}px`,
+          top: `${Math.max(8, Math.min(innerHeight - 180, (anchor?.bottom ?? 16) + 8))}px` });
+        const shadow = host.attachShadow({ mode: 'open' });
+        const box = document.createElement('div');
+        Object.assign(box.style, { all: 'initial', display: 'block', boxSizing: 'border-box', width: 'min(360px, calc(100vw - 24px))',
+          padding: '12px 14px', borderRadius: '10px', background: '#173b35', color: 'white',
+          boxShadow: '0 4px 20px #0006', font: '14px/1.5 system-ui,sans-serif', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' });
+        const label = document.createElement('div'); label.textContent = success ? 'trn translation' : 'trn';
+        label.style.cssText = 'font-weight:700;margin-bottom:5px';
+        const content = document.createElement('div'); content.textContent = text;
+        const close = document.createElement('button'); close.textContent = '×'; close.setAttribute('aria-label', 'Close translation');
+        close.style.cssText = 'all:unset;float:right;cursor:pointer;padding:0 0 4px 10px;font:20px/1 system-ui';
+        close.addEventListener('click', () => host.remove());
+        box.append(close, label, content); shadow.append(box); document.documentElement.append(host);
+        setTimeout(() => host.remove(), 20000);
+      }, args: [message, rect, translated] });
+    } catch {}
+  }
+
+  async function translateSelection(tabId, explicitText = '', rectHint = null, languageHint = '') {
+    let captured = { rect: rectHint, languageTag: languageHint };
+    if (!rectHint || !languageHint) {
+      try { captured = { ...captured, ...await captureSelection(tabId) }; }
+      catch {
+        await show(tabId, 'This page does not allow selection translation. Try a regular web page.');
+        return failure('Restricted page');
+      }
+    }
+    const text = typeof explicitText === 'string' && explicitText.trim() ? explicitText : captured.text;
+    const rect = captured.rect;
+    if (typeof text !== 'string' || !text.trim()) {
+      await show(tabId, 'Select some text first.', rect);
+      return failure('Empty selection');
+    }
+
+    try {
+      const values = settings(await api.storage.local.get(defaults));
+      const capsResult = await requestJson(values.serverUrl, '/capabilities');
+      if (!capsResult.ok) { await show(tabId, capsResult.error, rect); return capsResult; }
+      const caps = capsResult.body;
+      if (caps?.ok !== true || caps.protocol !== 2 || typeof caps.model !== 'string' || !caps.model.trim() ||
+          !Array.isArray(caps.languages) || !languages.every((lang) => caps.languages.includes(lang)) ||
+          !Number.isSafeInteger(caps.maxChars) || caps.maxChars < 1) {
+        const error = 'The local trn server returned incompatible capabilities.';
+        await show(tabId, error, rect);
+        return failure(error);
+      }
+      const limit = Math.min(maxChars, caps.maxChars);
+      if (Array.from(text).length > limit) {
+        const error = `Selection is too long (maximum ${limit} characters).`;
+        await show(tabId, error, rect);
+        return failure(error);
+      }
+      const source = sourceForText(values.source, text, captured.languageTag ?? '');
+      const result = await requestJson(values.serverUrl, '/translate', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, source_lang: source, target_lang: values.target }),
+      }, 90000);
+      if (!result.ok) { await show(tabId, result.error, rect); return result; }
+      if (typeof result.body?.translation !== 'string' || !result.body.translation.trim() ||
+          typeof result.body.model !== 'string' || result.body.model !== caps.model) {
+        const error = 'The local trn server returned an invalid translation.';
+        await show(tabId, error, rect);
+        return failure(error);
+      }
+      await show(tabId, result.body.translation, rect, true);
+      return { ok: true, model: result.body.model };
     } catch {
-      return failure('Could not load the server address from extension settings.');
+      await show(tabId, 'Could not load translation settings.', rect);
+      return failure('Could not load translation settings.');
+    }
+  }
+
+  api.runtime.onInstalled.addListener(async () => {
+    try { await api.contextMenus.removeAll(); } catch {}
+    api.contextMenus.create({ id: 'trn-translate-selection', title: 'Translate selected text with trn', contexts: ['selection'] });
+  });
+
+  api.contextMenus.onClicked.addListener((info, tab) => {
+    if (info.menuItemId === 'trn-translate-selection' && Number.isInteger(tab?.id)) {
+      void translateSelection(tab.id, info.selectionText);
+    }
+  });
+
+  api.commands.onCommand.addListener((command) => {
+    if (command !== 'translate-selection') return;
+    api.tabs.query({ active: true, lastFocusedWindow: true }).then(([tab]) => {
+      if (Number.isInteger(tab?.id)) void translateSelection(tab.id);
+    });
+  });
+
+  async function updateShortcut(value) {
+    if (typeof value !== 'string') return { ok: false, error: 'Enter a keyboard shortcut.' };
+    const shortcut = value.trim();
+    if (!api.commands?.update) return { ok: false, error: 'This browser cannot change shortcuts in the popup. Open the browser extension keyboard-shortcut settings to set it.' };
+    try {
+      await api.commands.update({ name: 'translate-selection', shortcut });
+      return { ok: true, shortcut };
+    } catch {
+      return { ok: false, error: 'Could not set that shortcut. Configure it in the browser extension keyboard-shortcut settings.' };
     }
   }
 
   api.runtime.onMessage.addListener((message, sender, respond) => {
-    if (sender.id !== api.runtime.id || sender.tab || message?.trn !== 'test-connection') return;
-    configuredCapabilities().then(respond, () => respond(failure(connectionHelp)));
-    return true;
-  });
-
-  api.runtime.onConnect.addListener((client) => {
-    const tabId = client.sender?.tab?.id;
-    if (client.name !== 'trn-page' || !Number.isInteger(tabId) || client.sender?.frameId !== 0) {
-      client.disconnect();
-      return;
-    }
-    let closed = false;
-    let current = null;
-    let pendingCapabilities = null;
-    let caps;
-    let base;
-
-    function respond(id, result) {
-      if (closed) return;
-      try { client.postMessage({ id, ...result }); } catch { close(); }
-    }
-
-    function close() {
-      if (closed) return;
-      closed = true;
-      pendingCapabilities = null;
-      current?.cancel();
-    }
-
-    client.onDisconnect.addListener(close);
-    client.onMessage.addListener(async (message) => {
-      const id = message?.id;
-      if (closed || typeof id !== 'string' || id.length > 40) return;
-      if (message.op === 'cancel') {
-        if (pendingCapabilities === id) pendingCapabilities = null;
-        if (current?.id === id) current.cancel();
-        return;
-      }
-      if (message.op === 'capabilities') {
-        if (pendingCapabilities) {
-          respond(id, failure('A server check is already running.'));
-          return;
-        }
-        pendingCapabilities = id;
+    if (sender.id !== api.runtime.id) return;
+    if (sender.tab) return;
+    if (message?.trn === 'set-shortcut') { updateShortcut(message.shortcut).then(respond); return true; }
+    if (message?.trn === 'test-connection') {
+      (async () => {
         try {
-          const values = await api.storage.local.get(defaults);
-          base = normalizeServerUrl(values.serverUrl) ?? defaults.serverUrl;
-          const result = await capabilities(base);
-          if (closed || pendingCapabilities !== id) return;
-          pendingCapabilities = null;
-          caps = result.ok ? result : undefined;
-          respond(id, result);
-        } catch {
-          if (closed || pendingCapabilities !== id) return;
-          pendingCapabilities = null;
-          caps = undefined;
-          respond(id, failure('Could not load the server address from extension settings.'));
-        }
-        return;
-      }
-      if (message.op !== 'translate') return;
-      const { text, source, target } = message;
-      if (!caps || typeof text !== 'string' || !text.trim() || Array.from(text).length > caps.maxChars ||
-          !['auto', ...caps.languages].includes(source) || !caps.languages.includes(target)) {
-        respond(id, failure('Invalid translation request.'));
-        return;
-      }
-      if (startedTabs.has(tabId)) {
-        respond(id, failure('A translation is already running for this tab.'));
-        return;
-      }
-
-      const controller = new AbortController();
-      let finished = false;
-      const job = {
-        id,
-        cancel() {
-          if (finished) return;
-          controller.abort();
-          finish(failure('Translation canceled.'));
-        },
-      };
-      current = job;
-      startedTabs.set(tabId, job);
-      const timer = setTimeout(() => {
-        if (!finished) {
-          controller.abort();
-          finish(failure('Local translation timed out. Check that the trn server is running.'));
-        }
-      }, 90000);
-
-      function finish(result) {
-        if (finished) return;
-        finished = true;
-        if (current === job) current = null;
-        if (startedTabs.get(tabId) === job) startedTabs.delete(tabId);
-        clearTimeout(timer);
-        respond(id, result);
-      }
-
-      try {
-        const response = await fetch(`${base}/translate`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text, source_lang: source, target_lang: target }),
-          signal: controller.signal,
-          credentials: 'omit',
-        });
-        let body;
-        try { body = await response.json(); } catch {
-          finish(failure(`The local trn server returned HTTP ${response.status} with an invalid response.`));
-          return;
-        }
-        if (!response.ok || (typeof body?.error === 'string' && body.error.trim())) {
-          finish(failure(typeof body?.error === 'string' && body.error.trim()
-            ? body.error.slice(0, 300) : `The local trn server returned HTTP ${response.status}.`));
-          return;
-        }
-        if (typeof body?.translation !== 'string' || !body.translation.trim() ||
-            body.translation.length > 32768 || typeof body.model !== 'string' || body.model !== caps.model) {
-          finish(failure('The local trn server returned an invalid translation response.'));
-          return;
-        }
-        finish({ ok: true, text: body.translation, model: body.model });
-      } catch {
-        if (!finished) finish(failure(connectionHelp));
-      } finally {
-        clearTimeout(timer);
-      }
-    });
+          const values = settings(await api.storage.local.get(defaults));
+          const result = await requestJson(values.serverUrl, '/capabilities');
+          if (!result.ok) return respond(result);
+          const body = result.body;
+          respond(body?.ok === true && body.protocol === 2 && typeof body.model === 'string'
+            ? { ok: true, model: body.model } : failure('The local trn server uses an incompatible protocol.'));
+        } catch { respond(failure('Could not load extension settings.')); }
+      })();
+      return true;
+    }
   });
 })();

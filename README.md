@@ -34,28 +34,23 @@ trn update          # 从 GitHub 下载、校验并替换当前程序
 
 ## CLI 设置
 
-使用 `trn settings` 查看设置。用 `trn settings set kana on|off` 切换假名注音，或用 `trn settings set target zh|ja|en|none` 设置默认目标语言。假名开启时，中译日在译文上注音，日译中显示带注音的日语原文和中文译文。详见[设置说明](docs/guide.zh-CN.md#保存-cli-设置)。
+运行 `trn settings` 打开交互设置，可切换假名注音、默认目标语言和界面语言。界面语言默认按系统语言选择，支持中文、日语和英语。假名开启时，中译日在译文上注音，日译中显示带注音的日语原文和中文译文。详见[设置说明](docs/guide.zh-CN.md#保存-cli-设置)。
 
-## 模型管理命令
+## 模型管理
 
-直接运行 `trn` 显示帮助。子命令统一不带前导短横线：`trn model`、`trn download`、`trn start`、`trn update`、`trn settings`；旧写法 `trn -model`、`trn -v` 仍兼容。
+直接运行 `trn model` 打开交互式模型管理器。列表显示当前模型、运行状态、下载状态及 NLLB 依赖状态。选择模型后，可设为当前模型、下载、重新下载或删除；模型文件会在选择或使用前校验。也可用 `trn model gemma-12b` 直接准备并切换模型。
 
 ```sh
-trn model                   # 在终端按提示输入模型编号
-trn model gemma-12b         # 准备成功后保存选择
-trn models
-trn version                  # 本地元数据，不联网
-trn download
-trn download nllb-600m
-trn remove                   # 移除当前选定模型
-trn remove gemma-12b
-trn start                    # 启动当前 Gemma 模型的服务
-trn start gemma-4b    # 或指定 Gemma 模型
+trn model
+trn model gemma-12b
+trn start                    # 启动当前 Gemma 的 HTTP 服务
+trn start gemma-4b           # 启动指定 Gemma
 trn stop
 trn status
+trn version
 ```
 
-`trn stop` 和 `trn status` 只管理 Gemma 服务。模型 ID：`gemma-4b`（默认）、`gemma-12b`、`nllb-600m`、`nllb-1.3b`。配置写入 `$XDG_CONFIG_HOME/trn/config.json`，未设置时使用 `os.UserConfigDir`（macOS Application Support、Windows AppData）；旧 `TRN_MODEL=fast|quality` 仅在没有已保存配置时作为回退。模型缓存路径保持不变。高级 `TRN_MODEL_PATH` 仅接受已存在且验证过的文件或目录；设置覆盖时禁止 `remove`。
+模型 ID：`gemma-4b`（默认）、`gemma-12b`、`nllb-600m`、`nllb-1.3b`。选择写入 `$XDG_CONFIG_HOME/trn/config.json`，未设置时使用 `os.UserConfigDir`；模型缓存位置保持不变。高级 `TRN_MODEL_PATH` 只接受经过校验的模型文件或目录，设置覆盖时模型管理器不会删除该路径。
 
 NLLB 模型文件总大小约为 0.63 GB 和 1.39 GB，采用 CC-BY-NC-4.0，适合非商业草译。翻译时使用 CTranslate2 INT8 在本机单次运行。先在 Python 虚拟环境中运行 `python -m pip install ctranslate2==4.9.1 sentencepiece==0.2.1`，再将 `TRN_PYTHON` 设为该环境的 `bin/python` 或 `Scripts/python.exe` 的绝对路径。完整命令见[安装 NLLB 依赖](docs/guide.zh-CN.md#安装-nllb-依赖)。
 

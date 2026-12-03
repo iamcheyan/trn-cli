@@ -135,7 +135,7 @@ func TestCLIUsesDetectedSourceAndHonorsExplicitSource(t *testing.T) {
 			}
 		})
 	}
-	if err := run([]string{"settings", "set", "target", "ja"}); err != nil {
+	if err := setCLISetting(settingsPath(), "target", "ja"); err != nil {
 		t.Fatal(err)
 	}
 	for _, sample := range []struct {
@@ -149,7 +149,7 @@ func TestCLIUsesDetectedSourceAndHonorsExplicitSource(t *testing.T) {
 		{"one-shot override", "on", "test translation\n", "", "zh", []string{"--from", "ja", "-t", "zh", "--no-kana", "会議です。"}},
 	} {
 		t.Run(sample.name, func(t *testing.T) {
-			if err := run([]string{"settings", "set", "kana", sample.kana}); err != nil {
+			if err := setCLISetting(settingsPath(), "kana", sample.kana); err != nil {
 				t.Fatal(err)
 			}
 			stdout, stderr := captureTranslation(t, sample.args)
