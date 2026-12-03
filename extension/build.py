@@ -14,17 +14,18 @@ FILES = ('shared.js', 'background.js', 'popup.html', 'popup.js', 'popup.css', 'm
 def manifest(browser):
     result = {
         'manifest_version': 3,
-        'name': 'trn Local Translate',
-        'description': 'Translate selected text with the local trn HTTP service.',
+        'default_locale': 'en',
+        'name': '__MSG_extensionName__',
+        'description': '__MSG_extensionDescription__',
         'version': (HERE.parent / 'VERSION').read_text().strip(),
         'permissions': ['activeTab', 'scripting', 'storage', 'contextMenus'],
         'host_permissions': ['http://127.0.0.1/*', 'http://localhost/*', 'http://[::1]/*'],
         'commands': {'translate-selection': {
             'suggested_key': {'default': 'Ctrl+Shift+Y'},
-            'description': 'Translate selected text with trn',
+            'description': '__MSG_translateSelection__',
         }},
         'icons': {str(size): f'icon-{size}.png' for size in (16, 32, 48, 128)},
-        'action': {'default_popup': 'popup.html', 'default_title': 'trn Local Translate',
+        'action': {'default_popup': 'popup.html', 'default_title': '__MSG_extensionName__',
                    'default_icon': {'16': 'icon-16.png', '32': 'icon-32.png'}},
 
     }
@@ -51,6 +52,7 @@ def main():
         destination.mkdir(parents=True, exist_ok=True)
         for filename in FILES:
             shutil.copyfile(HERE / filename, destination / filename)
+        shutil.copytree(HERE / '_locales', destination / '_locales', dirs_exist_ok=True)
         (destination / 'manifest.json').write_text(json.dumps(manifest(browser), indent=2) + '\n')
         print(destination)
 

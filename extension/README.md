@@ -9,7 +9,9 @@ node --test extension/tests/*.test.cjs
 
 Chrome and Edge use a Manifest V3 service worker. Firefox 140 and later use background scripts and retain the Gecko ID `{71be9b71-fe15-492d-a05b-d29a405be20f}`.
 
-Select text on a page and choose **Translate selection with trn** from the right-click menu, or use the configured keyboard shortcut. The popup lets you set source and target languages, the server URL, and the shortcut, and test the connection. Some browsers cannot change a shortcut from an extension popup; in that case the popup explains how to set it in the browser’s Extensions keyboard shortcut settings. The context menu remains available in every tab.
+The extension uses the browser’s UI language for Simplified Chinese, Japanese, and English, with English as the fallback. This is independent of the source and target languages used for translation.
+
+Select text on a page and choose **Translate selected text with trn** from the right-click menu, or use the configured keyboard shortcut. The popup lets you set source and target languages, the server URL, and the shortcut, and test the connection. Some browsers cannot change a shortcut from an extension popup; in that case the popup explains how to set it in the browser’s Extensions keyboard shortcut settings. The context menu remains available in every tab.
 
 The default local service is `http://127.0.0.1:47831`; start it with `trn start`. Only HTTP loopback addresses (`localhost`, `127.0.0.1`, or `[::1]`) are accepted. The service must allow the browser extension origin through CORS.
 

@@ -3,6 +3,7 @@ const { readFileSync, readdirSync } = require('node:fs');
 const { join } = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
+const { i18n, locales } = require('./i18n-mock.cjs');
 
 function event() {
   const listeners = [];
@@ -11,12 +12,16 @@ function event() {
 const ok = (body, status = 200) => ({ ok: status >= 200 && status < 300, status, json: async () => body });
 const caps = { ok: true, protocol: 2, model: 'local-model', languages: ['zh', 'ja', 'en'], maxChars: 700 };
 
-function setup(fetchImpl) {
-  const onInstalled = event(), menuClicked = event(), message = event(), command = event();
-  const executeCalls = [], requests = [], menuCreates = [], shortcutUpdates = [];
+function setup(fetchImpl, locale = 'en') {
+  const onInstalled = event(), onStartup = event(), menuClicked = event(), message = event(), command = event();
+  const executeCalls = [], requests = [], menuCreates = [], menuUpdates = [], shortcutUpdates = [];
   const browser = {
-    runtime: { id: 'ext', onInstalled, onMessage: message },
-    contextMenus: { removeAll: async () => {}, create: (item) => menuCreates.push(item), onClicked: menuClicked },
+    i18n: i18n(locale),
+    runtime: { id: 'ext', onInstalled, onStartup, onMessage: message },
+    contextMenus: {
+      removeAll: async () => {}, create: (item) => menuCreates.push(item), onClicked: menuClicked,
+      update: async (id, item) => menuUpdates.push({ id, ...item }),
+    },
     commands: { onCommand: command, update: async (item) => shortcutUpdates.push(item) },
     tabs: { query: async () => [{ id: 7 }] },
     storage: { local: { get: async (defs) => ({ ...defs, source: 'auto', target: 'ja' }) } },
@@ -30,7 +35,7 @@ function setup(fetchImpl) {
     fetch(url, options) { requests.push({ url, options }); return fetchImpl(url, options); },
     setTimeout, clearTimeout });
   for (const file of ['shared.js', 'background.js']) vm.runInContext(readFileSync(join(__dirname, '..', file), 'utf8'), context, { filename: file });
-  return { browser, executeCalls, requests, menuCreates, onInstalled, menuClicked, message, command, shortcutUpdates };
+  return { browser, executeCalls, requests, menuCreates, menuUpdates, onInstalled, onStartup, menuClicked, message, command, shortcutUpdates };
 }
 
 test('registers all-tabs context menu and translates only the selected text', async () => {
@@ -81,12 +86,32 @@ test('empty context-menu selection shows friendly feedback without calling the A
   assert.equal(state.executeCalls[1].args[0], 'Select some text first.');
 });
 
-test('API failures are displayed in the page toast', async () => {
-  const state = setup(async (url) => url.endsWith('/capabilities') ? ok(caps) : ok({ error: 'Unsupported language pair' }, 422));
-  await state.menuClicked.emit({ menuItemId: 'trn-translate-selection', selectionText: 'Selected only' }, { id: 4 });
-  await new Promise((resolve) => setImmediate(resolve));
-  assert.equal(state.executeCalls[1].args[0], 'Unsupported language pair');
-});
+for (const [locale, languageTag] of Object.entries(locales)) {
+  test(`${languageTag}: localized menu, translation and error toasts`, async () => {
+    const model = 'local-model';
+    let response = ok({ translation: '翻訳', model });
+    const state = setup(async (url) => url.endsWith('/capabilities') ? ok({ ...caps, maxChars: 30 }) : response, locale);
+    const { getMessage } = state.browser.i18n;
+    await state.onInstalled.emit();
+    await state.onStartup.emit();
+    assert.equal(state.menuCreates[0].title, getMessage('translateSelection'));
+    assert.equal(state.menuUpdates[0].title, getMessage('translateSelection'));
+
+    async function toast(selectionText) {
+      await state.menuClicked.emit({ menuItemId: 'trn-translate-selection', selectionText }, { id: 4 });
+      await new Promise((resolve) => setImmediate(resolve));
+      return state.executeCalls.at(-1).args;
+    }
+    const [translation, , title, closeLabel, uiLanguage] = await toast('Selected only');
+    assert.equal(translation, '翻訳');
+    assert.equal(title, getMessage('toastTitle'));
+    assert.equal(closeLabel, getMessage('toastClose'));
+    assert.equal(uiLanguage, languageTag);
+    assert.equal((await toast('🙂'.repeat(31)))[0], getMessage('selectionTooLong', ['30']));
+    response = ok({ error: 'Raw backend error' }, 422);
+    assert.equal((await toast('Selected only'))[0], getMessage('serverHttpError', ['422']));
+  });
+}
 
 test('manifests provide selection-only all-tabs behavior and the shared web icon', () => {
   const build = readFileSync(join(__dirname, '..', 'build.py'), 'utf8');

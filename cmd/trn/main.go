@@ -36,7 +36,7 @@ var models = map[string]model{
 
 func main() {
 	if err := run(os.Args[1:]); err != nil {
-		fmt.Fprintln(os.Stderr, "错误：", err)
+		fmt.Fprintln(os.Stderr, uiText("错误：", "エラー：", "Error:"), err)
 		os.Exit(1)
 	}
 }
@@ -58,56 +58,32 @@ func run(args []string) error {
 		case "start", "status", "stop":
 			return runManagement(args[0], args[1:])
 		case "download", "models", "remove":
-			return fmt.Errorf("trn %s 命令已移除；请运行 trn model 交互管理模型", args[0])
+			return uiError("trn %s 命令已移除。请运行 trn model 管理模型", "trn %s は廃止されました。モデルの管理には trn model を使ってください", "trn %s was removed. Run trn model to manage models", args[0])
 		case "-model", "--model", "-v":
-			return fmt.Errorf("命令 %s 已移除；请运行 trn model 或 trn version", args[0])
+			return uiError("命令 %s 已移除。请运行 trn model 或 trn version", "%s は廃止されました。trn model または trn version を実行してください", "%s was removed. Run trn model or trn version", args[0])
 		}
 	}
 	fs := flag.NewFlagSet("trn", flag.ContinueOnError)
-	target := fs.String("t", "", "目标语言 zh、ja 或 en（覆盖默认设置）")
-	source := fs.String("from", "", "源语言 zh、ja 或 en")
-	file := fs.String("file", "", "UTF-8 输入文件")
-	noKana := fs.Bool("no-kana", false, "本次不显示日语假名注音")
-	fs.Usage = func() {
-		fmt.Fprint(fs.Output(), `trn — 在本机翻译中文、日语和英语
-
-用法：
-  trn -t zh|ja|en [选项] [文本]
-  trn -t ja --file article.txt
-  cat article.txt | trn -t en
-  trn <命令> [参数]        见下方命令列表
-
-命令：
-  trn model             用方向键管理、下载、切换和删除模型
-  trn settings          用方向键修改假名、默认目标语言和界面语言
-  trn start             用当前模型启动本地翻译服务
-  trn status            查看服务状态和地址
-  trn stop              停止本地翻译服务
-  trn version           显示程序、路径、模型和后端信息
-  trn update [--check]  从 GitHub 更新程序
-
-选项：
-`)
-		fs.PrintDefaults()
-		fmt.Fprint(fs.Output(), `
-示例：
-  trn -t ja "今天工作完成了"
-  trn --from ja -t zh "お先に失礼します。"
-`)
-	}
+	lang := currentUILanguage()
+	textFor := func(zh, ja, en string) string { return localText(lang, zh, ja, en) }
+	target := fs.String("t", "", textFor("目标语言 zh、ja 或 en（覆盖默认设置）", "翻訳先の言語 zh、ja、en（既定の設定より優先）", "Target language zh, ja or en (overrides the default)"))
+	source := fs.String("from", "", textFor("源语言 zh、ja 或 en", "原文の言語 zh、ja、en", "Source language zh, ja or en"))
+	file := fs.String("file", "", textFor("UTF-8 输入文件", "UTF-8 の入力ファイル", "UTF-8 input file"))
+	noKana := fs.Bool("no-kana", false, textFor("本次不显示日语假名注音", "今回だけ読み仮名を表示しない", "Hide Japanese readings for this translation"))
+	fs.Usage = func() { printCLIHelp(fs, lang) }
 	if len(args) == 0 {
 		fs.SetOutput(os.Stdout)
-		if hint := modelSetupHint(currentUILanguage()); hint != "" {
+		if hint := modelSetupHint(lang); hint != "" {
 			fmt.Fprint(fs.Output(), hint, "\n\n")
 		}
 		fs.Usage()
 		return nil
 	}
-	if err := fs.Parse(args); err != nil {
+	if err := parseCLIFlags(fs, args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return nil
 		}
-		return err
+		return uiError("翻译选项无效：%w", "翻訳オプションが無効です：%w", "Invalid translation options: %w", err)
 	}
 	settings, err := readSettings(settingsPath())
 	if err != nil {
@@ -117,10 +93,10 @@ func run(args []string) error {
 		*target = settings.Target
 	}
 	if *target == "" {
-		return errors.New("请指定 -t zh|ja|en，或在 trn settings 中选择默认目标语言")
+		return uiError("请指定 -t zh|ja|en，或在 trn settings 中选择默认目标语言", "-t zh|ja|en を指定するか、trn settings で既定の翻訳先を選んでください", "Specify -t zh|ja|en or choose a default target in trn settings")
 	}
 	if !validLang(*target) || (*source != "" && !validLang(*source)) {
-		return errors.New("语言代码仅支持 zh、ja、en")
+		return uiError("语言代码仅支持 zh、ja、en", "言語コードは zh、ja、en のいずれかを指定してください", "Supported language codes are zh, ja and en")
 	}
 	text := strings.Join(fs.Args(), " ")
 	if *file != "" {
@@ -131,7 +107,7 @@ func run(args []string) error {
 		text = string(data)
 	} else if text == "" {
 		if st, _ := os.Stdin.Stat(); st != nil && st.Mode()&os.ModeCharDevice != 0 {
-			fmt.Fprint(os.Stderr, "文本：")
+			fmt.Fprint(os.Stderr, textFor("文本：", "原文：", "Text: "))
 		}
 		data, err := io.ReadAll(os.Stdin)
 		if err != nil {
@@ -140,15 +116,15 @@ func run(args []string) error {
 		text = string(data)
 	}
 	if strings.TrimSpace(text) == "" {
-		return errors.New("输入文本为空")
+		return uiError("输入文本为空", "原文が入力されていません", "No input text was provided")
 	}
 	if *source == "" {
 		*source = detect(text)
 		if *source == *target {
 			if *source == "zh" {
-				return errors.New("无法确认原文是中文还是日文，请用 --from zh 或 --from ja 指定源语言")
+				return uiError("无法确认原文是中文还是日文，请用 --from zh 或 --from ja 指定源语言", "原文が中国語か日本語かを判別できません。--from zh または --from ja を指定してください", "Could not distinguish Chinese from Japanese. Specify --from zh or --from ja")
 			}
-			return fmt.Errorf("自动检测的源语言为 %s，与目标语言相同。若检测有误，请用 --from 指定源语言", *source)
+			return uiError("自动检测的源语言为 %s，与目标语言相同。若检测有误，请用 --from 指定源语言", "自動判定した原文の言語 %s が翻訳先と同じです。判定が違う場合は --from を指定してください", "The detected source language %s matches the target. If detection is incorrect, specify --from", *source)
 		}
 	}
 	key, err := readSelection(configPath())
@@ -193,7 +169,7 @@ func run(args []string) error {
 			out = addKana(out, color && fileIsTerminal(os.Stdout))
 		}
 		if *source == "ja" && *target == "zh" {
-			fmt.Fprintln(os.Stderr, "日语原文：")
+			fmt.Fprintln(os.Stderr, textFor("日语原文：", "日本語の原文：", "Japanese source:"))
 			fmt.Fprintln(os.Stderr, addKana(text, color && fileIsTerminal(os.Stderr)))
 		}
 	}
@@ -228,7 +204,7 @@ func startServer(key string) error {
 	state, stateErr := readRuntime()
 	running := stateErr == nil && apiHealthy()
 	if running && state.Model == key {
-		fmt.Printf("本地翻译服务已在运行：http://%s\n", net.JoinHostPort(state.Host, strconv.Itoa(state.Port)))
+		fmt.Printf(uiText("本地翻译服务已在运行：http://%s\n", "ローカル翻訳サービスは起動済みです：http://%s\n", "Local translation service is already running: http://%s\n"), net.JoinHostPort(state.Host, strconv.Itoa(state.Port)))
 		return nil
 	}
 	if err := requireModel(key, currentUILanguage()); err != nil {
@@ -238,7 +214,7 @@ func startServer(key string) error {
 		return err
 	}
 	if running {
-		fmt.Printf("切换模型：%s → %s\n", state.Model, key)
+		fmt.Printf(uiText("切换模型：%s → %s\n", "モデルを切り替えます：%s → %s\n", "Switching models: %s → %s\n"), state.Model, key)
 		if err := stopServer(); err != nil {
 			return err
 		}
@@ -246,7 +222,7 @@ func startServer(key string) error {
 			time.Sleep(100 * time.Millisecond)
 		}
 		if apiHealthy() {
-			return errors.New("旧翻译服务未能停止；请运行 trn stop 后重试")
+			return uiError("旧翻译服务未能停止。请运行 trn stop 后重试", "以前の翻訳サービスを停止できませんでした。trn stop を実行してから再試行してください", "Could not stop the previous translation service. Run trn stop and try again")
 		}
 	}
 	executable, err := os.Executable()
@@ -274,13 +250,13 @@ func startServer(key string) error {
 	for i := 0; i < 600; i++ {
 		if apiHealthy() {
 			if state, err := readRuntime(); err == nil {
-				fmt.Printf("本地翻译服务：http://%s\n", net.JoinHostPort(state.Host, strconv.Itoa(state.Port)))
+				fmt.Printf(uiText("本地翻译服务：http://%s\n", "ローカル翻訳サービス：http://%s\n", "Local translation service: http://%s\n"), net.JoinHostPort(state.Host, strconv.Itoa(state.Port)))
 			}
 			return nil
 		}
 		time.Sleep(500 * time.Millisecond)
 	}
-	return fmt.Errorf("等待本地翻译服务启动超时；查看 %s", logPath)
+	return uiError("等待本地翻译服务启动超时。请查看 %s", "ローカル翻訳サービスの起動がタイムアウトしました。%s を確認してください", "The local translation service took too long to start. Check %s", logPath)
 }
 
 type completionMessage struct {
@@ -343,14 +319,14 @@ func translate(text, source, target string) (string, error) {
 		return "", err
 	}
 	if len(value.Choices) == 0 {
-		return "", errors.New("模型没有返回译文")
+		return "", uiError("模型没有返回译文", "モデルから翻訳結果が返りませんでした", "The model returned no translation")
 	}
 	return strings.TrimSpace(value.Choices[0].Message.Content), nil
 }
 func stopServer() error {
 	state, err := readRuntime()
 	if err != nil {
-		fmt.Println("本地服务未运行")
+		fmt.Println(uiText("本地服务未运行", "ローカルサービスは停止しています", "The local service is not running"))
 		return nil
 	}
 	if err := terminatePID(state.Pid); err != nil {
@@ -360,7 +336,7 @@ func stopServer() error {
 		time.Sleep(100 * time.Millisecond)
 	}
 	_ = os.Remove(runtimePath())
-	fmt.Println("已停止本地翻译服务")
+	fmt.Println(uiText("已停止本地翻译服务", "ローカル翻訳サービスを停止しました", "Stopped the local translation service"))
 	return nil
 }
 

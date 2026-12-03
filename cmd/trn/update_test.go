@@ -7,7 +7,9 @@ import (
 	"compress/gzip"
 	"crypto/sha256"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -70,6 +72,28 @@ func TestRunUpdateHelp(t *testing.T) {
 	}
 	if err := run([]string{"update", "ignored"}); err == nil {
 		t.Fatal("accepted unexpected argument")
+	}
+}
+
+func TestUpdateLocalizedErrors(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	for _, tt := range []struct {
+		locale, usage, invalidPackage string
+	}{
+		{"zh_CN.UTF-8", "用法：", "安装包无效"},
+		{"ja_JP.UTF-8", "使い方：", "パッケージが無効です"},
+		{"en_US.UTF-8", "Usage: ", "Invalid package"},
+	} {
+		t.Run(tt.locale, func(t *testing.T) {
+			t.Setenv("LC_ALL", tt.locale)
+			if err := runUpdate([]string{"ignored"}); err == nil || err.Error() != tt.usage+"trn update [--check]" {
+				t.Fatalf("unexpected usage error: %v", err)
+			}
+			err := stageUpdate(filepath.Join(t.TempDir(), "trn"), "trn", "linux", nil, 0700)
+			if !errors.Is(err, io.EOF) || !strings.HasPrefix(err.Error(), tt.invalidPackage) {
+				t.Fatalf("expected localized package error wrapping io.EOF, got %v", err)
+			}
+		})
 	}
 }
 

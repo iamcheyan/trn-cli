@@ -14,7 +14,7 @@ type menuPicker func(title, lang string, choices []string, selected int) (int, e
 
 func terminalMenu(command string, run func(menuPicker) error) error {
 	if !term.IsTerminal(int(os.Stdin.Fd())) || !term.IsTerminal(int(os.Stdout.Fd())) {
-		return fmt.Errorf("trn %s requires an interactive terminal", command)
+		return uiError("trn %s 需要交互式终端", "trn %s には対話型端末が必要です", "trn %s requires an interactive terminal", command)
 	}
 	restoreOutput, err := enableTerminalOutput(os.Stdout)
 	if err != nil {
@@ -59,7 +59,7 @@ func pickMenu(input *bufio.Reader, output io.Writer, title, lang string, choices
 			return -1, err
 		}
 		if key == 3 {
-			return -1, errMenuInterrupted
+			return -1, errors.New(localText(lang, "菜单操作已中断", "メニュー操作を中断しました", "Menu interrupted"))
 		}
 		if arrow {
 			if key >= 0x40 && key <= 0x7e {
@@ -95,5 +95,3 @@ func pickMenu(input *bufio.Reader, output io.Writer, title, lang string, choices
 		}
 	}
 }
-
-var errMenuInterrupted = errors.New("menu interrupted")

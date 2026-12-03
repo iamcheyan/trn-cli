@@ -6,7 +6,6 @@ import (
 	"compress/gzip"
 	"crypto/sha256"
 	"encoding/hex"
-	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -69,11 +68,15 @@ func ensureRuntime() (string, error) {
 		if path, err := exec.LookPath(override); err == nil {
 			return path, nil
 		}
-		return "", fmt.Errorf("TRN_LLAMA_SERVER 指向的程序不存在：%s", override)
+		return "", uiError("TRN_LLAMA_SERVER 指向的程序不存在：%s",
+			"TRN_LLAMA_SERVER が指す実行ファイルが見つかりません：%s",
+			"Executable specified by TRN_LLAMA_SERVER was not found: %s", override)
 	}
 	asset, ok := llamaAssets[runtime.GOOS+"/"+runtime.GOARCH]
 	if !ok {
-		return "", fmt.Errorf("暂不支持自动准备 llama.cpp：%s/%s", runtime.GOOS, runtime.GOARCH)
+		return "", uiError("暂不支持自动准备 llama.cpp：%s/%s",
+			"llama.cpp の自動セットアップには対応していません：%s/%s",
+			"Automatic llama.cpp setup is not supported on %s/%s", runtime.GOOS, runtime.GOARCH)
 	}
 	root, err := filepath.Abs(runtimeCacheRoot())
 	if err != nil {
@@ -87,7 +90,9 @@ func ensureRuntime() (string, error) {
 	if path := findServer(root); path != "" {
 		return path, nil
 	}
-	fmt.Fprintf(os.Stderr, "首次运行正在下载并校验本机推理运行时（约 %.1f MB）……\n", float64(asset.size)/1e6)
+	fmt.Fprintf(os.Stderr, uiText("首次运行正在下载并校验本机推理运行时（约 %.1f MB）……\n",
+		"初回実行のため、ローカル推論ランタイムをダウンロードして検証しています（約 %.1f MB）…\n",
+		"Downloading and verifying the local inference runtime for first use (about %.1f MB)...\n"), float64(asset.size)/1e6)
 	archive := filepath.Join(root, asset.name)
 	if err := downloadVerified(asset.url, archive, asset.size, asset.sha256); err != nil {
 		return "", err
@@ -104,11 +109,13 @@ func ensureRuntime() (string, error) {
 	}
 	if err != nil {
 		_ = os.RemoveAll(tmp)
-		return "", fmt.Errorf("解压 llama.cpp 运行时失败：%w", err)
+		return "", uiError("解压 llama.cpp 运行时失败：%w", "llama.cpp ランタイムの展開に失敗しました：%w",
+			"Failed to extract the llama.cpp runtime: %w", err)
 	}
 	if findServer(tmp) == "" {
 		_ = os.RemoveAll(tmp)
-		return "", errors.New("运行时压缩包中没有 llama-server")
+		return "", uiError("运行时压缩包中没有 llama-server", "ランタイムのアーカイブに llama-server が含まれていません",
+			"The runtime archive does not contain llama-server")
 	}
 	_ = os.RemoveAll(root)
 	if err := os.MkdirAll(filepath.Dir(root), 0700); err != nil {
@@ -121,7 +128,8 @@ func ensureRuntime() (string, error) {
 	}
 	path := findServer(root)
 	if path == "" {
-		return "", errors.New("已安装的运行时中找不到 llama-server")
+		return "", uiError("已安装的运行时中找不到 llama-server", "インストール済みのランタイムに llama-server が見つかりません",
+			"llama-server was not found in the installed runtime")
 	}
 	return path, nil
 }
@@ -177,7 +185,7 @@ func extractTarGz(archive, root string) error {
 		case tar.TypeReg, tar.TypeRegA:
 			total += h.Size
 			if total > 512<<20 {
-				return errors.New("运行时解压体积超过限制")
+				return runtimeExtractionLimitError()
 			}
 			if err := writeArchiveFile(dst, tr, h.FileInfo().Mode()); err != nil {
 				return err
@@ -230,7 +238,7 @@ func extractZip(archive, root string) error {
 		total += int64(f.UncompressedSize64)
 		if total > 512<<20 {
 			r.Close()
-			return errors.New("运行时解压体积超过限制")
+			return runtimeExtractionLimitError()
 		}
 		err = writeArchiveFile(dst, r, mode)
 		closeErr := r.Close()
@@ -244,9 +252,15 @@ func extractZip(archive, root string) error {
 	return nil
 }
 
+func runtimeExtractionLimitError() error {
+	return uiError("运行时解压体积超过限制", "ランタイムの展開後のサイズが上限を超えています",
+		"The extracted runtime exceeds the size limit")
+}
+
 func safeArchivePath(root, name string) (string, error) {
 	if filepath.IsAbs(name) {
-		return "", errors.New("压缩包包含绝对路径")
+		return "", uiError("压缩包包含绝对路径", "アーカイブに絶対パスが含まれています",
+			"The archive contains an absolute path")
 	}
 	base, err := filepath.Abs(root)
 	if err != nil {
@@ -258,7 +272,8 @@ func safeArchivePath(root, name string) (string, error) {
 	}
 	rel, err := filepath.Rel(base, dst)
 	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
-		return "", errors.New("压缩包路径越界")
+		return "", uiError("压缩包路径越界", "アーカイブ内のパスが展開先の外を指しています",
+			"An archive path points outside the extraction directory")
 	}
 	return dst, nil
 }
@@ -281,7 +296,8 @@ func writeArchiveFile(path string, src io.Reader, mode os.FileMode) error {
 
 func writeArchiveSymlink(root, path, target string) error {
 	if filepath.IsAbs(target) {
-		return errors.New("运行时压缩包包含绝对符号链接")
+		return uiError("运行时压缩包包含绝对符号链接", "ランタイムのアーカイブに絶対パスを指すシンボリックリンクが含まれています",
+			"The runtime archive contains a symbolic link with an absolute target")
 	}
 	joined := filepath.Clean(filepath.Join(filepath.Dir(path), filepath.FromSlash(target)))
 	base, err := filepath.Abs(root)
@@ -294,7 +310,8 @@ func writeArchiveSymlink(root, path, target string) error {
 	}
 	rel, err := filepath.Rel(base, full)
 	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
-		return errors.New("运行时符号链接越界")
+		return uiError("运行时符号链接越界", "ランタイムのシンボリックリンクが展開先の外を指しています",
+			"A runtime symbolic link points outside the extraction directory")
 	}
 	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
 		return err
@@ -317,7 +334,7 @@ func (w *progressWriter) Write(p []byte) (int, error) {
 		if w.size > 0 {
 			percent = w.done * 100 / w.size
 		}
-		fmt.Fprintf(os.Stderr, "\r下载 %s：%3d%%", w.name, percent)
+		fmt.Fprintf(os.Stderr, uiText("\r下载 %s：%3d%%", "\r%s をダウンロード中：%3d%%", "\rDownloading %s: %3d%%"), w.name, percent)
 		w.last = w.done
 	}
 	return n, err
@@ -362,7 +379,8 @@ func downloadVerified(url, destination string, size int64, digest string) error 
 	}
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
-		return errors.New("下载请求失败；请检查网络连接后重试")
+		return uiError("下载请求失败；请检查网络连接后重试", "ダウンロードのリクエストに失敗しました。ネットワーク接続を確認して再試行してください",
+			"Download request failed. Check your network connection and try again")
 	}
 	defer resp.Body.Close()
 	switch resp.StatusCode {
@@ -376,22 +394,26 @@ func downloadVerified(url, destination string, size int64, digest string) error 
 	case http.StatusPartialContent:
 		want := fmt.Sprintf("bytes %d-%d/%d", offset, size-1, size)
 		if resp.Header.Get("Content-Range") != want {
-			return errors.New("下载服务器返回了错误的字节范围")
+			return uiError("下载服务器返回了错误的字节范围", "ダウンロードサーバーから誤ったバイト範囲が返されました",
+				"The download server returned an incorrect byte range")
 		}
 	case http.StatusRequestedRangeNotSatisfiable:
 		if err := f.Truncate(0); err != nil {
 			return err
 		}
-		return errors.New("服务器拒绝续传；请重新运行命令以完整下载")
+		return uiError("服务器拒绝续传；请重新运行命令以完整下载", "サーバーがダウンロードの再開を拒否しました。コマンドを再実行して最初からダウンロードしてください",
+			"The server refused to resume the download. Rerun the command to download from the beginning")
 	default:
-		return fmt.Errorf("下载失败：HTTP %d", resp.StatusCode)
+		return uiError("下载失败：HTTP %d", "ダウンロードに失敗しました：HTTP %d", "Download failed: HTTP %d", resp.StatusCode)
 	}
 	if _, err = f.Seek(offset, io.SeekStart); err != nil {
 		resp.Body.Close()
 		f.Close()
 		return err
 	}
-	fmt.Fprintf(os.Stderr, "下载 %s（%.2f GB），首次运行需要联网……\n", filepath.Base(destination), float64(size)/1e9)
+	fmt.Fprintf(os.Stderr, uiText("下载 %s（%.2f GB），首次运行需要联网……\n",
+		"%s（%.2f GB）をダウンロードしています。初回実行時はインターネット接続が必要です…\n",
+		"Downloading %s (%.2f GB). An internet connection is required on first use...\n"), filepath.Base(destination), float64(size)/1e9)
 	w := &progressWriter{file: f, name: filepath.Base(destination), done: offset, size: size, last: offset}
 	_, copyErr := io.Copy(w, io.LimitReader(resp.Body, size-offset+1))
 	bodyErr := resp.Body.Close()
@@ -404,11 +426,13 @@ func downloadVerified(url, destination string, size int64, digest string) error 
 	}
 	fmt.Fprintln(os.Stderr)
 	if w.done < size {
-		return fmt.Errorf("%s 下载不完整；请重试以续传", filepath.Base(destination))
+		return uiError("%s 下载不完整；请重试以续传", "%s のダウンロードが完了していません。再試行すると続きから再開できます",
+			"The download of %s is incomplete. Retry to resume", filepath.Base(destination))
 	}
 	if !fileMatches(part, size, digest) {
 		_ = os.Remove(part)
-		return fmt.Errorf("%s 的大小或 SHA-256 校验失败，已删除错误文件", filepath.Base(destination))
+		return uiError("%s 的大小或 SHA-256 校验失败，已删除错误文件", "%s のサイズまたは SHA-256 が一致しなかったため、ファイルを削除しました",
+			"The size or SHA-256 check failed for %s. The invalid file was deleted", filepath.Base(destination))
 	}
 	return os.Rename(part, destination)
 }

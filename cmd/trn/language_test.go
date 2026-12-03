@@ -62,6 +62,7 @@ func TestCommonPunctuationDoesNotChangeDetectedLanguage(t *testing.T) {
 }
 
 func TestCLIUsesDetectedSourceAndHonorsExplicitSource(t *testing.T) {
+	t.Setenv("LC_ALL", "zh_CN.UTF-8")
 	requests := make(chan completionRequest, 5)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {

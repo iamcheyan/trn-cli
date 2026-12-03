@@ -125,10 +125,8 @@ def exercise(browser, env, bundle, base, screenshot):
     browser.js(popup + '''frame.getElementById('testConnection').click();''')
     connection = wait(lambda: browser.js(popup + '''
       const text=frame?.getElementById('status')?.textContent;
-      return text?.includes('Connection successful') ? text : null;
-    '''), 'local HTTP API connection test failed', timeout=20)
-    if 'gemma-4b' not in connection:
-        raise RuntimeError(f'Unexpected model from local API: {connection}')
+      return text?.includes('gemma-4b') ? text : null;
+    '''), 'local HTTP API connection test did not report the expected model', timeout=20)
     print('Popup API connection:', connection, 'shortcut:', shortcut)
     subprocess.run(['xdotool', 'key', 'Escape'], env=env, check=True, timeout=5)
     browser.cmd('Marionette:SetContext', value='content')

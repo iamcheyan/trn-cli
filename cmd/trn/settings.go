@@ -31,10 +31,10 @@ func readSettings(path string) (cliSettings, error) {
 		return settings, err
 	}
 	if err := json.Unmarshal(data, &settings); err != nil {
-		return settings, fmt.Errorf("读取 CLI 设置失败：%w", err)
+		return settings, fmt.Errorf(localText(systemUILanguage(), "读取 CLI 设置失败：%w", "CLI 設定を読み込めません：%w", "Could not read CLI settings: %w"), err)
 	}
 	if settings.Target != "" && !validLang(settings.Target) {
-		return settings, errors.New("CLI 设置中的默认目标语言必须为 zh、ja 或 en")
+		return settings, errors.New(localText(settings.UILanguage, "CLI 设置中的默认目标语言必须为 zh、ja 或 en", "CLI 設定の既定の翻訳先は zh、ja、en のいずれかです", "The default target in CLI settings must be zh, ja or en"))
 	}
 	if settings.UILanguage != "zh" && settings.UILanguage != "ja" && settings.UILanguage != "en" {
 		settings.UILanguage = systemUILanguage()
@@ -138,7 +138,7 @@ func settingsText(lang, key string) string {
 
 func runSettings(args []string) error {
 	if len(args) != 0 {
-		return errors.New("用法：trn settings")
+		return uiError("用法：trn settings", "使い方：trn settings", "Usage: trn settings")
 	}
 	return terminalMenu("settings", func(pick menuPicker) error {
 		return settingsMenu(pick, settingsPath())
@@ -215,18 +215,18 @@ func setCLISetting(path, name, value string) error {
 	switch name {
 	case "kana":
 		if value != "on" && value != "off" {
-			return errors.New("kana 只接受 on 或 off")
+			return uiError("kana 只接受 on 或 off", "kana は on または off を指定してください", "kana accepts on or off")
 		}
 	case "target":
 		if value != "none" && !validLang(value) {
-			return errors.New("target 只接受 zh、ja、en 或 none")
+			return uiError("target 只接受 zh、ja、en 或 none", "target は zh、ja、en、none のいずれかを指定してください", "target accepts zh, ja, en or none")
 		}
 	case "ui-language":
 		if value != "zh" && value != "ja" && value != "en" {
-			return errors.New("界面语言只支持 zh、ja、en")
+			return uiError("界面语言只支持 zh、ja、en", "表示言語は zh、ja、en に対応しています", "Supported interface languages are zh, ja and en")
 		}
 	default:
-		return fmt.Errorf("未知 CLI 设置 %q", name)
+		return uiError("未知 CLI 设置 %q", "不明な CLI 設定 %q", "Unknown CLI setting %q", name)
 	}
 	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
 		return err

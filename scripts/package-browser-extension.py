@@ -41,8 +41,10 @@ def main():
         for browser in ('chrome', 'edge', 'firefox'):
             archive = out / f'trn-extension-{version}-{browser}-{args.goos}-{args.goarch}-dev.zip'
             with ZipFile(archive, 'w', ZIP_DEFLATED) as z:
-                for file in sorted((stage / browser).iterdir()):
-                    add_file(z, file, 'extension/' + file.name)
+                extension = stage / browser
+                for file in sorted(extension.rglob('*')):
+                    if file.is_file():
+                        add_file(z, file, 'extension/' + file.relative_to(extension).as_posix())
                 add_file(z, binary, binary.name, executable=True)
                 add_file(z, REPO / 'docs/browser-extension.md', 'INSTALL.md')
                 add_file(z, REPO / 'LICENSE', 'LICENSE')

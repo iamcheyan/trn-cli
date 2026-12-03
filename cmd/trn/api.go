@@ -54,7 +54,7 @@ func readRuntime() (runtimeState, error) {
 		return state, err
 	}
 	if state.Host == "" || state.Port == 0 {
-		return state, errors.New("运行状态文件无效")
+		return state, uiError("运行状态文件无效", "サービスの状態ファイルが無効です", "The service state file is invalid")
 	}
 	return state, nil
 }
@@ -140,7 +140,9 @@ func listenAPI(preferred int) (net.Listener, error) {
 		}
 		lastErr = err
 	}
-	return nil, fmt.Errorf("无法为本地翻译服务找到可用端口：%w", lastErr)
+	return nil, uiError("无法为本地翻译服务找到可用端口：%w",
+		"ローカル翻訳サービスで使用できるポートが見つかりません：%w",
+		"No available port found for the local translation service: %w", lastErr)
 }
 
 func freeLoopbackPort() (int, error) {
@@ -203,10 +205,12 @@ func (s apiServer) translate(text, source, target string) (string, error) {
 		if err := validateNLLB(context.Background(), s.key, dir, model); err != nil {
 			return "", err
 		}
-		if err := checkNLLBRuntime(); err != nil {
+		// Preserve the existing HTTP diagnostics regardless of the CLI language.
+		ctx := context.Background()
+		if err := checkNLLBRuntimeContext(ctx, "zh"); err != nil {
 			return "", err
 		}
-		return translateNLLB(s.key, dir, text, source, target)
+		return translateNLLBContext(ctx, s.key, dir, text, source, target, "en")
 	}
 	return translateLong(text, source, target)
 }
@@ -369,7 +373,9 @@ func launchLlama(key string, port int) (*exec.Cmd, error) {
 		time.Sleep(500 * time.Millisecond)
 	}
 	_ = cmd.Process.Kill()
-	return nil, fmt.Errorf("等待 llama-server 启动超时；查看 %s", logPath)
+	return nil, uiError("等待 llama-server 启动超时；查看 %s",
+		"llama-server の起動を待機中にタイムアウトしました。%s を確認してください",
+		"Timed out waiting for llama-server to start. See %s", logPath)
 }
 
 func runServe(args []string) error {
@@ -421,7 +427,8 @@ func runServe(args []string) error {
 		defer cancel()
 		_ = httpServer.Shutdown(ctx)
 	}()
-	fmt.Printf("本地翻译服务：http://%s\n", net.JoinHostPort(state.Host, strconv.Itoa(state.Port)))
+	fmt.Printf(uiText("本地翻译服务：http://%s\n", "ローカル翻訳サービス：http://%s\n", "Local translation service: http://%s\n"),
+		net.JoinHostPort(state.Host, strconv.Itoa(state.Port)))
 	serveErr := httpServer.Serve(listener)
 	if server.llamaPID != 0 {
 		_ = killPID(server.llamaPID)
@@ -450,14 +457,14 @@ func parseServeArgs(args []string) (string, error) {
 		switch args[i] {
 		case "--model":
 			if i+1 >= len(args) {
-				return "", errors.New("--model 需要模型 ID")
+				return "", uiError("--model 需要模型 ID", "--model にはモデル ID が必要です", "--model requires a model ID")
 			}
 			key = canonicalModel(args[i+1])
 			i++
 		case "--help", "-h":
-			return "", errors.New("内部命令：trn serve --model ID")
+			return "", uiError("内部命令：trn serve --model ID", "内部コマンド：trn serve --model ID", "Internal command: trn serve --model ID")
 		default:
-			return "", fmt.Errorf("未知参数 %q", args[i])
+			return "", uiError("未知参数 %q", "不明な引数 %q", "Unknown argument %q", args[i])
 		}
 	}
 	if key == "" {
@@ -468,7 +475,8 @@ func parseServeArgs(args []string) (string, error) {
 		key = selected
 	}
 	if !validModel(key) {
-		return "", errors.New("无效模型 ID；请运行 trn models")
+		return "", uiError("无效模型 ID；请运行 trn model", "モデル ID が無効です。trn model を実行してください",
+			"Invalid model ID. Run trn model")
 	}
 	return key, nil
 }

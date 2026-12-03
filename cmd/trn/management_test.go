@@ -208,6 +208,32 @@ func TestBareInvocationPrintsHelp(t *testing.T) {
 	}
 }
 
+func TestCLIStartupAndStatusFollowSavedLanguage(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	t.Setenv("TRN_MODEL_PATH", "")
+	t.Setenv("LC_ALL", "en_US.UTF-8")
+	for _, sample := range []struct{ lang, hint, help, status string }{
+		{"zh", "还没有下载模型", "用法：", "本地翻译服务未运行"},
+		{"ja", "モデルがありません", "使い方：", "ローカル翻訳サービスは停止しています"},
+		{"en", "No model is downloaded", "Usage:", "The local translation service is not running"},
+	} {
+		t.Run(sample.lang, func(t *testing.T) {
+			if err := setCLISetting(settingsPath(), "ui-language", sample.lang); err != nil {
+				t.Fatal(err)
+			}
+			out, stderr := captureTranslation(t, nil)
+			if !strings.HasPrefix(out, sample.hint) || !strings.Contains(out, sample.help) || stderr != "" {
+				t.Fatalf("unexpected startup output: %q, %q", out, stderr)
+			}
+			out, stderr = captureTranslation(t, []string{"status"})
+			if strings.TrimSpace(out) != sample.status || stderr != "" {
+				t.Fatalf("unexpected status output: %q, %q", out, stderr)
+			}
+		})
+	}
+}
+
 func TestBareInvocationWithCachedModelSkipsDownloadHint(t *testing.T) {
 	t.Setenv("TRN_MODEL_PATH", "")
 	t.Setenv("LC_ALL", "zh_CN.UTF-8")

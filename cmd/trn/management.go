@@ -52,7 +52,7 @@ func ensureModel(key string) (string, error) {
 		if override {
 			for name, file := range m.files {
 				if !fileMatches(filepath.Join(path, name), file.size, file.sha256) {
-					return "", fmt.Errorf("TRN_MODEL_PATH 中的 %s 未通过校验", name)
+					return "", uiError("TRN_MODEL_PATH 中的 %s 未通过校验", "TRN_MODEL_PATH 内の %s の検証に失敗しました", "%s in TRN_MODEL_PATH failed verification", name)
 				}
 			}
 			return path, nil
@@ -61,11 +61,11 @@ func ensureModel(key string) (string, error) {
 	}
 	m, ok := models[key]
 	if !ok {
-		return "", fmt.Errorf("未知模型 %q", key)
+		return "", unknownModel(key)
 	}
 	if override {
 		if !fileMatches(path, m.size, m.hash) {
-			return "", errors.New("TRN_MODEL_PATH 文件未通过校验")
+			return "", uiError("TRN_MODEL_PATH 文件未通过校验", "TRN_MODEL_PATH のファイルの検証に失敗しました", "The TRN_MODEL_PATH file failed verification")
 		}
 		return path, nil
 	}
@@ -78,14 +78,14 @@ func verifyModel(key string) error {
 	if model, ok := nllbModels[key]; ok {
 		for name, file := range model.files {
 			if !fileMatches(filepath.Join(path, name), file.size, file.sha256) {
-				return fmt.Errorf("%s: %s failed verification", key, name)
+				return uiError("%s：%s 未通过校验", "%s：%s の検証に失敗しました", "%s: %s failed verification", key, name)
 			}
 		}
 		return nil
 	}
 	model, ok := models[key]
 	if !ok || !fileMatches(path, model.size, model.hash) {
-		return fmt.Errorf("%s: model file failed verification", key)
+		return uiError("%s：模型文件未通过校验", "%s：モデルファイルの検証に失敗しました", "%s: model file failed verification", key)
 	}
 	return nil
 }
@@ -111,12 +111,15 @@ func modelRuntimeHint(key string) string {
 	if err := checkNLLBRuntime(); err == nil {
 		return ""
 	}
-	return "提示：NLLB 模型已就绪，但翻译还需要 ctranslate2==4.9.1、sentencepiece==0.2.1 和 TRN_PYTHON；详见 trn 使用说明。"
+	return uiText(
+		"NLLB 模型已就绪。翻译还需要 ctranslate2==4.9.1、sentencepiece==0.2.1 和 TRN_PYTHON。请参阅使用指南。",
+		"NLLB モデルの準備ができました。翻訳には ctranslate2==4.9.1、sentencepiece==0.2.1 と TRN_PYTHON の設定が必要です。利用ガイドを参照してください。",
+		"The NLLB model is ready. Translation requires ctranslate2==4.9.1, sentencepiece==0.2.1 and TRN_PYTHON. See the user guide.")
 }
 
 func runModelSelection(args []string) error {
 	if len(args) != 0 {
-		return errors.New("用法：trn model（用方向键选择模型和操作）")
+		return uiError("用法：trn model（用方向键选择模型和操作）", "使い方：trn model（矢印キーでモデルと操作を選択）", "Usage: trn model (use arrow keys to choose a model and action)")
 	}
 	return terminalMenu("model", func(pick menuPicker) error {
 		return interactiveModelMenu(pick)
@@ -126,7 +129,7 @@ func runModelSelection(args []string) error {
 func runManagement(command string, args []string) error {
 	if command == "start" {
 		if len(args) != 0 {
-			return errors.New("用法：trn start；请通过 trn model 切换模型")
+			return uiError("用法：trn start。请通过 trn model 切换模型", "使い方：trn start。モデルの切り替えは trn model で行います", "Usage: trn start. Use trn model to switch models")
 		}
 		key, err := readSelection(configPath())
 		if err != nil {
@@ -135,7 +138,7 @@ func runManagement(command string, args []string) error {
 		return startServer(key)
 	}
 	if len(args) != 0 {
-		return fmt.Errorf("trn %s 不接受参数", command)
+		return uiError("trn %s 不接受参数", "trn %s に引数は指定できません", "trn %s takes no arguments", command)
 	}
 	switch command {
 	case "version":
@@ -143,12 +146,12 @@ func runManagement(command string, args []string) error {
 	case "status":
 		state, err := readRuntime()
 		if err != nil || !apiHealthy() {
-			fmt.Println("本地翻译服务未运行")
+			fmt.Println(uiText("本地翻译服务未运行", "ローカル翻訳サービスは停止しています", "The local translation service is not running"))
 			return nil
 		}
-		fmt.Printf("本地翻译服务正在运行：http://%s\n模型：%s\n", net.JoinHostPort(state.Host, strconv.Itoa(state.Port)), state.Model)
+		fmt.Printf(uiText("本地翻译服务正在运行：http://%s\n模型：%s\n", "ローカル翻訳サービスは稼働中です：http://%s\nモデル：%s\n", "Local translation service is running: http://%s\nModel: %s\n"), net.JoinHostPort(state.Host, strconv.Itoa(state.Port)), state.Model)
 		if state.LlamaPort != 0 {
-			fmt.Printf("推理端口（内部）：%d\n", state.LlamaPort)
+			fmt.Printf(uiText("推理端口（内部）：%d\n", "推論用ポート（内部）：%d\n", "Inference port (internal): %d\n"), state.LlamaPort)
 		}
 	case "stop":
 		return stopServer()
@@ -169,7 +172,7 @@ func printInfo() error {
 	if _, ok := nllbModels[key]; ok {
 		backend = "CTranslate2 CPU INT8"
 	}
-	fmt.Printf("trn %s (%s/%s)\n程序路径：%q\n当前模型：%s (%s)\n推理后端：%s\n", version, runtime.GOOS, runtime.GOARCH, path, key, modelName(key), backend)
+	fmt.Printf(uiText("trn %s (%s/%s)\n程序路径：%q\n当前模型：%s (%s)\n推理后端：%s\n", "trn %s (%s/%s)\n実行ファイル：%q\n選択中のモデル：%s (%s)\n推論バックエンド：%s\n", "trn %s (%s/%s)\nExecutable: %q\nSelected model: %s (%s)\nInference backend: %s\n"), version, runtime.GOOS, runtime.GOARCH, path, key, modelName(key), backend)
 	return nil
 }
 
@@ -180,7 +183,7 @@ func serverModel() string {
 
 func removeModel(key string) error {
 	if os.Getenv("TRN_MODEL_PATH") != "" {
-		return errors.New("设置 TRN_MODEL_PATH 时不能删除模型")
+		return uiError("设置 TRN_MODEL_PATH 时不能删除模型", "TRN_MODEL_PATH が設定されている場合はモデルを削除できません", "Models cannot be deleted while TRN_MODEL_PATH is set")
 	}
 	unlock, err := lockCache(modelCacheDir(key))
 	if err != nil {
@@ -214,9 +217,9 @@ func removeModel(key string) error {
 		if err := writeSelection(configPath(), fallback); err != nil {
 			return err
 		}
-		fmt.Printf("当前模型已改为：%s\n", fallback)
+		fmt.Printf(uiText("当前模型已改为：%s\n", "選択中のモデルを変更しました：%s\n", "Selected model changed to: %s\n"), fallback)
 	}
-	fmt.Printf("已清理模型缓存：%s\n", key)
+	fmt.Printf(uiText("已清理模型缓存：%s\n", "モデルキャッシュを削除しました：%s\n", "Model cache deleted: %s\n"), key)
 	return nil
 }
 

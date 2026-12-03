@@ -1,6 +1,7 @@
 /* Shared popup, background and minimal all-tabs selection shortcut settings. */
 globalThis.Trn = (() => {
   const api = globalThis.browser ?? globalThis.chrome;
+  const t = (key, ...values) => api.i18n.getMessage(key, values.map(String));
   const languages = ['zh', 'ja', 'en'];
   const maxChars = 700;
   const defaults = {
@@ -51,5 +52,5 @@ globalThis.Trn = (() => {
     };
   }
 
-  return { api, languages, maxChars, defaults, settings, normalizeServerUrl, normalizeShortcut, sourceForText };
+  return { api, t, languages, maxChars, defaults, settings, normalizeServerUrl, normalizeShortcut, sourceForText };
 })();

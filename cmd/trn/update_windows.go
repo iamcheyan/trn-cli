@@ -2,7 +2,6 @@ package main
 
 import (
 	"errors"
-	"fmt"
 	"os"
 	"path/filepath"
 )
@@ -15,7 +14,10 @@ func replaceUpdate(path, candidate, stage string) (string, error) {
 	}
 	if err := os.Rename(candidate, path); err != nil {
 		if rollback := os.Rename(backup, path); rollback != nil {
-			return backup, errors.Join(err, fmt.Errorf("无法还原旧程序，备份位于 %s：%w", backup, rollback))
+			return backup, errors.Join(err, uiError(
+				"无法还原旧程序，备份位于 %s：%w",
+				"旧バージョンのプログラムを復元できません。バックアップの場所：%s：%w",
+				"Could not restore the old program. Backup location: %s: %w", backup, rollback))
 		}
 		return "", err
 	}
