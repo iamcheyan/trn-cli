@@ -2,15 +2,15 @@
 
 `trn` 是一个面向终端的本地翻译工具，支持中文、日语和英语互译。当前主线使用 Go 构建的单文件程序：下载后即可运行；首次运行会提示通过 `trn model` 下载并校验模型。准备完成后，翻译在本机运行，不需要 API Key，也不需要联网。
 
-**已发布版本 `v0.3.9`** 提供 Linux、macOS、Windows 的 amd64 和 arm64 安装包。同一发布页提供 Chrome、Edge 和 Firefox 的 Linux x86-64 扩展开发包；扩展通过 `trn start` 的本地 HTTP 服务（默认 `http://127.0.0.1:47831`）翻译，无需原生桥。
+**已发布版本 `v0.3.10`** 提供 Linux、macOS、Windows 的 amd64 和 arm64 安装包。同一发布页提供 Chrome、Edge 和 Firefox 的 Linux x86-64 扩展开发包；扩展通过 `trn start` 的本地 HTTP 服务（默认 `http://127.0.0.1:47831`）翻译，无需原生桥。
 
-[下载已发布的 v0.3.9](https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.9) · [翻译质量实测](docs/translation-report-0.3.2.md) · [项目网站](https://trn.iamcheyan.com/)
+[下载已发布的 v0.3.10](https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.10) · [翻译质量实测](docs/translation-report-0.3.2.md) · [项目网站](https://trn.iamcheyan.com/)
 
 使用指南：[简体中文](docs/guide.zh-CN.md) · [English](docs/guide.en.md) · [日本語](docs/guide.ja.md)
 
 ## 快速开始
 
-1. 从 [v0.3.9 发布页](https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.9) 下载与你的系统、处理器架构对应的压缩包，解压后将 `trn`（Windows 上为 `trn.exe`）所在的目录加入 `PATH`。
+1. 从 [v0.3.10 发布页](https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.10) 下载与你的系统、处理器架构对应的压缩包，解压后将 `trn`（Windows 上为 `trn.exe`）所在的目录加入 `PATH`。
 2. 联网运行 `trn model`，用 ↑/↓ 选中模型，按回车，再选“下载并设为当前模型”。TranslateGemma 4B 约 2.49 GB，另需约 13–25 MB 的 CPU 推理运行时。
 3. 后续可以断网使用：
 
