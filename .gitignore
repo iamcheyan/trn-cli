@@ -11,3 +11,4 @@ dist/
 *.model
 shared_vocabulary.*
 /site/report/
+/site/extension/

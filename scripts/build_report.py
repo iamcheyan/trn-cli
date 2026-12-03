@@ -120,7 +120,7 @@ def format_timing(value, labels):
     return labels['duration'].format(**dict(zip(('total', 'minutes', 'seconds'), match.groups())))
 
 
-def render_header(locale, homepage, labels, icon):
+def render_header(locale, homepage, labels, icon, report_href='./', report_current=True):
     # Reuse the homepage header so its markup and controls stay in sync.
     index = (ROOT / 'site/index.html').read_text(encoding='utf-8')
     header = re.search(r'<header class="wrap site-header">.*?</header>', index, re.S)
@@ -130,8 +130,9 @@ def render_header(locale, homepage, labels, icon):
     header = header.replace('href="#top"', f'href="{homepage}"', 1)
     header = re.sub(r'src="\./mark\.svg(?:\?[^\"]*)?"', lambda _: f'src="{icon}"', header, count=1)
     header = re.sub(r'href="#(download|browser-extension|start)"', rf'href="{homepage}#\1"', header)
+    current = ' aria-current="page"' if report_current else ''
     header = header.replace('href="./report/" data-report hreflang="zh-CN"',
-                            f'href="./" hreflang="{locale}" aria-current="page"')
+                            f'href="{report_href}" hreflang="{locale}"{current}')
     for key in ('download', 'extensionNav', 'start', 'report', 'language'):
         header = re.sub(rf'(data-copy="{key}">)[^<]+',
                         lambda match: match[1] + escape(labels[key]), header)

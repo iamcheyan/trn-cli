@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Build the illustrated browser extension guide as three self-contained pages."""
+
+from html import escape
+import json
+from string import Template
+from urllib.parse import quote
+
+from build_report import LOCALES, ROOT, render_header
+
+SCRIPTS = ROOT / 'scripts'
+SITE = ROOT / 'site'
+ANCHORS = ('install', 'start-service', 'connect', 'translate')
+ADDRESS = 'http://127.0.0.1:47831'
+
+
+def mock(title, content):
+    return f'''<div class="guide-mock" aria-hidden="true">
+  <div class="mock-bar"><span class="mock-dots">●●●</span>{title}</div>
+  <div class="mock-body">{content}</div>
+</div>'''
+
+
+def illustrations(labels):
+    load, terminal, service, inbox, subject, translation = map(escape, labels)
+    return (
+        mock('chrome://extensions', f'''
+          <p class="mock-label">Chrome / Edge</p>
+          <div class="mock-flow"><span class="mock-action">{load}</span><span>→</span><code>extension/</code></div>
+          <div class="mock-flow"><span class="mock-label">Firefox</span><span>→</span><code>extension/manifest.json</code></div>'''),
+        mock(terminal, f'''
+          <pre class="mock-command"><span>$ </span><code>./trn start</code></pre>
+          <p class="mock-label">{service}</p><code class="mock-url">{ADDRESS}</code>'''),
+        mock('trn Local Translate', f'''
+          <p class="mock-label" lang="zh-CN">服务地址</p><code class="mock-field">{ADDRESS}</code>
+          <div class="mock-actions" lang="zh-CN"><span class="mock-action">测试连接</span><span>→</span><span class="mock-success">✓ 连接成功</span></div>
+          <p class="mock-target"><span class="mock-label" lang="en">Target</span><span lang="zh-CN">中文</span></p>'''),
+        mock(inbox, f'''
+          <div class="mock-flow" lang="en"><span class="mock-action">Enable on this tab</span><span>→</span><code>trn</code></div>
+          <div class="mock-message">
+            <p class="mock-label">{subject}</p>
+            <div class="mock-mail-row"><p class="mock-mail" lang="en">Could we move our meeting to Thursday?</p><span class="mock-action" lang="zh-CN">译</span></div>
+            <p class="mock-mail-result" lang="zh-CN">{translation}</p>
+          </div>'''),
+    )
+
+
+FIGURE_LABELS = {
+    'zh-CN': ('加载已解压的扩展程序', '终端', '本地翻译服务', '网页邮箱 · 阅读邮件', '会议改期', '我们能把会议改到周四吗？'),
+    'en': ('Load unpacked', 'Terminal', 'Local translation service', 'Webmail · Reading a message', 'Rescheduling a meeting', '我们能把会议改到周四吗？'),
+    'ja': ('パッケージ化されていない拡張機能を読み込む', 'ターミナル', 'ローカル翻訳サービス', 'ウェブメール · メールを読む', '会議の日程変更', '我们能把会议改到周四吗？'),
+}
+
+
+def build(locale, copy, labels):
+    directory, _ = LOCALES[locale]
+    home = '../../' if directory else '../'
+    base = '../' if directory else './'
+    paths = {lang: base + path for lang, (path, _) in LOCALES.items()}
+    icon = 'data:image/svg+xml,' + quote((SITE / 'mark.svg').read_text(encoding='utf-8').strip(), safe='')
+    figures = illustrations(FIGURE_LABELS[locale])
+    steps = []
+    jump = []
+    for i, (anchor, step, label, figure) in enumerate(zip(ANCHORS, copy['steps'], copy['jump'], figures, strict=True), 1):
+        jump.append(f'<a href="#{anchor}"><b aria-hidden="true">{i:02}</b>{escape(label)}</a>')
+        paragraphs = '\n'.join(f'<p>{escape(paragraph)}</p>' for paragraph in step['paragraphs'])
+        install_link = f'<a href="{home}#browser-extension">{escape(labels["extensionNav"])} ↓</a>' if i == 1 else ''
+        steps.append(f'''<section class="guide-step" id="{anchor}" aria-labelledby="{anchor}-title">
+  <div class="step-copy">
+    <p class="eyebrow" aria-hidden="true">{i:02} / 04</p>
+    <h2 id="{anchor}-title">{escape(step['title'])}</h2>
+    {paragraphs}
+    {install_link}
+  </div>
+  <figure class="guide-figure">{figure}<figcaption>{escape(step['caption'])}</figcaption></figure>
+</section>''')
+    faq = '\n'.join(f'<details><summary>{escape(item["title"])}</summary><p>{escape(item["body"])}</p></details>' for item in copy['faq'])
+    template = Template((SCRIPTS / 'extension_guide.html').read_text(encoding='utf-8'))
+    language_script = Template((SCRIPTS / 'report/language.js').read_text(encoding='utf-8')).substitute(routes=json.dumps(paths))
+    return template.substitute(
+        {key: escape(labels[key]) for key in ('skip', 'language', 'extensionNav', 'top')},
+        locale=locale, directory=directory, home=home, icon=icon,
+        title=escape(copy['title']), intro=escape(copy['intro']), note=escape(copy['note']),
+        faq_title=escape(copy['faq_title']), faq=faq,
+        header=render_header(locale, home, labels, icon, f'{home}report/{directory}', report_current=False),
+        alternates='\n'.join(f'<link rel="alternate" hreflang="{lang}" href="https://trn.iamcheyan.com/extension/{path}">' for lang, (path, _) in LOCALES.items()),
+        languages=' '.join(f'<a href="{paths[lang]}" lang="{lang}" hreflang="{lang}">{name}</a>' for lang, (_, name) in LOCALES.items()),
+        jump='\n'.join(jump), steps='\n'.join(steps), language_script=language_script,
+        theme=(SITE / 'theme.js').read_text(encoding='utf-8'),
+        palette=(SITE / 'palette.css').read_text(encoding='utf-8'),
+        layout=(SITE / 'layout.css').read_text(encoding='utf-8'),
+        guide_style=(SCRIPTS / 'extension_guide.css').read_text(encoding='utf-8'),
+    )
+
+
+if __name__ == '__main__':
+    translations = json.loads((SCRIPTS / 'extension_guide.json').read_text(encoding='utf-8'))
+    labels = json.loads((SCRIPTS / 'report/labels.json').read_text(encoding='utf-8'))
+    for locale, (directory, _) in LOCALES.items():
+        output = SITE / 'extension' / directory / 'index.html'
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(build(locale, translations[locale], labels[locale]), encoding='utf-8')

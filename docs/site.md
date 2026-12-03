@@ -4,10 +4,13 @@
 
 翻译实测的内容以 `docs/translation-report-0.3.2.md` 和长文原文 `benchmarks/long_zh.txt` 为准。排版、界面文案及英日译文在 `scripts/report/`。每种语言生成一个自包含的 HTML 文件，均从同一份原始实测记录读取样本文本和计时。不要手动编辑生成文件。
 
+扩展图解位于 `site/extension/`，由 `scripts/build_extension_guide.py` 生成三语页面。文案、模板和样式分别在 `scripts/extension_guide.json`、`scripts/extension_guide.html` 和 `scripts/extension_guide.css`。
+
 本地预览（从仓库根目录执行）：
 
 ```sh
 python3 scripts/build_report.py
+python3 scripts/build_extension_guide.py
 python3 -m http.server --bind 127.0.0.1 --directory site 8000
 ```
 

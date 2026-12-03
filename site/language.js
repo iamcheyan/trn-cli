@@ -101,8 +101,14 @@
 
   const reports = [...document.querySelectorAll('a[data-report]')].map(link => ({ link, hash: link.hash }));
 
+  const extensionGuide = document.querySelector('[data-extension-guide]');
+
   function apply(locale) {
     root.lang = select.value = locale;
+    if (extensionGuide) {
+      extensionGuide.href = locale === 'zh-CN' ? './extension/' : `./extension/${locale}/`;
+      extensionGuide.hreflang = locale;
+    }
     const reportPath = locale === 'zh-CN' ? './report/' : `./report/${locale}/`;
     for (const { link, hash } of reports) {
       link.href = reportPath + hash;
