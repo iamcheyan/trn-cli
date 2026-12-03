@@ -4,25 +4,25 @@
 
 `trn` 是一个在本机运行的中文、日语、英语翻译 CLI。发行版是单个可执行文件，默认 TranslateGemma 后端不要求预装 Go、Python、llama.cpp 或编译器。第一次翻译时，它会自动下载并验证所需文件；之后可以离线翻译，无需 API Key。
 
-本指南适用于已发布的 v0.3.5 之后的当前开发构建。v0.3.5 发布包支持 TranslateGemma；模型 ID、保存模型选择和 NLLB 在开发构建中可用。
+本指南适用于 v0.3.6，包含持久化模型选择和 NLLB 用法。
 
 - [发布版本文件 `VERSION`](../VERSION)
-- [下载已发布的 v0.3.5](https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.5)
+- [下载已发布的 v0.3.6](https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.6)
 - [中英日实测报告](translation-report-0.3.2.md)
 - [项目网站](https://trn.iamcheyan.com/)
 
 ## 1. 安装
 
-要使用开发构建，请安装 Go 1.24 或更高版本，在仓库根目录运行 `go build -o trn ./cmd/trn`。Windows 上将输出参数改为 `-o trn.exe`。运行下文示例前，将开发版可执行文件所在目录放在 `PATH` 首位。可用 `trn -v` 确认可执行文件路径。如需已发布的 v0.3.5，请按系统和 CPU 架构下载对应的发布包。
+请按系统和 CPU 架构选择 v0.3.6 发布包。如需从源码构建，在仓库根目录用 Go 1.24 或更高版本运行 `go build -o trn ./cmd/trn`。Windows 上将输出参数改为 `-o trn.exe`。
 
 | 系统 | 架构 | 下载文件 |
 |---|---|---|
-| Linux | x86-64 | `trn-0.3.5-linux-amd64.tar.gz` |
-| Linux | ARM 64 位 | `trn-0.3.5-linux-arm64.tar.gz` |
-| macOS | Intel | `trn-0.3.5-darwin-amd64.tar.gz` |
-| macOS | Apple 芯片 | `trn-0.3.5-darwin-arm64.tar.gz` |
-| Windows | x86-64 | `trn-0.3.5-windows-amd64.zip` |
-| Windows | ARM 64 位 | `trn-0.3.5-windows-arm64.zip` |
+| Linux | x86-64 | `trn-0.3.6-linux-amd64.tar.gz` |
+| Linux | ARM 64 位 | `trn-0.3.6-linux-arm64.tar.gz` |
+| macOS | Intel | `trn-0.3.6-darwin-amd64.tar.gz` |
+| macOS | Apple 芯片 | `trn-0.3.6-darwin-arm64.tar.gz` |
+| Windows | x86-64 | `trn-0.3.6-windows-amd64.zip` |
+| Windows | ARM 64 位 | `trn-0.3.6-windows-arm64.zip` |
 
 下载对应压缩包，解压后运行其中的 `trn`（Windows 为 `trn.exe`）。建议把可执行文件放到 `PATH` 中的目录，方便从任意目录调用。每个压缩包都有对应的 `.SHA256SUMS` 校验文件。可用 Linux 的 `sha256sum`、macOS 的 `shasum -a 256` 或 PowerShell 的 `Get-FileHash -Algorithm SHA256` 计算压缩包的 SHA-256，再与校验文件比对。
 

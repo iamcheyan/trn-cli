@@ -3,10 +3,35 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      version:
+        description: Version to publish (must match VERSION)
+        required: true
+        type: string
+concurrency:
+  group: cli-release-${{ github.ref }}
+  cancel-in-progress: false
 permissions:
   contents: write
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate version
+        env:
+          REQUESTED_VERSION: ${{ inputs.version }}
+        run: |
+          version=$(tr -d '\r\n' < VERSION)
+          [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$version" != "$REQUESTED_VERSION" ]]; then
+            echo "::error::Requested version must match VERSION ($version)"
+            exit 1
+          fi
   windows-update-test:
+    needs: version
     runs-on: windows-latest
     permissions:
       contents: read
@@ -19,6 +44,7 @@ jobs:
       - name: Test the updater on Windows
         run: go test ./...
   build:
+    needs: version
     strategy:
       fail-fast: false
       matrix:
@@ -63,8 +89,29 @@ jobs:
         with:
           name: bundle-${{ matrix.goos }}-${{ matrix.goarch }}-${{ github.sha }}
           path: dist/trn-*
+  browser-dev:
+    needs: version
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: node --test extension/tests/*.test.cjs
+      - name: Package Linux x86-64 browser development bundles
+        run: |
+          python3 scripts/package-browser-extension.py --goos linux --goarch amd64 --out dist/browser
+          cd dist/browser
+          sha256sum -c SHA256SUMS-linux-amd64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: browser-dev-${{ github.sha }}
+          path: dist/browser
+          if-no-files-found: error
   publish:
-    needs: [build, windows-update-test]
+    needs: [build, windows-update-test, browser-dev]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -75,6 +122,10 @@ jobs:
           pattern: bundle-*
           path: dist
           merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: browser-dev-${{ github.sha }}
+          path: dist/browser
       - name: Check whether this version needs publishing
         id: version
         env:
@@ -104,7 +155,7 @@ jobs:
           version=$(tr -d '\r\n' < VERSION)
           tag="v$version"
           gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "trn $version" \
-            --notes "trn $version. Release filenames include the version and platform. Run trn update to upgrade or trn update --check to check only." dist/trn-*
+            --notes "trn $version includes the CLI and Linux x86-64 developer-install ZIPs for Chrome, Edge and Firefox. See INSTALL.md inside each ZIP. Firefox loads temporarily. Store packages and Safari are pending. Run trn update --check to check for CLI updates." dist/trn-* dist/browser/*
       - name: Publish the one-time updater compatibility release
         # Older updaters only recognize -go tags and unversioned assets.
         env:

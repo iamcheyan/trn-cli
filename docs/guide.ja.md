@@ -4,24 +4,24 @@
 
 `trn` は、中国語・日本語・英語を手元のコンピューターで相互に翻訳するコマンドラインツールです。配布物は単体の実行ファイルです。既定の TranslateGemma を使う場合、Go、Python、llama.cpp、コンパイラーの事前インストールや API キーは不要です。初回の翻訳時にランタイムとモデルをダウンロードして検証します。キャッシュの準備ができれば、以降はオフラインで翻訳できます。
 
-このガイドは、公開済みの v0.3.5 に続く現在の開発ビルドを対象としています。v0.3.5 の配布版は TranslateGemma に対応しています。モデル ID による選択、選択の保存、NLLB は開発ビルドで利用できます。
+このガイドは、モデル選択の保存と NLLB に対応する v0.3.6 を対象としています。
 
 - [リリースのバージョンファイル（`VERSION`）](../VERSION)
-- [v0.3.5 のダウンロード](https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.5)
+- [v0.3.6 のダウンロード](https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.6)
 - [翻訳の実測レポート（中国語）](translation-report-0.3.2.md)
 
 ## 1. インストール
 
-開発ビルドを試すには、Go 1.24 以降でリポジトリのルートから `go build -o trn ./cmd/trn` を実行します。Windows では `-o trn.exe` を指定します。以下の例を実行する前に、開発版の実行ファイルがあるディレクトリを `PATH` の先頭に追加します。`trn -v` で実行ファイルのパスを確認できます。公開済みの v0.3.5 を使う場合は、OS と CPU に合った配布ファイルを選びます。
+OS と CPU に合った v0.3.6 の配布ファイルを選びます。ソースからビルドするには、Go 1.24 以降でリポジトリのルートから `go build -o trn ./cmd/trn` を実行します。Windows では `-o trn.exe` を指定します。
 
 | OS | アーキテクチャ | 配布ファイル |
 |---|---|---|
-| Linux | x86-64 | `trn-0.3.5-linux-amd64.tar.gz` |
-| Linux | ARM64 | `trn-0.3.5-linux-arm64.tar.gz` |
-| macOS | Intel | `trn-0.3.5-darwin-amd64.tar.gz` |
-| macOS | Apple シリコン | `trn-0.3.5-darwin-arm64.tar.gz` |
-| Windows | x86-64 | `trn-0.3.5-windows-amd64.zip` |
-| Windows | ARM64 | `trn-0.3.5-windows-arm64.zip` |
+| Linux | x86-64 | `trn-0.3.6-linux-amd64.tar.gz` |
+| Linux | ARM64 | `trn-0.3.6-linux-arm64.tar.gz` |
+| macOS | Intel | `trn-0.3.6-darwin-amd64.tar.gz` |
+| macOS | Apple シリコン | `trn-0.3.6-darwin-arm64.tar.gz` |
+| Windows | x86-64 | `trn-0.3.6-windows-amd64.zip` |
+| Windows | ARM64 | `trn-0.3.6-windows-arm64.zip` |
 
 展開した `trn`（Windows では `trn.exe`）を実行します。どのディレクトリからでも呼び出せるように、実行ファイルを `PATH` の通った場所に置いてください。リリースには各配布ファイルに対応する `.SHA256SUMS` が付属します。Linux では `sha256sum`、macOS では `shasum -a 256`、PowerShell では `Get-FileHash -Algorithm SHA256` に配布ファイル名を渡し、結果を照合できます。
 
