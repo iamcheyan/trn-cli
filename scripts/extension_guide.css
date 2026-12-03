@@ -24,10 +24,13 @@
 .mock-url { display: block; margin-top: 4px; font-size: 1rem; font-weight: 700; }
 .mock-success { color: var(--accent); font-size: .84rem; }
 .mock-target { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--rule); font-size: .86rem; }
-.mock-message { margin-top: 16px; }
-.mock-mail-row { display: flex; align-items: baseline; gap: 8px; margin-top: 5px; }
-.mock-mail-row .mock-action { flex: none; }
-.mock-mail { font-family: var(--display); font-size: 1.2rem; }
+.mock-mail { margin-top: 5px; font-family: var(--display); font-size: 1.2rem; }
+.mock-mail mark { padding: 2px 4px; background: color-mix(in srgb, var(--accent) 20%, var(--paper)); color: var(--ink); }
+.mock-context { width: fit-content; max-width: 100%; margin: 10px 0 0 min(6%, 24px); padding: 6px; border: 1px solid var(--rule); border-radius: 4px; background: var(--panel); font-size: .85rem; }
+.mock-context span, .mock-context strong { display: block; padding: 3px 7px; }
+.mock-context span { color: var(--muted); }
+.mock-context strong { border-radius: 2px; background: var(--accent); color: var(--on-accent); }
+.mock-mail-result b { color: var(--accent); font-size: .8rem; }
 .mock-mail-result { margin-top: 10px; padding: 8px 12px; border-left: 2px solid var(--accent); background: var(--panel); }
 .guide-faq { padding-block: clamp(28px, 5vw, 64px); border-top: 1px solid var(--rule); }
 .guide-faq h2 { margin-bottom: 18px; }

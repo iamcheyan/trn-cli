@@ -12,6 +12,7 @@ SCRIPTS = ROOT / 'scripts'
 SITE = ROOT / 'site'
 ANCHORS = ('install', 'start-service', 'connect', 'translate')
 ADDRESS = 'http://127.0.0.1:47831'
+EXTENSION_SOURCE = 'https://github.com/iamcheyan/trn-cli/archive/9b6b7128cad86915a848215d16e5aea3be8134b4.zip'
 
 
 def mock(title, content):
@@ -26,22 +27,20 @@ def illustrations(labels):
     return (
         mock('chrome://extensions', f'''
           <p class="mock-label">Chrome / Edge</p>
-          <div class="mock-flow"><span class="mock-action">{load}</span><span>→</span><code>extension/</code></div>
-          <div class="mock-flow"><span class="mock-label">Firefox</span><span>→</span><code>extension/manifest.json</code></div>'''),
+          <div class="mock-flow"><span class="mock-action">{load}</span><span>→</span><code>dist/browser/chrome/</code></div>
+          <div class="mock-flow"><span class="mock-label">Firefox</span><span>→</span><code>dist/browser/firefox/manifest.json</code></div>'''),
         mock(terminal, f'''
           <pre class="mock-command"><span>$ </span><code>./trn start</code></pre>
           <p class="mock-label">{service}</p><code class="mock-url">{ADDRESS}</code>'''),
         mock('trn Local Translate', f'''
-          <p class="mock-label" lang="zh-CN">服务地址</p><code class="mock-field">{ADDRESS}</code>
-          <div class="mock-actions" lang="zh-CN"><span class="mock-action">测试连接</span><span>→</span><span class="mock-success">✓ 连接成功</span></div>
+          <p class="mock-label" lang="en">Server URL</p><code class="mock-field">{ADDRESS}</code>
+          <div class="mock-actions" lang="zh-CN"><span class="mock-action">测试连接</span><span>→</span><span class="mock-success" lang="en">✓ Connection successful</span></div>
           <p class="mock-target"><span class="mock-label" lang="en">Target</span><span lang="zh-CN">中文</span></p>'''),
         mock(inbox, f'''
-          <div class="mock-flow" lang="en"><span class="mock-action">Enable on this tab</span><span>→</span><code>trn</code></div>
-          <div class="mock-message">
-            <p class="mock-label">{subject}</p>
-            <div class="mock-mail-row"><p class="mock-mail" lang="en">Could we move our meeting to Thursday?</p><span class="mock-action" lang="zh-CN">译</span></div>
-            <p class="mock-mail-result" lang="zh-CN">{translation}</p>
-          </div>'''),
+          <p class="mock-label">{subject}</p>
+          <p class="mock-mail" lang="en"><mark>Could we move our meeting to Thursday?</mark></p>
+          <div class="mock-context" lang="en"><span>Copy</span><strong>Translate selected text with trn</strong></div>
+          <div class="mock-mail-result"><b lang="en">trn translation</b><p lang="zh-CN">{translation}</p></div>'''),
     )
 
 
@@ -64,7 +63,7 @@ def build(locale, copy, labels):
     for i, (anchor, step, label, figure) in enumerate(zip(ANCHORS, copy['steps'], copy['jump'], figures, strict=True), 1):
         jump.append(f'<a href="#{anchor}"><b aria-hidden="true">{i:02}</b>{escape(label)}</a>')
         paragraphs = '\n'.join(f'<p>{escape(paragraph)}</p>' for paragraph in step['paragraphs'])
-        install_link = f'<a href="{home}#browser-extension">{escape(labels["extensionNav"])} ↓</a>' if i == 1 else ''
+        install_link = f'<a href="{EXTENSION_SOURCE}">{escape(copy["source_link"])} ↓</a>' if i == 1 else ''
         steps.append(f'''<section class="guide-step" id="{anchor}" aria-labelledby="{anchor}-title">
   <div class="step-copy">
     <p class="eyebrow" aria-hidden="true">{i:02} / 04</p>

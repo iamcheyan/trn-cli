@@ -19,8 +19,8 @@
   <script src="./theme.js?v=3"></script>
   <link rel="stylesheet" href="./palette.css?v=4">
   <link rel="stylesheet" href="./layout.css?v=1">
-  <link rel="stylesheet" href="./style.css?v=8">
-  <script src="./language.js?v=18" defer></script>
+  <link rel="stylesheet" href="./style.css?v=9">
+  <script src="./language.js?v=19" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#main" data-copy="skip">跳到正文</a>
@@ -107,22 +107,22 @@
       <div class="section-intro">
         <p class="eyebrow" data-copy="extensionDesktop">桌面浏览器</p>
         <h2 id="browser-extension-title" data-copy="extensionTitle">在原网页里看译文</h2>
-        <p data-copy="extensionIntro">在工具栏为当前标签页启用扩展后，点击页面边缘的 trn，再点正文旁的「译」。译文在原文下方展开，无需离开网页。</p>
+        <p data-copy="extensionIntro">连接本机服务后，在网页或邮件中选中文字，右键选择「Translate selected text with trn」。译文会在选区旁的浮窗中显示。</p>
         <a class="text-link" href="./extension/" data-extension-guide hreflang="zh-CN"><span data-copy="extensionGuide">扩展安装与使用说明</span> <span aria-hidden="true">↗</span></a>
         <figure class="extension-figure">
           <div class="browser-sketch" aria-hidden="true">
             <div class="browser-bar"><span class="browser-dots"><i></i><i></i><i></i></span><span class="browser-address">example.com / notes</span></div>
             <div class="browser-page">
-              <span class="browser-edge">trn</span>
-              <p class="browser-source" lang="en">Good morning. <span lang="zh-CN" class="browser-translate">译</span></p>
-              <p class="browser-result" lang="zh-CN">早上好。</p>
-              <div class="browser-lines"><i></i><i></i></div>
+              <p class="browser-source" lang="en">Good morning.</p>
+              <div class="browser-menu" lang="en"><span>Copy</span><strong>Translate selected text with trn</strong></div>
+              <div class="browser-result"><b lang="en">trn translation</b><p lang="zh-CN">早上好。</p></div>
             </div>
           </div>
-          <figcaption data-copy="extensionCaption">使用示意：点「译」，译文在原文下方展开。</figcaption>
+          <figcaption data-copy="extensionCaption">新版扩展示意：选中文字，右键翻译，在浮窗查看结果。</figcaption>
         </figure>
       </div>
       <div class="downloads">
+        <p class="note" data-copy="extensionVersionNote">右键翻译适用于新版扩展。下方 v0.3.9 开发包是旧版，试用新版的步骤见使用说明。</p>
         <article class="extension-row" aria-labelledby="extension-chrome">
           <h3 id="extension-chrome">
             <svg class="browser-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">

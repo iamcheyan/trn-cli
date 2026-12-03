@@ -68,13 +68,14 @@ figcaption { margin-top: 16px; color: var(--muted); font-size: .82rem; }
 .browser-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); opacity: .55; }
 .browser-address { width: min(68%, 340px); padding: 3px 10px; border: 1px solid var(--rule); border-radius: 3px; color: var(--muted); background: var(--paper); font: .66rem/1.4 var(--mono); }
 .browser-page { position: relative; min-height: 180px; padding: clamp(24px, 4vw, 42px); }
-.browser-source { width: fit-content; position: relative; padding: 4px 7px; border-radius: 2px; background: color-mix(in srgb, var(--accent) 14%, var(--paper)); font: 1.15rem/1.7 Georgia, serif; }
-.browser-translate { position: absolute; top: -12px; right: -30px; display: grid; width: 26px; height: 26px; place-items: center; border-radius: 4px; background: var(--accent); color: var(--on-accent); font: 650 .68rem/1 var(--mono); box-shadow: 0 2px 6px #2423232b; }
-.browser-edge { position: absolute; top: 50%; right: 0; display: grid; width: 30px; height: 34px; place-items: center; transform: translateY(-50%); border-radius: 4px 0 0 4px; background: var(--accent); color: var(--on-accent); font: 650 .7rem/1 var(--mono); box-shadow: 0 2px 6px #2423232b; }
-.browser-result { margin-top: 9px; padding-left: 8px; border-left: 2px solid var(--accent); font-size: .95rem; }
-.browser-lines { display: grid; gap: 7px; margin-top: 20px; }
-.browser-lines i { width: 82%; height: 5px; border-radius: 3px; background: var(--rule); opacity: .7; }
-.browser-lines i + i { width: 58%; }
+.browser-source { width: fit-content; padding: 2px 6px; border-radius: 2px; background: color-mix(in srgb, var(--accent) 20%, var(--paper)); font: 1.15rem/1.7 Georgia, serif; }
+.browser-menu, .browser-result { width: fit-content; max-width: 100%; margin-top: 8px; padding: 7px 10px; border: 1px solid var(--rule); border-radius: 4px; background: var(--panel); font-size: .82rem; }
+.browser-menu { margin-inline-start: min(7%, 26px); }
+.browser-menu span, .browser-menu strong, .browser-result b { display: block; }
+.browser-menu span { padding-inline: 5px; color: var(--muted); }
+.browser-menu strong { padding: 3px 5px; border-radius: 2px; background: var(--accent); color: var(--on-accent); }
+.browser-result { border-inline-start: 2px solid var(--accent); }
+.browser-result b { color: var(--accent); font-size: .75rem; }
 .extension-figure figcaption { margin-top: 8px; font-size: .78rem; }
 .extension-showcase > .downloads { align-self: center; }
 @media (min-width: 821px) { .extension-showcase { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); } }

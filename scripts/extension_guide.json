@@ -1,23 +1,24 @@
 {
   "zh-CN": {
     "title": "trn 浏览器扩展使用指南",
-    "intro": "安装 v0.3.9 扩展，连接本机的 trn 服务，即可在网页或网页邮箱中查看译文。",
-    "note": "开发包适用于 Linux x86-64 上的 Chrome、Edge 和 Firefox。Safari 暂无可用的扩展包。",
+    "intro": "连接本机的 trn 服务后，选中网页或邮件里的文字，右键即可翻译。",
+    "note": "本指南适用于支持右键翻译的开发版扩展。首页的 v0.3.9 开发包是上一版。",
+    "source_link": "下载新版扩展源码",
     "jump": ["安装", "启动服务", "连接", "翻译"],
     "steps": [
       {
         "title": "下载并加载扩展",
         "paragraphs": [
-          "在本站的浏览器列表中，找到你的浏览器，下载对应的 Linux x86-64 开发用 ZIP 并解压。",
-          "Chrome 打开 chrome://extensions，Edge 打开 edge://extensions。开启开发者模式（Developer mode），点击加载解压的扩展（Load unpacked），选择解压后的 extension/ 文件夹。",
-          "Firefox 打开 about:debugging，选择此 Firefox（This Firefox），点击临时载入附加组件（Load Temporary Add-on），选择解压后的 extension/manifest.json。"
+          "下载新版扩展源码并解压。在源码目录运行 python3 extension/build.py all --out dist/browser，生成 Chrome、Edge 和 Firefox 的扩展文件夹。",
+          "Chrome 打开 chrome://extensions，Edge 打开 edge://extensions。开启开发者模式（Developer mode），点击加载解压的扩展（Load unpacked），选择 dist/browser 下对应浏览器的文件夹。",
+          "Firefox 打开 about:debugging，选择此 Firefox（This Firefox），点击临时载入附加组件（Load Temporary Add-on），选择 dist/browser/firefox/manifest.json。"
         ],
-        "caption": "扩展管理界面示意。Chrome 和 Edge 选择 extension/ 文件夹，Firefox 选择其中的 manifest.json 文件。"
+        "caption": "扩展管理界面示意。Chrome 和 Edge 选择各自生成的文件夹，Firefox 选择 firefox 文件夹里的 manifest.json。"
       },
       {
         "title": "启动本地翻译服务",
         "paragraphs": [
-          "在运行浏览器的同一台电脑上打开终端，进入解压后的文件夹，运行包内的 ./trn start。首次启动时请保持联网，trn 会自动下载所需的 Gemma 模型。",
+          "在运行浏览器的同一台电脑上打开终端，运行已安装的 trn start（使用独立可执行文件时运行 ./trn start）。首次启动时请保持联网，trn 会自动下载所需的 Gemma 模型。",
           "服务就绪后，复制终端显示的完整本地翻译服务地址，包括 http:// 和实际端口。可运行 ./trn status（已将 trn 加入 PATH 时可运行 trn status）再次查看地址。请勿复制内部推理端口。"
         ],
         "caption": "终端中运行 ./trn start 后，显示本地翻译服务地址 http://127.0.0.1:47831。图中使用默认端口。"
@@ -25,18 +26,18 @@
       {
         "title": "测试连接并设置目标语言",
         "paragraphs": [
-          "在浏览器工具栏中打开 trn 弹窗，将完整地址粘贴到“服务地址”。点击“测试连接”，扩展会自动保存地址并测试连接。",
-          "等到弹窗显示“连接成功”，然后在 Target 中选择要译成的语言。"
+          "在浏览器工具栏中打开 trn 弹窗，将完整地址粘贴到「Server URL」。点击“测试连接”，扩展会自动保存地址并测试连接。",
+          "等到弹窗显示「Connection successful」，然后在 Target 中选择要译成的语言。"
         ],
-        "caption": "trn 工具栏弹窗中，服务地址一栏填入 http://127.0.0.1:47831。点击测试连接后，弹窗显示连接成功。"
+        "caption": "trn 工具栏弹窗中，在 Server URL 填入 http://127.0.0.1:47831，点击「测试连接」即可保存地址并验证连接。"
       },
       {
-        "title": "翻译当前可见的正文",
+        "title": "选中文字，右键翻译",
         "paragraphs": [
-          "打开普通网页，或在网页邮箱的阅读窗格中打开一封邮件。在工具栏的 trn 弹窗中点击 Enable on this tab。",
-          "点击页面边缘的 trn，再点击所需段落旁的“译”来查看译文。扩展只翻译当前可见的正文，输入框中的文字不支持翻译。"
+          "打开网页或邮件，在正文里选中想翻译的文字。右键点击选区，选择「Translate selected text with trn」。",
+          "译文会出现在选区旁边的浮窗里。"
         ],
-        "caption": "网页邮箱阅读窗格示例。在当前标签页启用扩展并点击页面边缘的 trn 后，点击邮件正文旁的“译”，英文原文下方就会显示中文译文“我们能把会议改到周四吗？”。"
+        "caption": "邮件示意。选中关于会议改期的英文句子，从右键菜单发起翻译，再到浮窗查看中文结果。"
       }
     ],
     "faq_title": "常见问题",
@@ -46,30 +47,31 @@
         "body": "确认 trn 服务与浏览器运行在同一台电脑上。仅支持 localhost、127.0.0.1 或 [::1] 这三个本机 HTTP 回环地址，且地址中不能有路径（如 /translate）。如果 trn status 显示的端口不同于默认的 47831，请在服务地址中换成实际端口，再点击测试连接。"
       },
       {
-        "title": "可以选中文字后右键翻译吗？",
-        "body": "v0.3.9 没有右键翻译所选文字的菜单。请在当前标签页启用扩展，点击页面边缘的 trn，再点击相关段落旁的“译”。"
+        "title": "右键菜单里找不到翻译怎么办？",
+        "body": "确认已加载新版扩展，然后在普通网页或邮件正文里选中文字，再右键点击选区。"
       }
     ]
   },
   "en": {
     "title": "trn Browser Extension Guide",
-    "intro": "Install the v0.3.9 extension and connect it to trn on your computer to read translations on web pages and in webmail.",
-    "note": "Developer ZIPs are available for Chrome, Edge, and Firefox on Linux x86-64. There is no Safari package for this release.",
+    "intro": "Connect to trn on your computer, then right-click selected text on a web page or in an email to translate it.",
+    "note": "This guide covers the development build with right-click translation. The v0.3.9 downloads on the homepage are the previous version.",
+    "source_link": "Download the new extension source",
     "jump": ["Install", "Start service", "Connect", "Translate"],
     "steps": [
       {
         "title": "Download and load the extension",
         "paragraphs": [
-          "Find your browser in the browser list on this site, download its Linux x86-64 developer ZIP, and unzip it.",
-          "Open chrome://extensions in Chrome or edge://extensions in Edge. Turn on Developer mode, click Load unpacked, and select the extracted extension/ folder.",
-          "In Firefox, open about:debugging, choose This Firefox, click Load Temporary Add-on, and select extension/manifest.json from the extracted folder."
+          "Download and unzip the new extension source. In the source folder, run python3 extension/build.py all --out dist/browser to build the Chrome, Edge, and Firefox extensions.",
+          "Open chrome://extensions in Chrome or edge://extensions in Edge. Turn on Developer mode, click Load unpacked, and select your browser’s folder under dist/browser.",
+          "In Firefox, open about:debugging, choose This Firefox, click Load Temporary Add-on, and select dist/browser/firefox/manifest.json."
         ],
-        "caption": "The extension loading screen shows which item to select. Chrome and Edge use the extension/ folder. Firefox uses the manifest.json file inside it."
+        "caption": "Chrome and Edge load their generated folders. Firefox loads the manifest.json file in its generated folder."
       },
       {
         "title": "Start the local translation service",
         "paragraphs": [
-          "Open a terminal on the same computer as your browser. In the extracted folder, run the included program with ./trn start. Stay online for the first startup so trn can download the Gemma model automatically.",
+          "Open a terminal on the same computer as your browser. Run trn start (or ./trn start if running a standalone executable in the current folder). Stay online for the first startup so trn can download the Gemma model automatically.",
           "When the service is ready, copy the full local translation service URL shown in the terminal, including http:// and the actual port. To see it again, run ./trn status (or trn status if trn is on your PATH). Leave out the internal inference port."
         ],
         "caption": "The terminal shows ./trn start followed by the local translation service URL. The example uses the default address, http://127.0.0.1:47831."
@@ -77,18 +79,18 @@
       {
         "title": "Test the connection and choose a target language",
         "paragraphs": [
-          "Open the trn popup from the browser toolbar and paste the full URL into the Service address field labeled 服务地址. Click 测试连接 (Test connection) to save the address automatically and test the connection.",
-          "Wait for 连接成功 (Connected), then choose the language you want to translate into under Target."
+          "Open the trn popup from the browser toolbar and paste the full URL into the Server URL field. Click 测试连接 (Test connection) to save the address automatically and test the connection.",
+          "Wait for Connection successful, then choose the language you want to translate into under Target."
         ],
-        "caption": "The trn toolbar popup shows http://127.0.0.1:47831 in the 服务地址 field. Below it, 测试连接 is followed by 连接成功, confirming the connection."
+        "caption": "Enter http://127.0.0.1:47831 in Server URL, then click 测试连接 to save the address and test the connection."
       },
       {
-        "title": "Translate visible text",
+        "title": "Select text and translate with a right-click",
         "paragraphs": [
-          "Open a regular web page or open a webmail message in its reading pane. In the trn toolbar popup, click Enable on this tab.",
-          "Click trn at the edge of the page, then click 译 next to the paragraph you want to read in translation. Only text currently visible on the page is translated. Input fields are unsupported."
+          "Select the text you want to translate on a web page or in an email. Right-click the selection and choose Translate selected text with trn.",
+          "The translation appears in a popup beside the selection."
         ],
-        "caption": "In the webmail reading pane example, the tab is enabled and the page-edge trn button has been clicked. Selecting 译 displays a Chinese translation below the message asking to move a meeting to Thursday."
+        "caption": "In this email example, the context menu translates the selected sentence about rescheduling a meeting. The popup shows the Chinese result."
       }
     ],
     "faq_title": "Frequently asked questions",
@@ -98,30 +100,31 @@
         "body": "Make sure trn is running on the same computer as the browser. Use an HTTP loopback address with localhost, 127.0.0.1, or [::1] and leave out any URL path such as /translate. If trn status shows a port other than the default 47831, replace 47831 in the service address with that port and test again."
       },
       {
-        "title": "Can I select text and right-click to translate it?",
-        "body": "v0.3.9 has no right-click menu for translating selected text. Enable the extension on the tab, click trn at the page edge, then click 译 next to the paragraph."
+        "title": "What if the translation option is missing?",
+        "body": "Make sure the new extension is loaded. Select text on a regular web page or in an email, then right-click the selection."
       }
     ]
   },
   "ja": {
     "title": "trn ブラウザー拡張機能ガイド",
-    "intro": "v0.3.9 の拡張機能をインストールし、同じパソコンで動く trn に接続すると、ウェブページやウェブメールの訳文を表示できます。",
-    "note": "開発用 ZIP は Linux x86-64 版の Chrome、Edge、Firefox 向けです。このバージョンでは Safari 用パッケージは提供されていません。",
+    "intro": "同じパソコンで動く trn に接続すると、ウェブページやメールで選択した文章を右クリックで翻訳できます。",
+    "note": "このガイドは右クリック翻訳に対応した開発版向けです。トップページの v0.3.9 の配布パッケージは旧版です。",
+    "source_link": "新版の拡張機能のソースをダウンロード",
     "jump": ["インストール", "サービス起動", "接続", "翻訳"],
     "steps": [
       {
         "title": "拡張機能をダウンロードして読み込む",
         "paragraphs": [
-          "このサイトのブラウザー一覧から、お使いのブラウザーに対応する Linux x86-64 開発用 ZIP をダウンロードして展開します。",
-          "Chrome では chrome://extensions、Edge では edge://extensions を開きます。開発者モード（Developer mode）をオンにし、Load unpacked をクリックして、展開先の extension/ フォルダーを選びます。",
-          "Firefox では about:debugging を開き、この Firefox（This Firefox）を選びます。一時的なアドオンを読み込む（Load Temporary Add-on）をクリックし、展開先の extension/manifest.json を選びます。"
+          "新版のソースをダウンロードして展開します。ソースのフォルダーで python3 extension/build.py all --out dist/browser を実行し、Chrome、Edge、Firefox 向けの拡張機能を作成します。",
+          "Chrome では chrome://extensions、Edge では edge://extensions を開きます。開発者モード（Developer mode）をオンにし、Load unpacked をクリックして、dist/browser 内の該当するブラウザーのフォルダーを選びます。",
+          "Firefox では about:debugging を開き、この Firefox（This Firefox）を選びます。一時的なアドオンを読み込む（Load Temporary Add-on）をクリックし、dist/browser/firefox/manifest.json を選びます。"
         ],
-        "caption": "拡張機能の読み込み画面の例です。Chrome と Edge では extension/ フォルダーを、Firefox ではその中の manifest.json ファイルを選びます。"
+        "caption": "拡張機能の読み込み画面の例です。Chrome と Edge では生成されたフォルダーを選びます。Firefox では firefox フォルダーの manifest.json を選びます。"
       },
       {
         "title": "ローカル翻訳サービスを起動する",
         "paragraphs": [
-          "ブラウザーを使っているパソコンでターミナルを開き、展開先のフォルダーに移動して、同梱の trn を ./trn start で起動します。初回は Gemma モデルが自動でダウンロードされるため、インターネットに接続しておきます。",
+          "ブラウザーを使っているパソコンでターミナルを開き、trn start を実行します（実行ファイルが現在のフォルダーにある場合は ./trn start）。初回は Gemma モデルが自動でダウンロードされるため、インターネットに接続しておきます。",
           "起動が完了したら、ターミナルに表示されたローカル翻訳サービスの URL を、http:// と実際のポート番号を含めてコピーします。URL は ./trn status（trn が PATH にある場合は trn status）で再確認できます。内部推論用のポートは入力しません。"
         ],
         "caption": "ターミナルで ./trn start を実行すると、ローカル翻訳サービスの URL が表示されます。この例では既定の http://127.0.0.1:47831 が表示されています。"
@@ -129,18 +132,18 @@
       {
         "title": "接続を確認して翻訳先の言語を選ぶ",
         "paragraphs": [
-          "ブラウザーのツールバーから trn のポップアップを開き、服务地址（サービスのアドレス）欄に URL 全体を貼り付けます。测试连接（接続テスト）をクリックすると、アドレスが自動で保存され、接続テストが実行されます。",
-          "连接成功（接続成功）が表示されたら、Target で翻訳先の言語を選びます。"
+          "ブラウザーのツールバーから trn のポップアップを開き、Server URL 欄に URL 全体を貼り付けます。测试连接（接続テスト）をクリックすると、アドレスが自動で保存され、接続テストが実行されます。",
+          "Connection successfulが表示されたら、Target で翻訳先の言語を選びます。"
         ],
-        "caption": "trn のポップアップの服务地址欄には http://127.0.0.1:47831 が入力されています。欄の下にある测试连接を押すと、连接成功が表示されます。"
+        "caption": "Server URL に http://127.0.0.1:47831 を入力し、测试连接を押してアドレスを保存し、接続を確認します。"
       },
       {
-        "title": "画面に表示されている本文を翻訳する",
+        "title": "文章を選択して右クリックで翻訳する",
         "paragraphs": [
-          "通常のウェブページを開くか、ウェブメールの閲覧ペインでメールを開きます。ツールバーの trn ポップアップで Enable on this tab をクリックします。",
-          "ページ端の trn をクリックし、翻訳したい段落の横にある「译」をクリックします。翻訳の対象は現在画面に見えている本文です。入力欄には対応していません。"
+          "ウェブページやメールで翻訳したい文章を選択します。選択範囲を右クリックし、「Translate selected text with trn」を選びます。",
+          "選択した文章の近くに、訳文がポップアップで表示されます。"
         ],
-        "caption": "ウェブメールの閲覧ペインの例です。現在のタブで拡張機能を有効にしてページ端の trn を押し、「译」をクリックすると、会議を木曜日に変更できるか尋ねる英文の下に中国語訳が表示されます。"
+        "caption": "メールの例です。日程変更についての英文を選択して右クリックで翻訳すると、ポップアップに中国語訳が表示されます。"
       }
     ],
     "faq_title": "よくある質問",
@@ -150,8 +153,8 @@
         "body": "ブラウザーと同じパソコンで trn が動いていることを確認してください。使用できるのは localhost、127.0.0.1、[::1] の HTTP ループバックアドレスのみです。/translate などのパスは付けません。trn status に既定の 47831 とは異なるポート番号が表示されたら、アドレスのポート番号をその値に置き換えて再度接続テストを行ってください。"
       },
       {
-        "title": "選択したテキストを右クリックで翻訳できますか？",
-        "body": "v0.3.9 には、選択したテキストを翻訳する右クリックメニューはありません。現在のタブで拡張機能を有効にしてページ端の trn をクリックし、対象の段落の横にある「译」をクリックしてください。"
+        "title": "右クリックメニューに翻訳が表示されない場合は？",
+        "body": "新版の拡張機能を読み込んだことを確認してください。通常のウェブページやメールの本文を選択して、選択範囲を右クリックします。"
       }
     ]
   }
