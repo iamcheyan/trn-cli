@@ -68,8 +68,39 @@ func run(args []string) error {
 	file := fs.String("file", "", "UTF-8 输入文件")
 	noKana := fs.Bool("no-kana", false, "本次不显示日语假名注音")
 	fs.Usage = func() {
-		fmt.Fprintln(fs.Output(), "用法：trn -t zh|ja|en [选项] [文本]\n设置：trn settings [list|set 名称 值]\n模型：trn model [ID]；trn models\n下载：trn download [ID]\n服务：trn start [ID]；trn status；trn stop\n移除：trn remove [ID]\n信息：trn version\n更新：trn update [--check]")
+		fmt.Fprint(fs.Output(), `trn — 在本机翻译中文、日语和英语
+
+用法：
+  trn -t zh|ja|en [选项] [文本]
+  trn -t ja --file article.txt
+  cat article.txt | trn -t en
+  trn <命令> [参数]        见下方命令列表
+
+命令：
+  trn model [ID]        选择模型；不带 ID 时按提示输入编号
+  trn models            列出模型和缓存路径
+  trn download [ID]     下载并校验模型，不切换选择
+  trn remove [ID]       删除模型缓存
+  trn start [ID]        启动 Gemma 本地服务
+  trn status            查看 Gemma 服务状态
+  trn stop              停止 Gemma 服务
+  trn settings [list]   查看或修改保存的设置
+  trn version           显示程序、路径、模型和后端信息
+  trn update [--check]  从 GitHub 更新程序
+
+选项：
+`)
 		fs.PrintDefaults()
+		fmt.Fprint(fs.Output(), `
+示例：
+  trn -t ja "今天工作完成了"
+  trn --from ja -t zh "お先に失礼します。"
+`)
+	}
+	if len(args) == 0 {
+		fs.SetOutput(os.Stdout)
+		fs.Usage()
+		return nil
 	}
 	if err := fs.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {

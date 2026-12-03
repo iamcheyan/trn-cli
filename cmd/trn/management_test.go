@@ -106,3 +106,16 @@ func TestSubcommandsShareOneNamingStyle(t *testing.T) {
 		t.Error("download accepted a positional and a flag model ID")
 	}
 }
+
+func TestBareInvocationPrintsHelp(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	stdout, stderr := captureTranslation(t, nil)
+	for _, want := range []string{"用法：", "trn model [ID]", "trn settings", "trn update [--check]", "示例："} {
+		if !strings.Contains(stdout, want) {
+			t.Errorf("help is missing %q", want)
+		}
+	}
+	if stderr != "" {
+		t.Errorf("help wrote to stderr: %q", stderr)
+	}
+}

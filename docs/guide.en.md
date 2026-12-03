@@ -4,24 +4,24 @@
 
 `trn` is a command-line tool for translating between Chinese, Japanese and English on your own computer. It ships as a single executable. The default TranslateGemma backend needs no preinstalled Go, Python, llama.cpp or compiler. Its first translation downloads and verifies the runtime and model. Once those are cached, you can translate offline without an API key.
 
-This guide covers v0.3.7, including persistent model selection and NLLB support.
+This guide covers v0.3.8, including persistent model selection and NLLB support.
 
 - [Release version file (`VERSION`)](../VERSION)
-- [Download the published v0.3.7](https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.7)
+- [Download the published v0.3.8](https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.8)
 - [Translation test report (Chinese)](translation-report-0.3.2.md)
 
 ## 1. Install
 
-Download the v0.3.7 archive for your operating system and CPU. To build from source with Go 1.24 or later, run `go build -o trn ./cmd/trn` from the repository root. On Windows, use `-o trn.exe`.
+Download the v0.3.8 archive for your operating system and CPU. To build from source with Go 1.24 or later, run `go build -o trn ./cmd/trn` from the repository root. On Windows, use `-o trn.exe`.
 
 | OS | Architecture | Archive |
 |---|---|---|
-| Linux | x86-64 | `trn-0.3.7-linux-amd64.tar.gz` |
-| Linux | ARM64 | `trn-0.3.7-linux-arm64.tar.gz` |
-| macOS | Intel | `trn-0.3.7-darwin-amd64.tar.gz` |
-| macOS | Apple silicon | `trn-0.3.7-darwin-arm64.tar.gz` |
-| Windows | x86-64 | `trn-0.3.7-windows-amd64.zip` |
-| Windows | ARM64 | `trn-0.3.7-windows-arm64.zip` |
+| Linux | x86-64 | `trn-0.3.8-linux-amd64.tar.gz` |
+| Linux | ARM64 | `trn-0.3.8-linux-arm64.tar.gz` |
+| macOS | Intel | `trn-0.3.8-darwin-amd64.tar.gz` |
+| macOS | Apple silicon | `trn-0.3.8-darwin-arm64.tar.gz` |
+| Windows | x86-64 | `trn-0.3.8-windows-amd64.zip` |
+| Windows | ARM64 | `trn-0.3.8-windows-arm64.zip` |
 
 Extract the archive and run `trn` (`trn.exe` on Windows). Put the executable in a directory on your `PATH` to run it from anywhere. The release includes a matching `.SHA256SUMS` file for each archive. Compare its SHA-256 hash with the output of `sha256sum` on Linux, `shasum -a 256` on macOS, or `Get-FileHash -Algorithm SHA256` in PowerShell, passing the archive filename to the command.
 
@@ -86,7 +86,7 @@ trn status
 trn stop
 ```
 
-Every subcommand omits a leading dash: `trn model`, `trn download`, `trn start`, `trn update`, `trn settings`. The older `trn -model`, `trn -v` and `trn download -model ID` forms still work, but the documentation uses subcommands.
+Running `trn` without arguments prints the full help, including the command list, options and examples. Every subcommand omits a leading dash: `trn model`, `trn download`, `trn start`, `trn update`, `trn settings`. The older `trn -model`, `trn -v` and `trn download -model ID` forms still work, but the documentation uses subcommands.
 
 Without an ID, `trn model` uses the CLI’s standard-input prompt in the terminal: enter the number next to the model you want. The selection is saved only after model preparation succeeds, whether you enter a number or pass an ID. Selecting or downloading a model prepares its files without starting a service. NLLB weights download and verify without the Python dependencies; a missing interpreter is reported when translating. Gemma starts automatically on translation or explicitly via `trn start`. `status` and `stop` manage only the Gemma service; NLLB does not start one.
 
