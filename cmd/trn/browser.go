@@ -159,6 +159,9 @@ func handleBrowserRequest(ctx context.Context, request browserRequest) browserRe
 	source := request.Source
 	if source == "auto" {
 		source = detect(request.Text)
+		if source == "zh" && source == request.Target {
+			return fail(errors.New("无法确认源语言，请在扩展设置中手动选择中文或日语"))
+		}
 	}
 	reply := browserReply{OK: true, Model: key, Text: request.Text}
 	if capabilities {

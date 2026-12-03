@@ -14,6 +14,18 @@ globalThis.Trn = (() => {
     };
   }
 
+  function sourceForText(source, text, languageTag) {
+    if (source !== 'auto') return source;
+    const language = languageTag.toLowerCase().split('-')[0];
+    // Han-only text is shared by Chinese and Japanese. Kana and Latin text
+    // still go through the bridge's detector, including on multilingual pages.
+    if ((language === 'zh' || language === 'ja') &&
+        /\p{Script=Han}/u.test(text) && /^[\p{Script=Han}\p{P}\p{N}\s]+$/u.test(text)) {
+      return language;
+    }
+    return source;
+  }
+
   // Both browsers support promises on these APIs at the minimum versions in build.py.
-  return { api, languages, maxChars, defaults, settings, host: 'com.trn.bridge' };
+  return { api, languages, maxChars, defaults, settings, sourceForText, host: 'com.trn.bridge' };
 })();

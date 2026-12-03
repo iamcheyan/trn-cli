@@ -112,8 +112,8 @@ func translateNLLBContext(ctx context.Context, key, dir, text, source, target st
 	languages := map[string]string{"zh": "zho_Hans", "ja": "jpn_Jpan", "en": "eng_Latn"}
 	src, sok := languages[source]
 	dst, dok := languages[target]
-	if !sok || !dok || src == dst {
-		return "", fmt.Errorf("NLLB requires distinct source and target languages from zh, ja, en")
+	if !sok || !dok {
+		return "", fmt.Errorf("NLLB requires source and target languages from zh, ja, en")
 	}
 	cmd := exec.CommandContext(ctx, nllbPython(), "-c", nllbScript, dir, src, dst, fmt.Sprint(min(runtime.NumCPU(), 8)))
 	cmd.Stdin = strings.NewReader(text)

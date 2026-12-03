@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -60,7 +61,7 @@ func TestCommonPunctuationDoesNotChangeDetectedLanguage(t *testing.T) {
 }
 
 func TestCLIUsesDetectedSourceAndHonorsExplicitSource(t *testing.T) {
-	requests := make(chan completionRequest, 4)
+	requests := make(chan completionRequest, 5)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/health":
@@ -84,6 +85,8 @@ func TestCLIUsesDetectedSourceAndHonorsExplicitSource(t *testing.T) {
 	}
 	t.Setenv("TRN_PORT", addr.Port())
 	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	t.Setenv("TRN_MODEL", "fast")
 	self, err := os.Executable()
 	if err != nil {
 		t.Fatal(err)
@@ -104,6 +107,7 @@ func TestCLIUsesDetectedSourceAndHonorsExplicitSource(t *testing.T) {
 		{"Hello・world!", "en", "zh", nil},
 		{"ｺｰﾋｰ", "ja", "en", nil},
 		{"会議資料", "ja", "zh", []string{"--from", "ja"}},
+		{"Hello", "zh", "zh", []string{"--from", "zh"}},
 	} {
 		t.Run(sample.text, func(t *testing.T) {
 			args := append([]string{"-t", sample.target, "--no-kana"}, sample.args...)
@@ -125,5 +129,12 @@ func TestCLIUsesDetectedSourceAndHonorsExplicitSource(t *testing.T) {
 				t.Fatal("no translation request received")
 			}
 		})
+	}
+}
+
+func TestCLIAmbiguousSourceAsksForExplicitLanguage(t *testing.T) {
+	err := run([]string{"-t", "zh", "会議資料"})
+	if err == nil || !strings.Contains(err.Error(), "--from ja") {
+		t.Fatalf("expected a source language hint, got %v", err)
 	}
 }

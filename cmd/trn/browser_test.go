@@ -214,7 +214,13 @@ func TestBrowserBridgeNLLB(t *testing.T) {
 [ "$1" = -c ] || exit 1
 if [ "$2" = 'import ctranslate2, sentencepiece' ]; then exit 0; fi
 case "$2" in *'ctranslate2.Translator'*) ;; *) exit 2 ;; esac
-[ "$3" = "$EXPECTED_NLLB_DIR" ] && [ "$4" = eng_Latn ] && [ "$5" = zho_Hans ] || exit 3
+[ "$3" = "$EXPECTED_NLLB_DIR" ] && [ "$5" = zho_Hans ] || exit 3
+if [ "$4" = zho_Hans ]; then
+  [ "$(cat)" = Hello ] || exit 3
+  printf '你好'
+  exit 0
+fi
+[ "$4" = eng_Latn ] || exit 3
 case $(cat) in
   Hello) printf '你好' ;;
   Block) : > "$NLLB_READY"; exec sleep 60 ;;
@@ -225,6 +231,9 @@ esac
 		}
 		t.Setenv("TRN_PYTHON", python)
 		t.Setenv("EXPECTED_NLLB_DIR", dir)
+		if err := run([]string{"--from", "zh", "-t", "zh", "Hello"}); err != nil {
+			t.Fatalf("explicit same-language CLI request: %v", err)
+		}
 		if got := handleBrowserRequest(ctx, capabilities); !got.OK || got.Model != key || got.Protocol != 1 {
 			t.Fatalf("capabilities = %+v", got)
 		}
@@ -305,5 +314,16 @@ func TestBrowserFramesRejectMalformedMessages(t *testing.T) {
 	binary.Write(&input, binary.NativeEndian, uint32(browserMessageLimit+1))
 	if _, err := readBrowserMessage(&input); err == nil {
 		t.Fatal("accepted oversized frame")
+	}
+}
+
+func TestBrowserBridgeDoesNotEchoAmbiguousSourceAsTranslation(t *testing.T) {
+	isolateBrowserConfig(t)
+	t.Setenv("TRN_MODEL", "fast")
+	got := handleBrowserRequest(context.Background(), browserRequest{
+		Op: "translate", Text: "会議資料", Source: "auto", Target: "zh", Model: "gemma-4b",
+	})
+	if got.OK || !strings.Contains(got.Error, "手动选择") {
+		t.Fatalf("expected a source language hint, got %+v", got)
 	}
 }

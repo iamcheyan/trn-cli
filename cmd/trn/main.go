@@ -103,9 +103,12 @@ func run(args []string) error {
 	}
 	if *source == "" {
 		*source = detect(text)
-	}
-	if *source == *target {
-		return errors.New("源语言与目标语言相同")
+		if *source == *target {
+			if *source == "zh" {
+				return errors.New("无法确认原文是中文还是日文，请用 --from zh 或 --from ja 指定源语言")
+			}
+			return fmt.Errorf("自动检测的源语言为 %s，与目标语言相同。若检测有误，请用 --from 指定源语言", *source)
+		}
 	}
 	key, err := readSelection(configPath())
 	if err != nil {

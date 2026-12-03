@@ -134,3 +134,16 @@ test('enforces frame, protocol, model, and Unicode length bounds', async () => {
   await natives[0].onMessage.emit({ ok: true, text: 'text', model: 'wrong-model' });
   assert.match(client.sent.at(-1).error, /Invalid translation response/);
 });
+
+test('auto source uses Chinese or Japanese HTML language for Han-only text', () => {
+  const context = vm.createContext({});
+  vm.runInContext(readFileSync(join(__dirname, '../shared.js'), 'utf8'), context);
+  const { sourceForText } = context.Trn;
+  assert.equal(sourceForText('auto', '会議資料。', 'JA-JP'), 'ja');
+  assert.equal(sourceForText('auto', '會議資料', 'zh-Hant'), 'zh');
+  assert.equal(sourceForText('auto', '会議資料', ''), 'auto');
+  assert.equal(sourceForText('auto', '会議資料', 'en'), 'auto');
+  assert.equal(sourceForText('auto', '今日は会議です。', 'zh'), 'auto');
+  assert.equal(sourceForText('auto', 'Hello 世界', 'ja'), 'auto');
+  assert.equal(sourceForText('en', '会議資料', 'ja'), 'en');
+});

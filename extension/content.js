@@ -306,7 +306,7 @@
     }
     const modelNotice = `Local model: ${caps.model}`;
     setNotice(snapshot.limited ? `${modelNotice}. Scroll and click trn for the next view.` : modelNotice);
-    const { source, target, mode } = run.settings;
+    const { target, mode } = run.settings;
     for (const entry of run.entries) {
       refresh();
       if (session !== run) return;
@@ -315,6 +315,8 @@
         renderEntry(entry, 'error', 'This text exceeds the local model’s length limit.');
         continue;
       }
+      const languageTag = entry.block.closest('[lang]')?.getAttribute('lang') ?? '';
+      const source = Trn.sourceForText(run.settings.source, entry.text, languageTag);
       const key = JSON.stringify([caps.protocol, caps.model, source, target, mode, entry.text]);
       const saved = cached(key);
       if (saved) {
