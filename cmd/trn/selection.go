@@ -42,7 +42,7 @@ func readSelection(path string) (string, error) {
 	if err == nil {
 		var cfg selectionConfig
 		if json.Unmarshal(data, &cfg) != nil || !validModel(cfg.Model) {
-			return "", errors.New("trn 配置中的模型无效；请用 trn -model ID 重新选择")
+			return "", errors.New("trn 配置中的模型无效；请运行 trn model 重新选择")
 		}
 		return canonicalModel(cfg.Model), nil
 	} else if !errors.Is(err, os.ErrNotExist) {

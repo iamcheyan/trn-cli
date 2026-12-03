@@ -78,9 +78,9 @@ func run(args []string) error {
   trn <命令> [参数]        见下方命令列表
 
 命令：
-  trn model [ID]        交互管理模型，或直接选择 ID
-  trn settings          交互修改假名、默认目标语言和界面语言
-  trn start [ID]        启动本地翻译服务
+  trn model             用方向键管理、下载、切换和删除模型
+  trn settings          用方向键修改假名、默认目标语言和界面语言
+  trn start             用当前模型启动本地翻译服务
   trn status            查看服务状态和地址
   trn stop              停止本地翻译服务
   trn version           显示程序、路径、模型和后端信息
@@ -98,6 +98,9 @@ func run(args []string) error {
 	if len(args) == 0 {
 		fs.SetOutput(os.Stdout)
 		fs.Usage()
+		if hint := modelSetupHint(currentUILanguage()); hint != "" {
+			fmt.Fprintln(fs.Output(), "\n"+hint)
+		}
 		return nil
 	}
 	if err := fs.Parse(args); err != nil {
@@ -114,7 +117,7 @@ func run(args []string) error {
 		*target = settings.Target
 	}
 	if *target == "" {
-		return errors.New("请指定 -t zh|ja|en，或用 trn settings set target 保存默认目标语言")
+		return errors.New("请指定 -t zh|ja|en，或在 trn settings 中选择默认目标语言")
 	}
 	if !validLang(*target) || (*source != "" && !validLang(*source)) {
 		return errors.New("语言代码仅支持 zh、ja、en")
@@ -154,14 +157,16 @@ func run(args []string) error {
 	}
 	var out string
 	if _, ok := nllbModels[key]; ok {
+		if err := requireModel(key, settings.UILanguage); err != nil {
+			return err
+		}
 		if err = checkNLLBRuntime(); err != nil {
 			return err
 		}
-		path, err := ensureModel(key)
-		if err != nil {
+		if err := verifyModel(key); err != nil {
 			return err
 		}
-		out, err = translateNLLB(key, path, text, *source, *target)
+		out, err = translateNLLB(key, modelPath(key), text, *source, *target)
 		if err != nil {
 			return err
 		}
@@ -220,11 +225,19 @@ func llamaHealthy() bool {
 // running for the selected model. The API is the only endpoint the browser
 // extension uses; llama-server stays on an internal loopback port.
 func startServer(key string) error {
-	if state, err := readRuntime(); err == nil && apiHealthy() {
-		if state.Model == key {
-			fmt.Printf("本地翻译服务已在运行：http://%s\n", net.JoinHostPort(state.Host, strconv.Itoa(state.Port)))
-			return nil
-		}
+	state, stateErr := readRuntime()
+	running := stateErr == nil && apiHealthy()
+	if running && state.Model == key {
+		fmt.Printf("本地翻译服务已在运行：http://%s\n", net.JoinHostPort(state.Host, strconv.Itoa(state.Port)))
+		return nil
+	}
+	if err := requireModel(key, currentUILanguage()); err != nil {
+		return err
+	}
+	if err := verifyModel(key); err != nil {
+		return err
+	}
+	if running {
 		fmt.Printf("切换模型：%s → %s\n", state.Model, key)
 		if err := stopServer(); err != nil {
 			return err
@@ -235,9 +248,6 @@ func startServer(key string) error {
 		if apiHealthy() {
 			return errors.New("旧翻译服务未能停止；请运行 trn stop 后重试")
 		}
-	}
-	if _, err := ensureModel(key); err != nil {
-		return err
 	}
 	executable, err := os.Executable()
 	if err != nil {

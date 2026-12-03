@@ -1,14 +1,11 @@
 package main
 
 import (
-	"bufio"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
-	"strconv"
 	"strings"
 
 	"github.com/gofrs/flock"
@@ -43,6 +40,13 @@ func readSettings(path string) (cliSettings, error) {
 		settings.UILanguage = systemUILanguage()
 	}
 	return settings, nil
+}
+
+func currentUILanguage() string {
+	if settings, err := readSettings(settingsPath()); err == nil {
+		return settings.UILanguage
+	}
+	return systemUILanguage()
 }
 
 func systemUILanguage() string {
@@ -80,40 +84,49 @@ func settingsText(lang, key string) string {
 		"zh": {
 			"title": "trn 设置", "kana": "日语假名注音", "on": "开", "off": "关",
 			"target": "默认目标语言", "none": "未设置", "language": "界面语言",
-			"back": "返回", "prompt": "请选择，回车确认：", "invalid": "无效选择，请重试。",
-			"saved": "设置已保存。", "zh": "中文", "ja": "日本語", "en": "English",
+			"back": "返回", "exit": "退出", "active": "当前选用", "keys": "↑/↓ 移动 · 回车确认 · ← 返回 / q 退出当前菜单",
+			"installUpdate": "安装更新",
+			"firstModel":    "还没有下载模型。请运行 trn model，选择一个模型下载并使用。",
+			"selectModel":   "当前模型尚未下载。请运行 trn model，下载或选用一个已下载的模型。",
+			"saved":         "设置已保存。", "zh": "中文", "ja": "日本語", "en": "English",
 			"models": "模型管理", "current": "当前模型：", "running": "运行中", "missing": "未下载",
 			"cached": "已下载（使用前校验）", "missingPython": "已下载（缺 Python 依赖）",
 			"chooseModel": "选择模型编号，q 退出：", "modelUse": "设为当前模型（验证文件）",
 			"modelDownloadSelect": "下载并设为当前模型", "modelDownloadOnly": "仅下载，不切换",
-			"modelRedownload": "重新下载", "modelDelete": "删除模型", "confirmRedownload": "删除当前缓存并重新下载？[y/N] ",
-			"confirmDelete": "确定删除此模型缓存？[y/N] ", "operationFailed": "操作失败：", "deleteFailed": "删除失败：",
+			"modelRedownload": "检查并修复缓存", "modelDelete": "删除模型",
+			"confirmDelete": "确定删除此模型缓存？", "operationFailed": "操作失败：", "deleteFailed": "删除失败：",
 			"selected": "当前模型：", "prepared": "模型已准备：", "deleted": "模型缓存已删除。", "modelInvalid": "无效选择，请重试。", "modelDetail": "当前：", "state": "状态：", "select": "选择：",
 		},
 		"ja": {
 			"title": "trn 設定", "kana": "日本語の読み仮名", "on": "オン", "off": "オフ",
 			"target": "既定の翻訳先", "none": "未設定", "language": "表示言語",
-			"back": "戻る", "prompt": "番号を選んで Enter：", "invalid": "選択が正しくありません。もう一度入力してください。",
-			"saved": "設定を保存しました。", "zh": "中文", "ja": "日本語", "en": "English",
+			"back": "戻る", "exit": "終了", "active": "選択中", "keys": "↑/↓ 移動 · Enter 決定 · ←/q メニューを閉じる",
+			"installUpdate": "更新をインストール",
+			"firstModel":    "モデルがありません。trn model でダウンロードして使用するモデルを選んでください。",
+			"selectModel":   "選択中のモデルが未ダウンロードです。trn model でダウンロードするか、取得済みのモデルを選んでください。",
+			"saved":         "設定を保存しました。", "zh": "中文", "ja": "日本語", "en": "English",
 			"models": "モデル管理", "current": "現在のモデル：", "running": "実行中", "missing": "未ダウンロード",
 			"cached": "ダウンロード済み（使用時に検証）", "missingPython": "ダウンロード済み（Python 依存関係なし）",
 			"chooseModel": "番号を選択、q で終了：", "modelUse": "現在のモデルに設定（検証）",
 			"modelDownloadSelect": "ダウンロードして選択", "modelDownloadOnly": "選択せずにダウンロード",
-			"modelRedownload": "再ダウンロード", "modelDelete": "モデルを削除", "confirmRedownload": "キャッシュを削除して再ダウンロードしますか？ [y/N] ",
-			"confirmDelete": "このモデルのキャッシュを削除しますか？ [y/N] ", "operationFailed": "操作に失敗しました：", "deleteFailed": "削除に失敗しました：",
+			"modelRedownload": "キャッシュを検証して修復", "modelDelete": "モデルを削除",
+			"confirmDelete": "このモデルのキャッシュを削除しますか？", "operationFailed": "操作に失敗しました：", "deleteFailed": "削除に失敗しました：",
 			"selected": "現在のモデル：", "prepared": "モデルを準備しました：", "deleted": "モデルキャッシュを削除しました。", "modelInvalid": "選択が正しくありません。もう一度入力してください。", "modelDetail": "現在：", "state": "状態：", "select": "選択：",
 		},
 		"en": {
 			"title": "trn settings", "kana": "Japanese kana readings", "on": "On", "off": "Off",
 			"target": "Default target language", "none": "Not set", "language": "Interface language",
-			"back": "Back", "prompt": "Choose and press Enter: ", "invalid": "Invalid choice. Try again.",
-			"saved": "Settings saved.", "zh": "中文", "ja": "日本語", "en": "English",
+			"back": "Back", "exit": "Exit", "active": "Selected", "keys": "↑/↓ Move · Enter Confirm · ←/q Close menu",
+			"installUpdate": "Install update",
+			"firstModel":    "No model is downloaded. Run trn model to choose a model and download it.",
+			"selectModel":   "The selected model is missing. Run trn model to download it or choose a downloaded model.",
+			"saved":         "Settings saved.", "zh": "中文", "ja": "日本語", "en": "English",
 			"models": "Model manager", "current": "Current model: ", "running": "Running", "missing": "Not downloaded",
 			"cached": "Downloaded (verify before use)", "missingPython": "Downloaded (Python dependencies missing)",
 			"chooseModel": "Choose a model number, or q to quit: ", "modelUse": "Use this model (verify files)",
 			"modelDownloadSelect": "Download and use", "modelDownloadOnly": "Download without switching",
-			"modelRedownload": "Redownload", "modelDelete": "Delete model", "confirmRedownload": "Delete cache and download again? [y/N] ",
-			"confirmDelete": "Delete this model cache? [y/N] ", "operationFailed": "Operation failed: ", "deleteFailed": "Delete failed: ",
+			"modelRedownload": "Check and repair cache", "modelDelete": "Delete model",
+			"confirmDelete": "Delete this model cache?", "operationFailed": "Operation failed: ", "deleteFailed": "Delete failed: ",
 			"selected": "Current model: ", "prepared": "Model prepared: ", "deleted": "Model cache deleted.", "modelInvalid": "Invalid choice. Try again.", "modelDetail": "Current: ", "state": "Status: ", "select": "Choice: ",
 		},
 	}
@@ -127,13 +140,13 @@ func runSettings(args []string) error {
 	if len(args) != 0 {
 		return errors.New("用法：trn settings")
 	}
-	if !fileIsTerminal(os.Stdin) {
-		return errors.New("trn settings 需要交互式终端；请直接运行 trn settings")
-	}
-	return settingsMenu(bufio.NewReader(os.Stdin), os.Stdout, settingsPath())
+	return terminalMenu("settings", func(pick menuPicker) error {
+		return settingsMenu(pick, settingsPath())
+	})
 }
 
-func settingsMenu(input *bufio.Reader, output io.Writer, path string) error {
+func settingsMenu(pick menuPicker, path string) error {
+	selected := 0
 	for {
 		settings, err := readSettings(path)
 		if err != nil {
@@ -146,76 +159,56 @@ func settingsMenu(input *bufio.Reader, output io.Writer, path string) error {
 		}
 		target := settings.Target
 		if target == "" {
-			target = settingsText(lang, "none")
+			target = "none"
 		}
-		fmt.Fprintf(output, "\n%s\n1. %s: %s\n2. %s: %s\n3. %s: %s\n0. %s\n%s",
-			settingsText(lang, "title"), settingsText(lang, "kana"), kana,
-			settingsText(lang, "target"), target, settingsText(lang, "language"),
-			settingsText(lang, lang), settingsText(lang, "back"), settingsText(lang, "prompt"))
-		choice, err := input.ReadString('\n')
-		if err != nil && !errors.Is(err, io.EOF) {
+		choices := []string{
+			settingsText(lang, "kana") + " · " + kana,
+			settingsText(lang, "target") + " · " + settingsText(lang, target),
+			settingsText(lang, "language") + " · " + settingsText(lang, lang),
+			settingsText(lang, "exit"),
+		}
+		choice, err := pick(settingsText(lang, "title"), lang, choices, selected)
+		if err != nil || choice < 0 || choice == 3 {
 			return err
 		}
-		switch strings.TrimSpace(choice) {
-		case "0":
-			return nil
-		case "1":
-			value := "off"
-			if !settings.Kana {
-				value = "on"
+		selected = choice
+		switch choice {
+		case 0:
+			value := "on"
+			if settings.Kana {
+				value = "off"
 			}
-			if err := setCLISetting(path, "kana", value); err != nil {
-				return err
-			}
-			fmt.Fprintln(output, settingsText(lang, "saved"))
-		case "2":
-			if err := chooseSetting(input, output, path, "target", []string{"zh", "ja", "en", "none"}, lang); err != nil {
-				return err
-			}
-		case "3":
-			if err := chooseSetting(input, output, path, "ui-language", []string{"zh", "ja", "en"}, lang); err != nil {
-				return err
-			}
-		case "":
-			if errors.Is(err, io.EOF) {
-				return nil
-			}
-			fmt.Fprintln(output, settingsText(lang, "invalid"))
-		default:
-			fmt.Fprintln(output, settingsText(lang, "invalid"))
+			err = setCLISetting(path, "kana", value)
+		case 1:
+			err = chooseSetting(pick, path, "target", []string{"zh", "ja", "en", "none"}, target, lang)
+		case 2:
+			err = chooseSetting(pick, path, "ui-language", []string{"zh", "ja", "en"}, lang, lang)
+		}
+		if err != nil {
+			return err
 		}
 	}
 }
 
-func chooseSetting(input *bufio.Reader, output io.Writer, path, setting string, values []string, lang string) error {
-	fmt.Fprintln(output)
+func chooseSetting(pick menuPicker, path, setting string, values []string, current, lang string) error {
+	title := "target"
+	if setting == "ui-language" {
+		title = "language"
+	}
+	choices := make([]string, 0, len(values)+1)
+	selected := 0
 	for i, value := range values {
-		label := value
-		if value == "none" {
-			label = settingsText(lang, "none")
-		} else if setting == "ui-language" {
-			label = settingsText(lang, value)
+		choices = append(choices, settingsText(lang, value))
+		if value == current {
+			selected = i
 		}
-		fmt.Fprintf(output, "%d. %s\n", i+1, label)
 	}
-	fmt.Fprintf(output, "0. %s\n%s", settingsText(lang, "back"), settingsText(lang, "prompt"))
-	choice, err := input.ReadString('\n')
-	if err != nil && !errors.Is(err, io.EOF) {
+	choices = append(choices, settingsText(lang, "back"))
+	index, err := pick(settingsText(lang, title), lang, choices, selected)
+	if err != nil || index < 0 || index == len(values) {
 		return err
 	}
-	index, parseErr := strconv.Atoi(strings.TrimSpace(choice))
-	if parseErr != nil || index < 0 || index > len(values) {
-		fmt.Fprintln(output, settingsText(lang, "invalid"))
-		return nil
-	}
-	if index == 0 {
-		return nil
-	}
-	if err := setCLISetting(path, setting, values[index-1]); err != nil {
-		return err
-	}
-	fmt.Fprintln(output, settingsText(lang, "saved"))
-	return nil
+	return setCLISetting(path, setting, values[index])
 }
 
 func setCLISetting(path, name, value string) error {

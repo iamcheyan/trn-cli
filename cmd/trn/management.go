@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"errors"
 	"fmt"
 	"net"
@@ -74,6 +73,23 @@ func ensureModel(key string) (string, error) {
 	return path, downloadVerified(url, path, m.size, m.hash)
 }
 
+func verifyModel(key string) error {
+	path := modelPath(key)
+	if model, ok := nllbModels[key]; ok {
+		for name, file := range model.files {
+			if !fileMatches(filepath.Join(path, name), file.size, file.sha256) {
+				return fmt.Errorf("%s: %s failed verification", key, name)
+			}
+		}
+		return nil
+	}
+	model, ok := models[key]
+	if !ok || !fileMatches(path, model.size, model.hash) {
+		return fmt.Errorf("%s: model file failed verification", key)
+	}
+	return nil
+}
+
 // prepareModel downloads and verifies model files. NLLB's Python dependencies
 // are checked when translating, so a missing interpreter does not block a
 // download that may take a long time to complete.
@@ -99,40 +115,22 @@ func modelRuntimeHint(key string) string {
 }
 
 func runModelSelection(args []string) error {
-	if len(args) > 1 || (len(args) == 1 && !validModel(args[0])) {
-		return errors.New("用法：trn model [ID]")
+	if len(args) != 0 {
+		return errors.New("用法：trn model（用方向键选择模型和操作）")
 	}
-	if len(args) == 0 {
-		if !fileIsTerminal(os.Stdin) {
-			return errors.New("trn model 不带 ID 时需要交互式终端")
-		}
-		return interactiveModelMenu(bufio.NewReader(os.Stdin), os.Stdout)
-	}
-	key := canonicalModel(args[0])
-	if err := switchModel(configPath(), key, prepareModel); err != nil {
-		return err
-	}
-	fmt.Printf("当前模型：%s (%s)\n", key, modelName(key))
-	if hint := modelRuntimeHint(key); hint != "" {
-		fmt.Fprintln(os.Stderr, hint)
-	}
-	return nil
+	return terminalMenu("model", func(pick menuPicker) error {
+		return interactiveModelMenu(pick)
+	})
 }
 
 func runManagement(command string, args []string) error {
 	if command == "start" {
-		if len(args) > 1 {
-			return errors.New("用法：trn start [ID]")
+		if len(args) != 0 {
+			return errors.New("用法：trn start；请通过 trn model 切换模型")
 		}
 		key, err := readSelection(configPath())
 		if err != nil {
 			return err
-		}
-		if len(args) == 1 {
-			key = canonicalModel(args[0])
-		}
-		if !validModel(key) {
-			return errors.New("无效模型 ID；请运行 trn model")
 		}
 		return startServer(key)
 	}
@@ -204,19 +202,6 @@ func removeModel(key string) error {
 		}
 	} else if err := removeModelFile(path); err != nil {
 		return err
-	}
-	if selected, err := readSelection(configPath()); err == nil && selected == key {
-		fallback := "gemma-4b"
-		for _, candidate := range modelKeys {
-			if candidate != key && modelCacheReady(candidate) {
-				fallback = candidate
-				break
-			}
-		}
-		if err := writeSelection(configPath(), fallback); err != nil {
-			return err
-		}
-		fmt.Printf("当前模型已改为：%s\n", fallback)
 	}
 	if selected, err := readSelection(configPath()); err == nil && selected == key {
 		fallback := "gemma-4b"

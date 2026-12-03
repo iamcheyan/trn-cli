@@ -1,6 +1,6 @@
 # trn-cli — 离线中英日翻译
 
-`trn` 是一个面向终端的本地翻译工具，支持中文、日语和英语互译。当前主线使用 Go 构建的单文件程序：下载后即可运行；TranslateGemma 首次翻译时自动获取推理运行时和模型，并校验文件大小与 SHA-256。准备完成后，翻译在本机运行，不需要 API Key，也不需要联网。
+`trn` 是一个面向终端的本地翻译工具，支持中文、日语和英语互译。当前主线使用 Go 构建的单文件程序：下载后即可运行；首次运行会提示通过 `trn model` 下载并校验模型。准备完成后，翻译在本机运行，不需要 API Key，也不需要联网。
 
 **已发布版本 `v0.3.9`** 提供 Linux、macOS、Windows 的 amd64 和 arm64 安装包。同一发布页提供 Chrome、Edge 和 Firefox 的 Linux x86-64 扩展开发包；扩展通过 `trn start` 的本地 HTTP 服务（默认 `http://127.0.0.1:47831`）翻译，无需原生桥。
 
@@ -11,7 +11,7 @@
 ## 快速开始
 
 1. 从 [v0.3.9 发布页](https://github.com/iamcheyan/trn-cli/releases/tag/v0.3.9) 下载与你的系统、处理器架构对应的压缩包，解压后将 `trn`（Windows 上为 `trn.exe`）所在的目录加入 `PATH`。
-2. 第一次执行翻译时保持联网。程序会自动下载约 13–25 MB 的 CPU 推理运行时和默认的 TranslateGemma 4B Q4_K_M 模型（约 2.49 GB），然后校验并启动。模型只下载一次。
+2. 联网运行 `trn model`，用 ↑/↓ 选中模型，按回车，再选“下载并设为当前模型”。TranslateGemma 4B 约 2.49 GB，另需约 13–25 MB 的 CPU 推理运行时。
 3. 后续可以断网使用：
 
 ```sh
@@ -27,24 +27,22 @@ cat article.txt | trn -t ja
 
 ```sh
 trn update --check  # 只检查有没有新版
-trn update          # 从 GitHub 下载、校验并替换当前程序
+trn update          # 在终端用方向键选择是否安装新版
 ```
 
 `trn update` 从 `0.3.3-go` 开始提供。更早的版本需先手动下载并解压一次。更新需要联网和安装目录的写权限；不会自动提权，也不会改动模型缓存。详见[更新说明](docs/guide.zh-CN.md#更新程序)。
 
 ## CLI 设置
 
-运行 `trn settings` 打开交互设置，可切换假名注音、默认目标语言和界面语言。界面语言默认按系统语言选择，支持中文、日语和英语。假名开启时，中译日在译文上注音，日译中显示带注音的日语原文和中文译文。详见[设置说明](docs/guide.zh-CN.md#保存-cli-设置)。
+运行 `trn settings`，用 ↑/↓ 移动、回车确认，可切换假名注音、默认目标语言和界面语言。界面语言默认按系统语言选择，支持中文、日语和英语。假名开启时，中译日在译文上注音，日译中显示带注音的日语原文和中文译文。详见[设置说明](docs/guide.zh-CN.md#保存-cli-设置)。
 
 ## 模型管理
 
-直接运行 `trn model` 打开交互式模型管理器。列表显示当前模型、运行状态、下载状态及 NLLB 依赖状态。选择模型后，可设为当前模型、下载、重新下载或删除；模型文件会在选择或使用前校验。也可用 `trn model gemma-12b` 直接准备并切换模型。
+直接运行 `trn model`。列表显示下载、当前选用、服务运行和 NLLB 依赖状态。用 ↑/↓ 移动、回车确认，选中模型后可下载、选用、修复缓存或删除。删除需要再次确认。模型文件会在选择或使用前校验。
 
 ```sh
 trn model
-trn model gemma-12b
 trn start                    # 启动当前 Gemma 的 HTTP 服务
-trn start gemma-4b           # 启动指定 Gemma
 trn stop
 trn status
 trn version

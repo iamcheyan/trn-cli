@@ -126,7 +126,7 @@ func TestDownloadAndReplaceUpdate(t *testing.T) {
 				current = "0.3.11-go"
 			}
 			var out bytes.Buffer
-			u := updater{srv.Client(), srv.URL + "/releases", srv.URL + "/download/", platform, arch, &out}
+			u := updater{client: srv.Client(), listURL: srv.URL + "/releases", downloadURL: srv.URL + "/download/", platform: platform, arch: arch, out: &out}
 			err = u.run(current, scenario == "check", func() (string, error) { return installPath, nil })
 			fail := scenario == "bad-checksum" || scenario == "missing-asset" || scenario == "unexpected-entry"
 			if (err != nil) != fail {

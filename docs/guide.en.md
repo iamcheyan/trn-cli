@@ -2,7 +2,7 @@
 
 [简体中文](guide.zh-CN.md) · **English** · [日本語](guide.ja.md)
 
-`trn` is a command-line tool for translating between Chinese, Japanese and English on your own computer. It ships as a single executable. The default TranslateGemma backend needs no preinstalled Go, Python, llama.cpp or compiler. Its first translation downloads and verifies the runtime and model. Once those are cached, you can translate offline without an API key.
+`trn` is a command-line tool for translating between Chinese, Japanese and English on your own computer. It ships as a single executable. The default TranslateGemma backend needs no preinstalled Go, Python, llama.cpp or compiler. Use `trn model` to download and verify a model before translating. Once those are cached, you can translate offline without an API key.
 
 This guide covers v0.3.9, including persistent model selection and NLLB support.
 
@@ -40,7 +40,7 @@ Run the update command while online with write access to the installation direct
 
 ## 2. First run and model setup
 
-Run a translation while connected to the internet:
+While online, run `trn model`. Use ↑/↓ to pick a model, press Enter, then choose “Download and use.” After preparation, run a translation:
 
 ```sh
 trn -t ja "今天工作完成了"
@@ -65,19 +65,17 @@ cat article.txt | trn --from zh -t en
 
 # Interactively manage model status, download, selection and deletion
 trn model
-trn model gemma-12b
 
 # Show local program and model information
 trn version
 
 # Start the selected Gemma model or an explicit Gemma model
 trn start
-trn start gemma-4b
 trn status
 trn stop
 ```
 
-Running `trn` without arguments prints the full help. Model management is centralized in the interactive `trn model` menu, which shows the selected model, running state, cache status and NLLB runtime dependencies. Select a model to download and switch, download without switching, redownload or delete it. Downloads are size and SHA-256 verified, and selection is saved only after successful preparation. NLLB weights can be downloaded without Python dependencies; missing dependencies are reported when translating. `trn models`, `trn download` and `trn remove` have been removed. Gemma starts automatically for translation or via `trn start`; `trn status` and `trn stop` manage the service.
+Running `trn` without arguments prints the full help. Model management is centralized in the interactive `trn model` menu, which shows the selected model, running state, cache status and NLLB runtime dependencies. Select a model to download and switch, download without switching, repair the cache or delete it. Use ↑/↓ and Enter for every choice. Downloads are size and SHA-256 verified, and selection is saved only after successful preparation. NLLB weights can be downloaded without Python dependencies; missing dependencies are reported when translating. `trn models`, `trn download` and `trn remove` have been removed. Gemma starts automatically for translation or via `trn start`; `trn status` and `trn stop` manage the service.
 
 ### Translation options
 
@@ -124,7 +122,7 @@ $env:TRN_PYTHON = "$env:USERPROFILE\.venvs\trn-nllb\Scripts\python.exe"
 & $env:TRN_PYTHON -m pip install ctranslate2==4.9.1 sentencepiece==0.2.1
 ```
 
-Run `trn model nllb-600m` (or `trn model nllb-1.3b`) while online to prepare and select it. Then run a translation as usual, without `trn start`.
+Run `trn model` while online, then select `nllb-600m` or `nllb-1.3b` to download and use it. Then run a translation as usual, without `trn start`.
 
 ## 5. Prepare for offline use
 
@@ -152,9 +150,9 @@ By default, `trn` uses character-based rules. Kana letters (including half-width
 ## 8. Troubleshooting
 
 - **The first translation is taking a long time.** The default model requires a download of about 2.49 GB before loading into memory. Check network access, free disk space and the local service log if startup fails.
-- **The download failed.** Check access to GitHub and Hugging Face, then choose redownload in the `trn model` menu. If a corporate proxy causes certificate errors, install the trusted CA certificate provided by your organization and keep certificate checks enabled.
+- **The download failed.** Check access to GitHub and Hugging Face, then retry the download or repair the cache in `trn model`. If a corporate proxy causes certificate errors, install the trusted CA certificate provided by your organization and keep certificate checks enabled.
 - **The local service is unresponsive or the port is in use.** Run `trn status`, then try `trn stop` and retry the translation. If you change `TRN_PORT`, use the same value for all commands.
-- **The machine is running out of memory.** Stop the Gemma service and switch to `gemma-4b` using `trn model gemma-4b`.
+- **The machine is running out of memory.** Stop the Gemma service and switch to `gemma-4b` from the `trn model` menu.
 - **The output is in the wrong language.** Set `--from` and `-t` explicitly. The bug that could return English with a Chinese target in `0.3.1-go` was fixed in `0.3.2-go`. Try `trn --from ja -t zh "お先に失礼します。"` to check.
 - **The language is right but the meaning is off.** Compare the translation with the source, especially tone, dates, amounts, negation and conditions.
 

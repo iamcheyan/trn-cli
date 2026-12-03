@@ -1,70 +1,52 @@
 package main
 
 import (
-	"bufio"
 	"errors"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
-	"strconv"
-	"strings"
 )
 
-func modelFiles(key string) map[string]struct {
-	size   int64
-	sha256 string
-} {
+func modelCacheReady(key string) bool {
+	path := modelPath(key)
 	if model, ok := nllbModels[key]; ok {
-		return model.files
+		for name, file := range model.files {
+			if !modelFilePresent(filepath.Join(path, name), file.size) {
+				return false
+			}
+		}
+		return len(model.files) > 0
 	}
 	model, ok := models[key]
-	if !ok {
+	return ok && modelFilePresent(path, model.size)
+}
+
+func modelFilePresent(path string, size int64) bool {
+	info, err := os.Stat(path)
+	return err == nil && info.Mode().IsRegular() && info.Size() == size
+}
+
+func modelSetupHint(lang string) string {
+	for _, key := range modelKeys {
+		if modelCacheReady(key) {
+			return ""
+		}
+	}
+	return settingsText(lang, "firstModel")
+}
+
+func requireModel(key, lang string) error {
+	if modelCacheReady(key) {
 		return nil
 	}
-	return map[string]struct {
-		size   int64
-		sha256 string
-	}{model.file: {size: model.size, sha256: model.hash}}
+	if hint := modelSetupHint(lang); hint != "" {
+		return errors.New(hint)
+	}
+	return fmt.Errorf("%s: %s", key, settingsText(lang, "selectModel"))
 }
 
-func modelCacheReady(key string) bool {
-	root := modelPath(key)
-	if _, nllb := nllbModels[key]; !nllb {
-		root = filepath.Dir(root)
-	}
-	files := modelFiles(key)
-	if len(files) == 0 {
-		return false
-	}
-	for name, expected := range files {
-		info, err := os.Stat(filepath.Join(root, name))
-		if err != nil || info.Size() != expected.size {
-			return false
-		}
-	}
-	return true
-}
-
-func modelRunning(key string) bool {
-	state, err := readRuntime()
-	return err == nil && state.Model == key && apiHealthy()
-}
-
-func modelStatus(key, lang string) string {
-	if modelRunning(key) {
-		return settingsText(lang, "running")
-	}
-	if !modelCacheReady(key) {
-		return settingsText(lang, "missing")
-	}
-	if _, nllb := nllbModels[key]; nllb && checkNLLBRuntime() != nil {
-		return settingsText(lang, "missingPython")
-	}
-	return settingsText(lang, "cached")
-}
-
-func interactiveModelMenu(input *bufio.Reader, output io.Writer) error {
+func interactiveModelMenu(pick menuPicker) error {
+	selected := 0
 	for {
 		current, err := readSelection(configPath())
 		if err != nil {
@@ -75,121 +57,93 @@ func interactiveModelMenu(input *bufio.Reader, output io.Writer) error {
 			return err
 		}
 		lang := settings.UILanguage
-		fmt.Fprintf(output, "\n%s\n%s%s\n", settingsText(lang, "models"), settingsText(lang, "current"), current)
-		for i, key := range modelKeys {
-			marker := " "
-			if key == current {
-				marker = "*"
-			}
-			fmt.Fprintf(output, "%s %d. %-12s %-36s [%s]\n", marker, i+1, key, modelName(key), modelStatus(key, lang))
+		running := ""
+		if state, err := readRuntime(); err == nil && apiHealthy() {
+			running = state.Model
 		}
-		fmt.Fprint(output, settingsText(lang, "chooseModel"))
-		line, err := input.ReadString('\n')
-		if err != nil && !errors.Is(err, io.EOF) {
+		choices := make([]string, 0, len(modelKeys)+1)
+		for _, key := range modelKeys {
+			status := settingsText(lang, "missing")
+			if modelCacheReady(key) {
+				status = settingsText(lang, "cached")
+				if _, nllb := nllbModels[key]; nllb && checkNLLBRuntime() != nil {
+					status = settingsText(lang, "missingPython")
+				}
+				if key == current {
+					status += " · " + settingsText(lang, "active")
+				}
+			}
+			if key == running {
+				status += " · " + settingsText(lang, "running")
+			}
+			choices = append(choices, fmt.Sprintf("%s · %s [%s]", key, modelName(key), status))
+		}
+		choices = append(choices, settingsText(lang, "exit"))
+		title := settingsText(lang, "models")
+		if hint := modelSetupHint(lang); hint != "" {
+			title += "\r\n" + hint
+		}
+		index, err := pick(title, lang, choices, selected)
+		if err != nil || index < 0 || index == len(modelKeys) {
 			return err
 		}
-		choice := strings.TrimSpace(line)
-		if choice == "q" || choice == "Q" || (choice == "" && errors.Is(err, io.EOF)) {
-			return nil
-		}
-		index, parseErr := strconv.Atoi(choice)
-		if parseErr != nil || index < 1 || index > len(modelKeys) {
-			fmt.Fprintln(output, settingsText(lang, "modelInvalid"))
-			if errors.Is(err, io.EOF) {
-				return nil
-			}
-			continue
-		}
-		if err := modelActionMenu(input, output, modelKeys[index-1]); err != nil {
+		selected = index
+		if err := modelActionMenu(pick, modelKeys[index], lang); err != nil {
 			return err
-		}
-		if errors.Is(err, io.EOF) {
-			return nil
 		}
 	}
 }
 
-func modelActionMenu(input *bufio.Reader, output io.Writer, key string) error {
-	for {
-		current, err := readSelection(configPath())
-		if err != nil {
+func modelActionMenu(pick menuPicker, key, lang string) error {
+	title := key + " — " + modelName(key)
+	ready := modelCacheReady(key)
+	actions := []string{"modelDownloadSelect", "modelDownloadOnly"}
+	if ready {
+		actions = []string{"modelUse", "modelDelete", "modelRedownload"}
+	}
+	choices := make([]string, 0, len(actions)+1)
+	for _, action := range actions {
+		choices = append(choices, settingsText(lang, action))
+	}
+	choices = append(choices, settingsText(lang, "back"))
+	choice, err := pick(title, lang, choices, 0)
+	if err != nil || choice < 0 || choice == len(actions) {
+		return err
+	}
+	if ready && choice == 1 {
+		choice, err := pick(settingsText(lang, "confirmDelete"), lang, []string{settingsText(lang, "back"), settingsText(lang, "modelDelete")}, 0)
+		if err != nil || choice != 1 {
 			return err
 		}
-		settings, err := readSettings(settingsPath())
-		if err != nil {
-			return err
+		if err := removeModel(key); err != nil {
+			return modelNotice(pick, lang, settingsText(lang, "operationFailed")+err.Error())
 		}
-		lang := settings.UILanguage
-		ready := modelCacheReady(key)
-		fmt.Fprintf(output, "\n%s — %s\n%s%s\n%s%s\n", key, modelName(key),
-			settingsText(lang, "modelDetail"), current, settingsText(lang, "state"), modelStatus(key, lang))
-		if ready {
-			fmt.Fprintf(output, "1. %s\n2. %s\n3. %s\n0. %s\n%s", settingsText(lang, "modelUse"),
-				settingsText(lang, "modelRedownload"), settingsText(lang, "modelDelete"), settingsText(lang, "back"), settingsText(lang, "select"))
-		} else {
-			fmt.Fprintf(output, "1. %s\n2. %s\n0. %s\n%s", settingsText(lang, "modelDownloadSelect"),
-				settingsText(lang, "modelDownloadOnly"), settingsText(lang, "back"), settingsText(lang, "select"))
-		}
-		line, readErr := input.ReadString('\n')
-		if readErr != nil && !errors.Is(readErr, io.EOF) {
-			return readErr
-		}
-		switch strings.TrimSpace(line) {
-		case "0", "q", "Q":
-			return nil
-		case "1":
-			err = switchModel(configPath(), key, prepareModel)
-			if err != nil {
-				fmt.Fprintf(output, "%s%v\n", settingsText(lang, "operationFailed"), err)
-			} else {
-				fmt.Fprintf(output, "%s%s\n", settingsText(lang, "selected"), key)
-				if hint := modelRuntimeHint(key); hint != "" {
-					fmt.Fprintln(output, hint)
-				}
+		return nil
+	}
+	prep := prepareModel
+	if ready {
+		prep = func(key string) error {
+			if err := requireModel(key, lang); err != nil {
+				return err
 			}
-		case "2":
-			if ready {
-				if !confirmAction(input, output, settingsText(lang, "confirmRedownload")) {
-					continue
-				}
-				if err = removeModel(key); err == nil {
-					err = switchModel(configPath(), key, prepareModel)
-				}
-			} else {
-				err = prepareModel(key)
-			}
-			if err != nil {
-				fmt.Fprintf(output, "%s%v\n", settingsText(lang, "operationFailed"), err)
-			} else {
-				fmt.Fprintf(output, "%s%s\n", settingsText(lang, "prepared"), key)
-				if hint := modelRuntimeHint(key); hint != "" {
-					fmt.Fprintln(output, hint)
-				}
-			}
-		case "3":
-			if !ready {
-				fmt.Fprintln(output, settingsText(lang, "modelInvalid"))
-				continue
-			}
-			if !confirmAction(input, output, settingsText(lang, "confirmDelete")) {
-				continue
-			}
-			if err := removeModel(key); err != nil {
-				fmt.Fprintf(output, "%s%v\n", settingsText(lang, "deleteFailed"), err)
-			} else {
-				fmt.Fprintln(output, settingsText(lang, "deleted"))
-			}
-		default:
-			fmt.Fprintln(output, settingsText(lang, "modelInvalid"))
-		}
-		if errors.Is(readErr, io.EOF) {
-			return nil
+			return verifyModel(key)
 		}
 	}
+	if choice == 0 {
+		err = switchModel(configPath(), key, prep)
+	} else {
+		err = prepareModel(key)
+	}
+	if err != nil {
+		return modelNotice(pick, lang, settingsText(lang, "operationFailed")+err.Error())
+	}
+	if hint := modelRuntimeHint(key); hint != "" {
+		return modelNotice(pick, lang, hint)
+	}
+	return nil
 }
 
-func confirmAction(input *bufio.Reader, output io.Writer, prompt string) bool {
-	fmt.Fprint(output, prompt)
-	line, err := input.ReadString('\n')
-	return err == nil && (strings.EqualFold(strings.TrimSpace(line), "y") || strings.EqualFold(strings.TrimSpace(line), "yes"))
+func modelNotice(pick menuPicker, lang, message string) error {
+	_, err := pick(message, lang, []string{settingsText(lang, "back")}, 0)
+	return err
 }

@@ -10,6 +10,16 @@ import (
 	"testing"
 )
 
+func testPicker(keys string, output *strings.Builder) menuPicker {
+	input := bufio.NewReader(strings.NewReader(keys))
+	return func(title, lang string, choices []string, selected int) (int, error) {
+		return pickMenu(input, output, title, lang, choices, selected)
+	}
+}
+
+const down = "\x1b[B"
+const up = "\x1b[A"
+
 // stageNLLBFixture replaces the NLLB artifact list with small local files so
 // preparation can be tested without downloading the real weights.
 func stageNLLBFixture(t *testing.T, key string) string {
@@ -54,7 +64,7 @@ func TestNLLBPreparationDoesNotRequirePython(t *testing.T) {
 		t.Fatalf("prepareModel blocked by the missing interpreter: %v", err)
 	}
 	var menu strings.Builder
-	if err := interactiveModelMenu(bufio.NewReader(strings.NewReader("3\n1\nq\n")), &menu); err != nil {
+	if err := interactiveModelMenu(testPicker(down+down+"\r\r\rq", &menu)); err != nil {
 		t.Fatalf("interactive model selection failed: %v", err)
 	}
 	if key, err := readSelection(configPath()); err != nil || key != "nllb-600m" {
@@ -81,10 +91,7 @@ func TestRemovedModelCommandsAndNewModelMenu(t *testing.T) {
 	stageNLLBFixture(t, "nllb-600m")
 	t.Setenv("TRN_PYTHON", filepath.Join(t.TempDir(), "no-python-here"))
 
-	if err := run([]string{"model", "nllb-600m"}); err != nil {
-		t.Fatalf("direct model selection = %v", err)
-	}
-	for _, args := range [][]string{{"download"}, {"download", "nllb-600m"}, {"models"}, {"remove"}, {"-model", "nllb-600m"}, {"--model", "nllb-600m"}, {"-v"}} {
+	for _, args := range [][]string{{"model", "nllb-600m"}, {"start", "gemma-4b"}, {"download"}, {"download", "nllb-600m"}, {"models"}, {"remove"}, {"-model", "nllb-600m"}, {"--model", "nllb-600m"}, {"-v"}} {
 		if err := run(args); err == nil {
 			t.Errorf("removed command run(%q) succeeded", args)
 		}
@@ -102,11 +109,10 @@ func TestInteractiveModelMenuShowsStateAndOffersActions(t *testing.T) {
 	dir := stageNLLBFixture(t, "nllb-600m")
 	t.Setenv("TRN_PYTHON", filepath.Join(t.TempDir(), "no-python-here"))
 	var output strings.Builder
-	input := bufio.NewReader(strings.NewReader("3\n1\nq\n"))
-	if err := interactiveModelMenu(input, &output); err != nil {
+	if err := interactiveModelMenu(testPicker(down+down+"\r\r\rq", &output)); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(output.String(), "已下载（缺 Python 依赖）") || !strings.Contains(output.String(), "设为当前模型") {
+	if !strings.Contains(output.String(), "已下载（缺 Python 依赖）") || !strings.Contains(output.String(), "设为当前模型") || !strings.Contains(output.String(), "当前选用") {
 		t.Fatalf("model UI did not show state/actions: %s", output.String())
 	}
 	if key, err := readSelection(configPath()); err != nil || key != "nllb-600m" {
@@ -126,8 +132,7 @@ func TestInteractiveModelMenuShowsNotDownloadedActions(t *testing.T) {
 		}
 	}
 	var output strings.Builder
-	input := bufio.NewReader(strings.NewReader("3\n0\nq\n"))
-	if err := interactiveModelMenu(input, &output); err != nil {
+	if err := interactiveModelMenu(testPicker(down+down+"\rqq", &output)); err != nil {
 		t.Fatal(err)
 	}
 	if !strings.Contains(output.String(), "[未下载]") || !strings.Contains(output.String(), "下载并设为当前模型") {
@@ -167,8 +172,9 @@ func TestRemovingSelectedModelFallsBackToGemma(t *testing.T) {
 func TestInteractiveSettingsPersistsTogglesAndUILanguage(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	var output strings.Builder
-	input := bufio.NewReader(strings.NewReader("1\n3\n2\n2\n2\n0\n"))
-	if err := settingsMenu(input, &output, settingsPath()); err != nil {
+	t.Setenv("LC_ALL", "en_US.UTF-8")
+	keys := "\r" + down + "\r" + up + up + "\r" + down + "\r" + up + "\rq"
+	if err := settingsMenu(testPicker(keys, &output), settingsPath()); err != nil {
 		t.Fatal(err)
 	}
 	got, err := readSettings(settingsPath())
@@ -178,15 +184,18 @@ func TestInteractiveSettingsPersistsTogglesAndUILanguage(t *testing.T) {
 	if got.Kana || got.Target != "ja" || got.UILanguage != "ja" {
 		t.Fatalf("settings = %+v", got)
 	}
-	if !strings.Contains(output.String(), "trn 設定") || !strings.Contains(output.String(), "設定を保存しました") {
+	if !strings.Contains(output.String(), "trn 設定") || !strings.Contains(output.String(), "オフ") {
 		t.Fatalf("expected Japanese menu and save messages: %s", output.String())
 	}
 }
 
 func TestBareInvocationPrintsHelp(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	t.Setenv("TRN_MODEL_PATH", "")
+	t.Setenv("LC_ALL", "zh_CN.UTF-8")
 	stdout, stderr := captureTranslation(t, nil)
-	for _, want := range []string{"用法：", "trn model [ID]", "trn settings", "trn update [--check]", "示例："} {
+	for _, want := range []string{"用法：", "trn model", "trn settings", "trn update [--check]", "示例：", "还没有下载模型"} {
 		if !strings.Contains(stdout, want) {
 			t.Errorf("help is missing %q", want)
 		}
