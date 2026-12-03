@@ -1,0 +1,29 @@
+{
+  "summary": "After the fix, we ran 13 CLI samples covering all six directions among Chinese, English, and Japanese, with short sentences, long sentences, single paragraphs, and one four-paragraph text. Every sample came back in the requested target language. **Target-language routing is working again, but translations can still contain errors in meaning.** For important material, double-check tenses, dates, conditions, and amounts.",
+  "technical": "In 0.3.1-go, the Go client put TranslateGemma’s language metadata in the OpenAI `content` array. The current OpenAI-compatible parser in llama.cpp discards those extra fields, so the model may respond in its default language (English in this test). In 0.3.2-go, the client passes `source_lang_code` and `target_lang_code` via `chat_template_kwargs`. The same Japanese-to-Chinese sample now returns Chinese where it previously returned English. This format follows the language-code requirements in the [official TranslateGemma model card](https://huggingface.co/google/translategemma-4b-it) and the template parameter interface in the [llama.cpp Server API](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md).",
+  "environment": [
+    "The `trn 0.3.2-go` binary came from the GitHub `v0.3.2-go` release package for Linux amd64.",
+    "We ran TranslateGemma 4B Q4_K_M on Debian 13 with an Intel Core i5-1155G7, four logical cores, and 16 GiB of memory.",
+    "The model and llama.cpp runtime were already cached. The server took **5.8 seconds** to start for the first time. The table shows CLI command times with the server already running, excluding downloads and server startup. Each sample ran once.",
+    "For the long text, we used the repository’s existing [`benchmarks/long_zh.txt`](../benchmarks/long_zh.txt), which has 836 characters across four paragraphs. We specified the source language explicitly and used `--no-kana` for Japanese output to assess the translation alone.",
+    "These samples provide a practical check on this machine’s CPU outside a standardized benchmark."
+  ],
+  "regression": "Go unit regression tests covered all six source–target combinations and confirmed that the JSON included `chat_template_kwargs.source_lang_code` and `chat_template_kwargs.target_lang_code`. In GitHub Actions, `go test ./...` and the builds for all six platforms passed. All 13 inference runs with the release binary exited with code 0.",
+  "command_note": "Use `-t zh` to explicitly request Chinese output, as shown in the example below.",
+  "usage": "By default, the CLI detects the source language automatically. For ambiguous input, such as mixed scripts or Japanese written entirely in kanji, specify the source language with `--from zh|ja|en`. The tests also found discrepancies in tense, the exact day of the week, and tone. Check the meaning even when the output is in the requested language.",
+  "reviews": {
+    "S1": "The translation conveys the original meaning accurately, with a slightly more formal tone.",
+    "S2": "The translation shifts “雨停后再出门” (wait until the rain stops before going out) into the past tense and adds “again.”",
+    "S3": "The translation preserves the politeness of excusing oneself to leave first. The Chinese sounds slightly formal in conversation.",
+    "S4": "The translation preserves the meaning and sounds natural.",
+    "S5": "“我有点迟到了” can suggest the speaker is already late. If the speaker is giving advance notice, “我会晚一点到” (“I’ll be a little late”) is a better fit.",
+    "S6": "The full expression of thanks comes through. The earlier version omitted the end of the sentence.",
+    "L1": "The translation retains Friday at 15:00, the requirement for written confirmation, the instruction to ship as originally planned, and the instruction to wait until the inventory check is complete before notifying customers.",
+    "L2": "The translation keeps the original plan and makes clear that errors in the migrated data led to the decision to postpone the switch.",
+    "L3": "The translation preserves the dates, the payment deadline, and the condition under which the deposit is nonrefundable. For formal terms, still verify exactly when the cutoffs apply.",
+    "P1": "Most details are intact. The translation gives “next week” for “下周一” and omits Monday.",
+    "P2": "The Chinese reads smoothly and retains the main request. “上一次” sounds slightly stiff here. “前些日子” would sound more natural.",
+    "P3": "The translation preserves the times, the reason for the cancellation, and the refund deadline. “無料” (“free”) is broader than “at no extra charge.”",
+    "D1": "The translation largely preserves the key constraints, including the four stages, the two-hour threshold for pausing, the 15-minute cutoff for rolling back, the seven-day retention period, and one week of stable operation. A few technical terms could be refined."
+  }
+}

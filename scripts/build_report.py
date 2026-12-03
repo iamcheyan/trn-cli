@@ -4,6 +4,7 @@
 import argparse
 from dataclasses import dataclass
 from html import escape
+import json
 from pathlib import Path
 import re
 from string import Template
@@ -13,8 +14,10 @@ ROOT = Path(__file__).resolve().parents[1]
 REPORT = 'docs/translation-report-0.3.2.md'
 LONG_TEXT = 'benchmarks/long_zh.txt'
 REPO = 'https://github.com/iamcheyan/trn-cli/blob/main/'
+ASSETS = ROOT / 'scripts/report'
+LOCALES = {'zh-CN': ('', '中文'), 'en': ('en/', 'English'), 'ja': ('ja/', '日本語')}
 GROUPS = {'S': ('短句', 'short'), 'L': ('长句', 'sentence'), 'P': ('单段', 'paragraph'), 'D': ('四段长文', 'long')}
-LANGUAGES = {'中': ('中文', 'zh-CN'), '日': ('日语', 'ja'), '英': ('英语', 'en')}
+LANGUAGES = {'中': 'zh-CN', '日': 'ja', '英': 'en'}
 
 
 def paragraphs(text):
@@ -78,36 +81,48 @@ def parse_samples(text):
     return samples
 
 
-def render_sample(sample, long_original):
-    source, source_lang = LANGUAGES[sample.source]
-    target, target_lang = LANGUAGES[sample.target]
+def render_sample(sample, long_original, labels, review):
+    source, target = (labels['languages'][key] for key in (sample.source, sample.target))
+    source_lang, target_lang = (LANGUAGES[key] for key in (sample.source, sample.target))
     sid = sample.code.lower()
     def pair(original, translation, label=''):
         return f'''<div class="pair">
-  <div class="pane"><h4>{label}原文</h4><div lang="{source_lang}">{prose(original)}</div></div>
-  <div class="pane output"><h4>{label}模型译文</h4><div lang="{target_lang}">{prose(translation)}</div></div>
+  <div class="pane"><h4>{label}{escape(labels['original'])}</h4><div lang="{source_lang}">{prose(original)}</div></div>
+  <div class="pane output"><h4>{label}{escape(labels['output'])}</h4><div lang="{target_lang}">{prose(translation)}</div></div>
 </div>'''
 
     if sample.code == 'D1':
         originals, translations = paragraphs(long_original), paragraphs(sample.translation)
         if sample.original != f'{LONG_TEXT} (4 paragraphs)' or len(originals) != 4 or len(translations) != 4:
             raise ValueError('Long sample does not match the four-paragraph fixture')
-        body = f'<p class="raw-link"><a href="{REPO + LONG_TEXT}">查看原文文件 ↗</a></p>\n'
-        body += '\n'.join(pair(original, translation, f'第 {i} 段 · ')
+        body = f'<p class="raw-link"><a href="{REPO + LONG_TEXT}">{escape(labels['raw'])} ↗</a></p>\n'
+        body += '\n'.join(pair(original, translation, escape(labels['paragraph'].format(n=i)))
                           for i, (original, translation) in enumerate(zip(originals, translations), 1))
     else:
         body = pair(sample.original, sample.translation)
     return f'''<article class="sample" id="{sid}" aria-labelledby="title-{sid}">
   <header class="sample-head">
-    <h3 id="title-{sid}"><span class="sample-id">{sample.code}</span> {source} → {target}</h3>
-    <div class="sample-meta"><span>{sample.time} 秒</span><a href="#{sid}" aria-label="{sample.code} 样本链接">#</a></div>
+    <h3 id="title-{sid}"><span class="sample-id">{sample.code}</span> {escape(source)} → {escape(target)}</h3>
+    <div class="sample-meta"><span>{escape(labels['seconds'].format(time=sample.time))}</span><a href="#{sid}" aria-label="{escape(labels['sample_link'].format(code=sample.code))}">#</a></div>
   </header>
   {body}
-  <p class="review"><strong>复核</strong> {inline(sample.review)}</p>
+  <p class="review"><strong>{escape(labels['review'])}</strong> {inline(review)}</p>
 </article>'''
 
 
-def build():
+def format_timing(value, labels):
+    match = re.fullmatch(r'(\d+\.\d+)–(\d+\.\d+) 秒；中位数 (\d+\.\d+) 秒', value)
+    if match:
+        return labels['range'].format(**dict(zip(('low', 'high', 'median'), match.groups())))
+    match = re.fullmatch(r'(\d+\.\d+) 秒（(\d+) 分 (\d+\.\d+) 秒）', value)
+    if not match:
+        raise ValueError(f'Unexpected timing: {value}')
+    return labels['duration'].format(**dict(zip(('total', 'minutes', 'seconds'), match.groups())))
+
+
+def build(locale='zh-CN'):
+    path, _ = LOCALES[locale]
+    labels = json.loads((ASSETS / 'labels.json').read_text(encoding='utf-8'))[locale]
     text = (ROOT / REPORT).read_text(encoding='utf-8')
     _, *named_sections = re.split(r'^## (.+)\n\n', text, flags=re.M)
     sections = dict(zip(named_sections[::2], named_sections[1::2], strict=True))
@@ -115,29 +130,61 @@ def build():
     long_text = (ROOT / LONG_TEXT).read_text(encoding='utf-8')
     findings = paragraphs(sections['结论'])
     environment, times = sections['环境与计时'].strip().split('\n\n', 1)
-    environment_list = '\n'.join(f'<li>{inline(line.removeprefix("- "))}</li>' for line in environment.splitlines())
-    headings, _, *rows = [[cell.strip() for cell in row.strip('|').split('|')] for row in times.splitlines()]
-    timing_heading = ''.join(f'<th scope="col">{escape(cell)}</th>' for cell in headings)
-    timing_rows = '\n'.join(f'<tr><th scope="row">{escape(kind)}</th><td>{escape(n)}</td><td>{escape(value)}</td></tr>' for kind, n, value in rows)
+    environment = [line.removeprefix('- ') for line in environment.splitlines()]
+    _, _, *rows = [[cell.strip() for cell in row.strip('|').split('|')] for row in times.splitlines()]
+    timing_heading = ''.join(f'<th scope="col">{escape(cell)}</th>' for cell in labels['table_headings'])
+    timing_rows = []
+    for key, (kind, n, value) in zip(GROUPS, rows, strict=True):
+        expected_name = '短句，六方向' if key == 'S' else GROUPS[key][0]
+        if kind != expected_name:
+            raise ValueError(f'Unexpected timing group: {kind}')
+        name = labels['short_timing'] if key == 'S' else labels['groups'][key]
+        timing_rows.append(f'<tr><th scope="row">{escape(name)}</th><td>{escape(n)}</td>'
+                           f'<td>{escape(format_timing(value, labels))}</td></tr>')
     note, example, usage = paragraphs(sections['使用提示'])
     command = example.removeprefix('```sh\n').removesuffix('\n```')
+    content = dict(summary=findings[1], technical=findings[0], environment=environment,
+                   regression=sections['回归检查'], command_note=note, usage=usage,
+                   reviews={sample.code: sample.review for sample in samples})
+    if locale != 'zh-CN':
+        translated = json.loads((ASSETS / f'{locale}.json').read_text(encoding='utf-8'))
+        if (translated.keys() != content.keys() or translated['reviews'].keys() != content['reviews'].keys()
+                or len(translated['environment']) != len(environment)):
+            raise ValueError(f'Incomplete report translation: {locale}')
+        content = translated
+    environment_list = '\n'.join(f'<li>{inline(line)}</li>' for line in content['environment'])
     toc, groups = [], []
-    for key, (name, anchor) in GROUPS.items():
+    for key, (_, anchor) in GROUPS.items():
+        name = escape(labels['groups'][key])
         members = [s for s in samples if s.code.startswith(key)]
         toc.append(f'<a href="#{anchor}">{name}<span>{len(members):02d}</span></a>')
-        rendered = '\n'.join(render_sample(sample, long_text) for sample in members)
+        rendered = '\n'.join(render_sample(sample, long_text, labels, content['reviews'][sample.code])
+                             for sample in members)
+        count = escape(labels['count'].format(n=len(members)))
         groups.append(f'<section class="sample-group" id="{anchor}" aria-labelledby="title-{anchor}">\n'
-                      f'<h2 id="title-{anchor}">{name} <span>{len(members)} 条</span></h2>\n{rendered}\n</section>')
-    template = Template((ROOT / 'scripts/report/template.html').read_text(encoding='utf-8'))
+                      f'<h2 id="title-{anchor}">{name} <span>{count}</span></h2>\n{rendered}\n</section>')
+    template = Template((ASSETS / 'template.html').read_text(encoding='utf-8'))
+    base = '../' if path else './'
+    language_links, alternate_links = [], []
+    for lang, (directory, name) in LOCALES.items():
+        current = ' aria-current="page"' if lang == locale else ''
+        language_links.append(f'<a href="{base}{directory}" lang="{lang}" hreflang="{lang}"{current}>{name}</a>')
+        alternate_links.append(f'<link rel="alternate" hreflang="{lang}" href="https://trn.iamcheyan.com/report/{directory}">')
     return template.substitute(
+        {key: escape(value) for key, value in labels.items() if isinstance(value, str)},
+        locale=locale, locale_path=path, homepage='../../' if path else '../',
+        theme_label=escape(labels['theme']),
+        sample_count=escape(labels['count'].format(n=len(samples))),
+        language_links='\n'.join(language_links), alternate_links='\n'.join(alternate_links),
+        language_script=(ASSETS / 'language.js').read_text(encoding='utf-8').strip(),
         css=(ROOT / 'scripts/report/style.css').read_text(encoding='utf-8').strip(),
         palette=(ROOT / 'site/palette.css').read_text(encoding='utf-8').strip(),
         theme=(ROOT / 'site/theme.js').read_text(encoding='utf-8').strip(),
         icon='data:image/svg+xml,' + quote((ROOT / 'site/mark.svg').read_text(encoding='utf-8').strip(), safe=''),
-        report_url=REPO + REPORT, summary=inline(findings[1]), technical=inline(findings[0]),
-        environment=environment_list, timing_heading=timing_heading, timing_rows=timing_rows,
-        groups='\n'.join(groups), toc='\n'.join(toc), regression=prose(sections['回归检查']),
-        command_note=inline(note), command=escape(command), usage=inline(usage),
+        report_url=REPO + REPORT, summary=inline(content['summary']), technical=inline(content['technical']),
+        environment=environment_list, timing_heading=timing_heading, timing_rows='\n'.join(timing_rows),
+        groups='\n'.join(groups), toc='\n'.join(toc), regression=prose(content['regression']),
+        command_note=inline(content['command_note']), command=escape(command), usage=inline(content['usage']),
     )
 
 
@@ -145,9 +192,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, default=ROOT / 'site/report/index.html')
     args = parser.parse_args()
-    result = build()
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(result, encoding='utf-8')
+    pages = {locale: build(locale) for locale in LOCALES}
+    for locale, page in pages.items():
+        directory, _ = LOCALES[locale]
+        output = args.output.parent / directory / args.output.name
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(page, encoding='utf-8')
 
 
 if __name__ == '__main__':

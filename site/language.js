@@ -12,7 +12,7 @@
       lede: 'Translate between Chinese, Japanese and English. trn prepares the runtime and model automatically on first use, then translates on your own CPU. No text uploads, no API key.',
       get: 'Get trn', guide: 'User guide', sample: 'Translation sample', command: 'Terminal input',
       output: 'Model output', local: 'Local inference', caption: 'Unedited output. This page does not run the model.',
-      sampleLink: 'See the 0.3.2-go sample (Chinese)',
+      sampleLink: 'See the 0.3.2-go sample',
       downloadTitle: 'Download trn', downloadIntro: 'Each published v0.3.9 archive is about 14–15 MB and contains one executable. The runtime and selected model are prepared automatically on first use.',
       releaseNotes: 'Release notes and SHA-256', linux: 'glibc 2.34 or newer', macos: 'Intel and Apple silicon', apple: 'Apple silicon', windows: 'Extract and run trn.exe',
       linuxAMD: 'Download Linux x86-64 (amd64) .tar.gz', linuxARM: 'Download Linux ARM64 (arm64) .tar.gz',
@@ -38,7 +38,7 @@
       quality: 'Translation quality', qualityTitle: 'Fluent is not always accurate',
       qualityBody: 'The 4B tests cover all six directions. The model put a future plan in the past tense and once shortened “next Monday” to “next week”. Check dates, amounts, negations and conditions against the source in formal emails, contracts and instructions.',
       qualityNote: 'The report includes original inputs, model outputs, single-run timings and notes. It is not a standardized accuracy benchmark.',
-      reportLink: 'See all 13 samples (Chinese)', licenseLabel: 'Open source and licensing',
+      reportLink: 'See all 13 samples', licenseLabel: 'Open source and licensing',
       license: 'The CLI source is MIT-licensed. TranslateGemma weights are not bundled and are subject to the Gemma Terms of Use and Prohibited Use Policy.',
       mit: 'MIT License', terms: 'Gemma Terms of Use', policy: 'Prohibited Use Policy', projectLinks: 'Project links', source: 'Source on GitHub', release: 'Release page',
     },
@@ -51,7 +51,7 @@
       lede: '中国語・日本語・英語を相互に翻訳。初回利用時にランタイムとモデルを自動準備し、以降は手元の CPU で翻訳できます。テキストのアップロードも API キーも不要です。',
       get: 'trn をダウンロード', guide: '利用ガイド', sample: '翻訳サンプル', command: 'ターミナル入力',
       output: 'モデルの出力', local: 'ローカル推論', caption: 'モデル出力をそのまま掲載。このページではモデルは動作しません。',
-      sampleLink: '0.3.2-go のサンプルを見る（中国語）',
+      sampleLink: '0.3.2-go のサンプルを見る',
       downloadTitle: 'trn のダウンロード', downloadIntro: '公開済みの v0.3.9 の配布ファイルは約 14–15 MB で、実行ファイルは 1 つ。ランタイムと選択したモデルは初回利用時に自動準備されます。',
       releaseNotes: 'リリースノートと SHA-256', linux: 'glibc 2.34 以降', macos: 'Intel / Apple シリコン', apple: 'Apple シリコン', windows: '展開して trn.exe を実行',
       linuxAMD: 'Linux x86-64 (amd64) .tar.gz をダウンロード', linuxARM: 'Linux ARM64 (arm64) .tar.gz をダウンロード',
@@ -77,7 +77,7 @@
       quality: '翻訳品質', qualityTitle: '流暢でも、正確とは限らない',
       qualityBody: '4B の実測は 3 言語間の 6 方向を対象としています。未来の予定を過去形に訳した例や、「来週月曜」から曜日が抜けた例がありました。正式なメール、契約書、作業指示では、日付・金額・否定・条件を原文と照合してください。',
       qualityNote: 'レポートでは原文、モデル出力、各回の処理時間、所見を公開しています。標準化された精度評価ではありません。',
-      reportLink: '全 13 件の実測を見る（中国語）', licenseLabel: 'オープンソースとライセンス',
+      reportLink: '全 13 件の実測を見る', licenseLabel: 'オープンソースとライセンス',
       license: 'CLI のソースコードは MIT ライセンスです。TranslateGemma の重みは同梱されず、Gemma の利用規約と禁止用途ポリシーが適用されます。',
       mit: 'MIT ライセンス', terms: 'Gemma 利用規約', policy: '禁止用途ポリシー', projectLinks: 'プロジェクトリンク', source: 'GitHub のソースコード', release: 'リリースページ',
     },
@@ -99,8 +99,15 @@
   const guideLinks = [...document.querySelectorAll('a[data-guide]')];
   const guideDirectory = new URL('.', guideLinks[0].href);
 
+  const reports = [...document.querySelectorAll('a[data-report]')].map(link => ({ link, hash: link.hash }));
+
   function apply(locale) {
     root.lang = select.value = locale;
+    const reportPath = locale === 'zh-CN' ? './report/' : `./report/${locale}/`;
+    for (const { link, hash } of reports) {
+      link.href = reportPath + hash;
+      link.hreflang = locale;
+    }
     const guide = guides[locale];
     for (const link of guideLinks) {
       const url = new URL(guide.file, guideDirectory);

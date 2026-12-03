@@ -21,7 +21,9 @@ a:hover { text-decoration-thickness: 2px; }
 .topbar a, .footbar a { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; text-decoration: none; font-size: .88rem; }
 .topbar a:hover, .footbar a:hover { text-decoration: underline; }
 .topbar .brand { gap: 9px; font: 700 1.125rem/1 var(--mono); letter-spacing: -.05em; color: var(--text); }
-.report-actions { display: flex; align-items: center; gap: 10px; }
+.report-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
+.report-languages { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.report-languages a[aria-current="page"] { font-weight: 700; text-decoration: underline; text-underline-offset: .32em; }
 .hero { padding: clamp(42px, 7vw, 81px) 0 32px; }
 .eyebrow, .sample-meta, .sample-id, .scope dt { font: 700 .79rem/1.4 var(--mono); letter-spacing: .04em; }
 .eyebrow { color: var(--accent); }
