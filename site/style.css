@@ -35,18 +35,33 @@ img { display: block; max-width: 100%; }
 nav a { display: inline-flex; min-height: 44px; align-items: center; gap: 4px; color: var(--ink); text-decoration: none; font-size: .875rem; font-weight: 620; }
 nav a:hover { text-decoration: underline; }
 .preferences { display: flex; justify-content: end; gap: 8px; }
+.locale { position: relative; color: var(--ink); }
+.locale::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 2px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: translateY(-75%) rotate(45deg);
+  pointer-events: none;
+}
 .locale select {
+  appearance: none;
   min-height: 44px;
   max-width: 100%;
-  padding: 4px 8px;
-  color: var(--ink);
-  background: var(--paper);
-  border: 1px solid var(--rule);
-  border-radius: 3px;
+  padding: 0 14px 0 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
   cursor: pointer;
-  font: 600 .875rem/1.3 system-ui, sans-serif;
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 620;
 }
-.locale select:hover { border-color: var(--accent); }
+.locale:hover { color: var(--accent); }
 
 .hero {
   display: grid;

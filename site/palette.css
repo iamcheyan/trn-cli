@@ -48,9 +48,8 @@
   cursor: pointer;
   color: var(--ink);
   background: transparent;
-  border: 1px solid var(--rule);
-  border-radius: 3px;
+  border: 0;
 }
-.theme:hover { border-color: var(--accent); color: var(--accent); }
+.theme:hover { color: var(--accent); }
 .theme .sun, .theme[aria-pressed="true"] .moon { display: none; }
 .theme[aria-pressed="true"] .sun { display: inline; }
