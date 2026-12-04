@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -160,7 +161,7 @@ func run(args []string) error {
 		if err := requireModel(key, settings.UILanguage); err != nil {
 			return err
 		}
-		if err = checkNLLBRuntime(); err != nil {
+		if err = ensureNLLBRuntime(context.Background()); err != nil {
 			return err
 		}
 		if err := verifyModel(key); err != nil {

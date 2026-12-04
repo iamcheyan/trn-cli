@@ -110,30 +110,11 @@ trn stop
 
 ### 安装 NLLB 依赖
 
-联网时创建 Python 3 虚拟环境，安装 CTranslate2 和 SentencePiece。每次打开要使用 NLLB 的终端时，将 `TRN_PYTHON` 设为虚拟环境 Python 解释器的绝对路径。
-
-Linux 或 macOS（Bash 或 Zsh）
-
-```sh
-python3 -m venv "$HOME/.venvs/trn-nllb"
-. "$HOME/.venvs/trn-nllb/bin/activate"
-python -m pip install ctranslate2==4.9.1 sentencepiece==0.2.1
-export TRN_PYTHON="$HOME/.venvs/trn-nllb/bin/python"
-```
-
-Windows（PowerShell）
-
-```powershell
-python -m venv "$env:USERPROFILE\.venvs\trn-nllb"
-$env:TRN_PYTHON = "$env:USERPROFILE\.venvs\trn-nllb\Scripts\python.exe"
-& $env:TRN_PYTHON -m pip install ctranslate2==4.9.1 sentencepiece==0.2.1
-```
-
-保持联网，运行 `trn model`，选择 `nllb-600m` 或 `nllb-1.3b` 下载并使用。之后可直接运行翻译命令，无需 `trn start`。
+安装系统 Python 3（含 venv）后保持联网，运行 `trn model`，选择 `nllb-600m` 或 `nllb-1.3b` 下载并使用。程序会自动在用户缓存的 `trn/runtime/nllb-venv/` 中创建独立环境并安装 `ctranslate2==4.9.1` 和 `sentencepiece==0.2.1`。下载或安装中断时重试即可；成功后可断网直接翻译，无需 `trn start`，也无需手工设置 `TRN_PYTHON`。若主动设置了 `TRN_PYTHON`，程序会使用该解释器，不修改其中的依赖。
 
 ## 5. 离线准备
 
-联网时运行 `trn model`，在交互菜单选择模型并执行下载与校验；选择“仅下载”可预备模型而不切换当前选择。等模型准备并校验完成后即可断网。NLLB 还需要 Python 依赖（见[安装 NLLB 依赖](#安装-nllb-依赖)）。菜单会显示缓存状态，下载中断后可选择重新下载。
+联网时运行 `trn model`，在交互菜单选择模型并执行下载与校验；选择“仅下载”可预备模型而不切换当前选择。等模型准备并校验完成后即可断网。首次选用 NLLB 时程序会自动准备 Python 依赖（见[安装 NLLB 依赖](#安装-nllb-依赖)）；只下载模型的操作不会提前安装依赖。菜单会显示缓存状态，下载中断后可选择重新下载。
 
 注意：更换机器、用户账户或 `XDG_CACHE_HOME` 后，缓存位置也会改变，需要重新下载或复制缓存文件。Windows 未设置 `XDG_CACHE_HOME` 时，默认使用 `%LOCALAPPDATA%`。
 
@@ -147,7 +128,7 @@ $env:TRN_PYTHON = "$env:USERPROFILE\.venvs\trn-nllb\Scripts\python.exe"
 | `TRN_RUNTIME_DIR` | 指定自动下载的 llama.cpp 运行时目录；默认位于用户缓存目录 |
 | `TRN_PORT` | 更改 Gemma 本机服务端口；Gemma 翻译、`start`、`status` 和 `stop` 必须使用同一个值 |
 | `TRN_MODEL_PATH` | 高级覆盖：Gemma 指向已有的 GGUF 文件，NLLB 指向包含所需模型文件的已有目录。文件必须通过所选模型的校验。设置此覆盖时模型管理菜单不会删除该路径 |
-| `TRN_PYTHON` | NLLB 虚拟环境的 Python 解释器绝对路径。Linux/macOS 使用 `bin/python`，Windows 使用 `Scripts/python.exe` |
+| `TRN_PYTHON` | 可选：覆盖自动准备的 NLLB 解释器，指向自行管理的 Python 环境 |
 | `TRN_LLAMA_SERVER` | 使用已存在的 llama.cpp server 可执行文件，适用于高级用户 |
 
 ## 7. 源语言检测

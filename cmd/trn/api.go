@@ -203,7 +203,7 @@ func (s apiServer) translate(text, source, target string) (string, error) {
 		if err := validateNLLB(context.Background(), s.key, dir, model); err != nil {
 			return "", err
 		}
-		if err := checkNLLBRuntime(); err != nil {
+		if err := ensureNLLBRuntime(context.Background()); err != nil {
 			return "", err
 		}
 		return translateNLLB(s.key, dir, text, source, target)

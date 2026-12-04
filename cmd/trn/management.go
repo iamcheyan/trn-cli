@@ -90,9 +90,8 @@ func verifyModel(key string) error {
 	return nil
 }
 
-// prepareModel downloads and verifies model files. NLLB's Python dependencies
-// are checked when translating, so a missing interpreter does not block a
-// download that may take a long time to complete.
+// prepareModel downloads and verifies the model. Runtime dependencies are
+// installed when a prepared NLLB model is selected or used for translation.
 func prepareModel(key string) error {
 	if _, ok := nllbModels[key]; !ok {
 		if _, err := ensureRuntime(); err != nil {
@@ -101,17 +100,6 @@ func prepareModel(key string) error {
 	}
 	_, err := ensureModel(key)
 	return err
-}
-
-// modelRuntimeHint reports a non-fatal reminder after NLLB is prepared.
-func modelRuntimeHint(key string) string {
-	if _, ok := nllbModels[key]; !ok {
-		return ""
-	}
-	if err := checkNLLBRuntime(); err == nil {
-		return ""
-	}
-	return "提示：NLLB 模型已就绪，但翻译还需要 ctranslate2==4.9.1、sentencepiece==0.2.1 和 TRN_PYTHON；详见 trn 使用说明。"
 }
 
 func runModelSelection(args []string) error {

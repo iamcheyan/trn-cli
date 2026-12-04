@@ -71,14 +71,57 @@ func validateNLLB(ctx context.Context, key, dir string, model nllbModel) error {
 	return ctx.Err()
 }
 
+func nllbRuntimeDir() string {
+	return filepath.Join(filepath.Dir(cacheRoot()), "runtime", "nllb-venv")
+}
+
+func managedNLLBPython() string {
+	if runtime.GOOS == "windows" {
+		return filepath.Join(nllbRuntimeDir(), "Scripts", "python.exe")
+	}
+	return filepath.Join(nllbRuntimeDir(), "bin", "python")
+}
+
 func nllbPython() string {
 	if python := os.Getenv("TRN_PYTHON"); python != "" {
 		return python
 	}
-	if runtime.GOOS == "windows" {
-		return "python"
+	return managedNLLBPython()
+}
+
+// ensureNLLBRuntime prepares a private environment once, serialized across
+// concurrent CLI and API processes. Explicit interpreters are never modified.
+func ensureNLLBRuntime(ctx context.Context) error {
+	if err := checkNLLBRuntimeContext(ctx); err == nil {
+		return nil
 	}
-	return "python3"
+	if os.Getenv("TRN_PYTHON") != "" {
+		return checkNLLBRuntimeContext(ctx)
+	}
+	root := nllbRuntimeDir()
+	unlock, err := lockCache(root)
+	if err != nil {
+		return err
+	}
+	defer unlock()
+	if err := checkNLLBRuntimeContext(ctx); err == nil {
+		return nil
+	}
+	python := "python3"
+	if runtime.GOOS == "windows" {
+		python = "python"
+	}
+	if _, err := exec.LookPath(python); err != nil {
+		return fmt.Errorf("自动准备 NLLB 需要 Python 3（含 venv）：%w", err)
+	}
+	fmt.Fprintln(os.Stderr, "首次使用 NLLB：正在创建独立 Python 环境并安装推理依赖……")
+	if out, err := exec.CommandContext(ctx, python, "-m", "venv", root).CombinedOutput(); err != nil {
+		return fmt.Errorf("创建 NLLB Python 环境失败：%w: %s", err, lastOutputLine(out))
+	}
+	if out, err := exec.CommandContext(ctx, managedNLLBPython(), "-m", "pip", "install", "ctranslate2==4.9.1", "sentencepiece==0.2.1").CombinedOutput(); err != nil {
+		return fmt.Errorf("安装 NLLB 推理依赖失败：%w: %s", err, lastOutputLine(out))
+	}
+	return checkNLLBRuntimeContext(ctx)
 }
 
 // lastOutputLine keeps the useful part of a Python traceback in error messages.
@@ -102,7 +145,7 @@ func checkNLLBRuntimeContext(ctx context.Context) error {
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
-		return fmt.Errorf("NLLB 翻译需要 Python 环境中的 ctranslate2==4.9.1 和 sentencepiece==0.2.1。\n先建立环境：python3 -m venv ~/.local/share/trn/nllb-venv && ~/.local/share/trn/nllb-venv/bin/pip install ctranslate2==4.9.1 sentencepiece==0.2.1\n再用 TRN_PYTHON 指向该环境的解释器（Windows 为 Scripts\\python.exe）。\n%w: %s", err, lastOutputLine(out))
+		return fmt.Errorf("NLLB 推理环境不可用（可安装 Python 3 后重试；如设置了 TRN_PYTHON，请检查该解释器中的 ctranslate2==4.9.1 和 sentencepiece==0.2.1）：%w: %s", err, lastOutputLine(out))
 	}
 	return nil
 }

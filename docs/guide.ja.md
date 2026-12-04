@@ -101,30 +101,11 @@ trn stop
 
 ### NLLB のセットアップ
 
-オンラインで Python 3 の仮想環境を作り、CTranslate2 と SentencePiece をインストールします。NLLB を使うシェルごとに、`TRN_PYTHON` に仮想環境の Python 実行ファイルの絶対パスを設定してください。
-
-Linux / macOS（Bash または Zsh）
-
-```sh
-python3 -m venv "$HOME/.venvs/trn-nllb"
-. "$HOME/.venvs/trn-nllb/bin/activate"
-python -m pip install ctranslate2==4.9.1 sentencepiece==0.2.1
-export TRN_PYTHON="$HOME/.venvs/trn-nllb/bin/python"
-```
-
-Windows（PowerShell）
-
-```powershell
-python -m venv "$env:USERPROFILE\.venvs\trn-nllb"
-$env:TRN_PYTHON = "$env:USERPROFILE\.venvs\trn-nllb\Scripts\python.exe"
-& $env:TRN_PYTHON -m pip install ctranslate2==4.9.1 sentencepiece==0.2.1
-```
-
-オンラインのまま `trn model` で `nllb-600m` または `nllb-1.3b` を選んでダウンロードします。その後は通常どおり翻訳できます。`trn start` は不要です。
+システムに venv 対応の Python 3 をインストールし、オンラインで `trn model` から `nllb-600m` または `nllb-1.3b` を選んでダウンロード・使用します。trn がユーザーのキャッシュ内に独立した環境を作成し、固定バージョンの CTranslate2 と SentencePiece を自動でインストールします。中断された場合は選択を再試行してください。準備後はオフラインで翻訳でき、`trn start` や `TRN_PYTHON` の設定は不要です。`TRN_PYTHON` を明示した場合はその環境を使用し、パッケージは変更しません。
 
 ## 5. オフラインで使う準備
 
-オンラインのうちに `trn model` メニューでモデルを準備して検証します。「切り替えずにダウンロード」を選ぶと、現在の選択を変えずに準備できます。NLLB の場合は翻訳前に Python の依存関係も必要です（[NLLB のセットアップ](#nllb-のセットアップ)を参照）。メニューでキャッシュの状態を確認し、中断したダウンロードを再試行できます。
+オンラインのうちに `trn model` メニューでモデルを準備して検証します。「切り替えずにダウンロード」を選ぶと、現在の選択を変えずに準備できます。NLLB の依存関係はモデルの選択時または翻訳時に自動で準備されます（[NLLB のセットアップ](#nllb-のセットアップ)を参照）。モデルのダウンロードのみでは依存関係をインストールしません。メニューでキャッシュの状態を確認し、中断したダウンロードを再試行できます。
 
 コンピューターやユーザーを変えた場合、または `XDG_CACHE_HOME` を変更した場合は、キャッシュを準備し直すか、新しい保存先にコピーします。Windows では `XDG_CACHE_HOME` が未設定なら `%LOCALAPPDATA%` が使われます。
 
@@ -138,7 +119,7 @@ $env:TRN_PYTHON = "$env:USERPROFILE\.venvs\trn-nllb\Scripts\python.exe"
 | `TRN_RUNTIME_DIR` | ダウンロードした llama.cpp ランタイムの保存先を指定する。既定はユーザーのキャッシュ配下。 |
 | `TRN_PORT` | ローカルの Gemma サービスのポートを変更する。Gemma での翻訳、`start`、`status`、`stop` で同じ値を使う。 |
 | `TRN_MODEL_PATH` | 上級者向け。Gemma は既存の GGUF ファイル、NLLB は必要なモデルファイルが入った既存のディレクトリを指定する。選択したモデルのファイル検証に合格する必要がある。この設定が有効な間、モデルメニューから上書き先を削除することはできません。 |
-| `TRN_PYTHON` | NLLB 用仮想環境の Python の絶対パス。Linux/macOS では `bin/python`、Windows では `Scripts/python.exe`。 |
+| `TRN_PYTHON` | 任意：自分で管理する NLLB 用 Python 環境を指定し、自動準備された環境を使用しない。 |
 | `TRN_LLAMA_SERVER` | インストール済みの llama.cpp サーバーの実行ファイルを使う。 |
 
 ## 7. 原文の言語判定

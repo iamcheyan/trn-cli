@@ -50,7 +50,7 @@ trn version
 
 模型 ID：`gemma-4b`（默认）、`gemma-12b`、`nllb-600m`、`nllb-1.3b`。选择写入 `$XDG_CONFIG_HOME/trn/config.json`，未设置时使用 `os.UserConfigDir`；模型缓存位置保持不变。高级 `TRN_MODEL_PATH` 只接受经过校验的模型文件或目录，设置覆盖时模型管理器不会删除该路径。
 
-NLLB 模型文件总大小约为 0.63 GB 和 1.39 GB，采用 CC-BY-NC-4.0，适合非商业草译。翻译时使用 CTranslate2 INT8 在本机单次运行。先在 Python 虚拟环境中运行 `python -m pip install ctranslate2==4.9.1 sentencepiece==0.2.1`，再将 `TRN_PYTHON` 设为该环境的 `bin/python` 或 `Scripts/python.exe` 的绝对路径。完整命令见[安装 NLLB 依赖](docs/guide.zh-CN.md#安装-nllb-依赖)。
+NLLB 模型文件总大小约为 0.63 GB 和 1.39 GB，采用 CC-BY-NC-4.0，适合非商业草译。翻译时使用 CTranslate2 INT8 在本机单次运行。选择 NLLB 后，程序会在用户缓存中自动创建隔离的 Python 虚拟环境并安装固定版本的 CTranslate2 和 SentencePiece；首次准备需要联网及系统 Python 3（含 venv）。之后离线翻译无需设置 `TRN_PYTHON`。高级用户仍可用 `TRN_PYTHON` 指定自行管理的解释器。详见[安装 NLLB 依赖](docs/guide.zh-CN.md#安装-nllb-依赖)。
 
 ## 重要说明
 

@@ -53,7 +53,7 @@
 服务使用 CLI 当前选中的模型。通过 `trn model` 切换模型后，运行 `trn start` 应用新选择，再从弹窗测试连接查看模型 ID。
 
 - `gemma-4b`、`gemma-12b` 由 `trn start` 管理的 llama.cpp 服务运行。
-- `nllb-600m`、`nllb-1.3b` 使用已校验的本机权重，翻译时需要装有 `ctranslate2==4.9.1` 和 `sentencepiece==0.2.1` 的解释器，用 `TRN_PYTHON` 指定。两款权重约 0.63 GB 和 1.39 GB，适用 CC-BY-NC-4.0。详见 [NLLB 依赖说明](./guide.zh-CN.md#安装-nllb-依赖)。
+- `nllb-600m`、`nllb-1.3b` 使用已校验的本机权重，首次选用或翻译时会自动在用户缓存中创建 Python 环境并安装 `ctranslate2==4.9.1` 和 `sentencepiece==0.2.1`；无需设置 `TRN_PYTHON`。两款权重约 0.63 GB 和 1.39 GB，适用 CC-BY-NC-4.0。详见 [NLLB 依赖说明](./guide.zh-CN.md#安装-nllb-依赖)。
 
 推理在本机执行，无 API 调用费用。模型权重需由 CLI 单独准备。
 

@@ -103,30 +103,11 @@ Allow additional RAM for the inference runtime, the translation context and your
 
 ### Set up NLLB
 
-While online, create a Python 3 virtual environment and install CTranslate2 and SentencePiece. Keep `TRN_PYTHON` set to the absolute path to the venv interpreter in every shell where you use NLLB.
-
-Linux or macOS (Bash or Zsh):
-
-```sh
-python3 -m venv "$HOME/.venvs/trn-nllb"
-. "$HOME/.venvs/trn-nllb/bin/activate"
-python -m pip install ctranslate2==4.9.1 sentencepiece==0.2.1
-export TRN_PYTHON="$HOME/.venvs/trn-nllb/bin/python"
-```
-
-Windows (PowerShell):
-
-```powershell
-python -m venv "$env:USERPROFILE\.venvs\trn-nllb"
-$env:TRN_PYTHON = "$env:USERPROFILE\.venvs\trn-nllb\Scripts\python.exe"
-& $env:TRN_PYTHON -m pip install ctranslate2==4.9.1 sentencepiece==0.2.1
-```
-
-Run `trn model` while online, then select `nllb-600m` or `nllb-1.3b` to download and use it. Then run a translation as usual, without `trn start`.
+Install system Python 3 with venv support. Run `trn model` while online and select `nllb-600m` or `nllb-1.3b` to download and use it. trn creates an isolated environment under the user cache and installs pinned CTranslate2 and SentencePiece dependencies automatically. Retry the selection if setup is interrupted. Afterward translation works offline without `trn start` or `TRN_PYTHON`. If you explicitly set `TRN_PYTHON`, trn uses your own interpreter and does not modify its packages.
 
 ## 5. Prepare for offline use
 
-While online, use the `trn model` menu to prepare and verify a model. Choose “download without switching” to prepare a model in advance. NLLB also needs Python dependencies before translation (see [Set up NLLB](#set-up-nllb)). The menu shows cache state and can retry interrupted downloads.
+While online, use the `trn model` menu to prepare and verify a model. Choose “download without switching” to prepare a model in advance. trn automatically prepares NLLB's Python dependencies when you select or use the model (see [Set up NLLB](#set-up-nllb)); downloading only the weights does not install dependencies. The menu shows cache state and can retry interrupted downloads.
 
 After switching computers or user accounts, or changing `XDG_CACHE_HOME`, prepare the cache again or copy the cached files to the corresponding location. Windows uses `%LOCALAPPDATA%` by default unless `XDG_CACHE_HOME` is set.
 
@@ -140,7 +121,7 @@ The model selection is saved to `$XDG_CONFIG_HOME/trn/config.json` when set, oth
 | `TRN_RUNTIME_DIR` | Choose where to store the downloaded llama.cpp runtime. The default is under your user cache directory. |
 | `TRN_PORT` | Set the local Gemma inference port. Use the same value for Gemma translation, `start`, `status` and `stop`. |
 | `TRN_MODEL_PATH` | Advanced override: point to an existing GGUF file for Gemma or a directory containing the required NLLB files. The files must pass verification for the selected model. The model menu will not delete this override path. |
-| `TRN_PYTHON` | Absolute path to the NLLB venv interpreter (`bin/python` on Linux/macOS or `Scripts/python.exe` on Windows). |
+| `TRN_PYTHON` | Optional override pointing to a Python environment you manage yourself for NLLB. |
 | `TRN_LLAMA_SERVER` | Use an existing llama.cpp server executable. |
 
 ## 7. Source language detection

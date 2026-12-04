@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"os"
@@ -130,15 +131,22 @@ func modelActionMenu(pick menuPicker, key, lang string) error {
 		}
 	}
 	if choice == 0 {
+		prepare := prep
+		prep = func(key string) error {
+			if err := prepare(key); err != nil {
+				return err
+			}
+			if _, nllb := nllbModels[key]; nllb {
+				return ensureNLLBRuntime(context.Background())
+			}
+			return nil
+		}
 		err = switchModel(configPath(), key, prep)
 	} else {
 		err = prepareModel(key)
 	}
 	if err != nil {
 		return modelNotice(pick, lang, settingsText(lang, "operationFailed")+err.Error())
-	}
-	if hint := modelRuntimeHint(key); hint != "" {
-		return modelNotice(pick, lang, hint)
 	}
 	return nil
 }

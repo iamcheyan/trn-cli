@@ -59,16 +59,9 @@ func TestNLLBPreparationDoesNotRequirePython(t *testing.T) {
 	missing := filepath.Join(t.TempDir(), "no-python-here")
 	t.Setenv("TRN_PYTHON", missing)
 
-	// Selecting and downloading weights must succeed without the interpreter.
+	// Downloading weights succeeds independently; selecting requires the runtime.
 	if err := prepareModel("nllb-600m"); err != nil {
 		t.Fatalf("prepareModel blocked by the missing interpreter: %v", err)
-	}
-	var menu strings.Builder
-	if err := interactiveModelMenu(testPicker(down+down+"\r\r\rq", &menu)); err != nil {
-		t.Fatalf("interactive model selection failed: %v", err)
-	}
-	if key, err := readSelection(configPath()); err != nil || key != "nllb-600m" {
-		t.Fatalf("selection = %q, %v", key, err)
 	}
 	for name := range nllbModels["nllb-600m"].files {
 		if _, err := os.Stat(filepath.Join(dir, name)); err != nil {
@@ -76,13 +69,8 @@ func TestNLLBPreparationDoesNotRequirePython(t *testing.T) {
 		}
 	}
 
-	// The missing runtime is still reported, but with setup steps.
-	hint := modelRuntimeHint("nllb-600m")
-	if !strings.Contains(hint, "ctranslate2") || !strings.Contains(hint, "TRN_PYTHON") {
-		t.Fatalf("unexpected runtime hint %q", hint)
-	}
-	err := checkNLLBRuntime()
-	if err == nil || !strings.Contains(err.Error(), "python3 -m venv") || !strings.Contains(err.Error(), "TRN_PYTHON") {
+	// An explicitly configured, unavailable interpreter cannot be modified.
+	if err := checkNLLBRuntime(); err == nil || !strings.Contains(err.Error(), "TRN_PYTHON") {
 		t.Fatalf("unexpected runtime error: %v", err)
 	}
 }
@@ -112,11 +100,11 @@ func TestInteractiveModelMenuShowsStateAndOffersActions(t *testing.T) {
 	if err := interactiveModelMenu(testPicker(down+down+"\r\r\rq", &output)); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(output.String(), "已下载（缺 Python 依赖）") || !strings.Contains(output.String(), "设为当前模型") || !strings.Contains(output.String(), "当前选用") {
+	if !strings.Contains(output.String(), "已下载（缺 Python 依赖）") || !strings.Contains(output.String(), "设为当前模型") || !strings.Contains(output.String(), "操作失败") {
 		t.Fatalf("model UI did not show state/actions: %s", output.String())
 	}
-	if key, err := readSelection(configPath()); err != nil || key != "nllb-600m" {
-		t.Fatalf("selected model = %q, %v", key, err)
+	if key, err := readSelection(configPath()); err != nil || key == "nllb-600m" {
+		t.Fatalf("model selected despite unavailable runtime: %q, %v", key, err)
 	}
 	if _, err := os.Stat(filepath.Join(dir, "model.bin")); err != nil {
 		t.Fatalf("model cache changed during selection: %v", err)
