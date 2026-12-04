@@ -71,15 +71,32 @@ func validateNLLB(ctx context.Context, key, dir string, model nllbModel) error {
 	return ctx.Err()
 }
 
+type pythonRuntimeAsset struct {
+	url, sha256 string
+	size        int64
+	python      string
+}
+
+const pythonRuntimeVersion = "3.12.16-20261201"
+
+var pythonRuntimeAssets = map[string]pythonRuntimeAsset{
+	"linux/amd64":   {"https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.12.16%2B20261201-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz", "9c494efad4224aa6f6ed2e0083ff26abd2a743c6698451fd99758974b453a617", 34760539, "python/bin/python3.12"},
+	"linux/arm64":   {"https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.12.16%2B20261201-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz", "75e8448caee1ad84d8ed3b923e7f48046da746b5f944acc9ff0834b5d27d4f67", 29468926, "python/bin/python3.12"},
+	"darwin/amd64":  {"https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.12.16%2B20261201-x86_64-apple-darwin-install_only_stripped.tar.gz", "67787e702e1deee0e5b718668371b122ae3df669298890c47a5a1b03874b1607", 25006269, "python/bin/python3.12"},
+	"darwin/arm64":  {"https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.12.16%2B20261201-aarch64-apple-darwin-install_only_stripped.tar.gz", "36a3944fac60849b70a557f7b3ae6bbe71ffd8776a903b836e9517067de83f65", 25272624, "python/bin/python3.12"},
+	"windows/amd64": {"https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.12.16%2B20261201-x86_64-pc-windows-msvc-install_only_stripped.tar.gz", "952f83b16f7e8023bac5e1c48dba9e4c1b9a14d63341eb5433c05869093acb97", 22379892, "python/python.exe"},
+}
+
 func nllbRuntimeDir() string {
-	return filepath.Join(filepath.Dir(cacheRoot()), "runtime", "nllb-venv")
+	return filepath.Join(filepath.Dir(cacheRoot()), "runtime", "nllb-python-"+pythonRuntimeVersion, runtime.GOOS+"-"+runtime.GOARCH)
 }
 
 func managedNLLBPython() string {
-	if runtime.GOOS == "windows" {
-		return filepath.Join(nllbRuntimeDir(), "Scripts", "python.exe")
+	asset, ok := pythonRuntimeAssets[runtime.GOOS+"/"+runtime.GOARCH]
+	if !ok {
+		return ""
 	}
-	return filepath.Join(nllbRuntimeDir(), "bin", "python")
+	return filepath.Join(nllbRuntimeDir(), filepath.FromSlash(asset.python))
 }
 
 func nllbPython() string {
@@ -107,18 +124,22 @@ func ensureNLLBRuntime(ctx context.Context) error {
 	if err := checkNLLBRuntimeContext(ctx); err == nil {
 		return nil
 	}
-	python := "python3"
-	if runtime.GOOS == "windows" {
-		python = "python"
+	asset, ok := pythonRuntimeAssets[runtime.GOOS+"/"+runtime.GOARCH]
+	if !ok {
+		return fmt.Errorf("NLLB 自动准备暂不支持 %s/%s；请设置 TRN_PYTHON 指向已安装依赖的解释器", runtime.GOOS, runtime.GOARCH)
 	}
-	if _, err := exec.LookPath(python); err != nil {
-		return fmt.Errorf("自动准备 NLLB 需要 Python 3（含 venv）：%w", err)
+	fmt.Fprintln(os.Stderr, "首次使用 NLLB：正在下载独立 Python 运行时并安装推理依赖……")
+	archive := root + ".tar.gz"
+	if err := downloadVerified(asset.url, archive, asset.size, asset.sha256); err != nil {
+		return fmt.Errorf("下载 Python 运行时失败：%w", err)
 	}
-	fmt.Fprintln(os.Stderr, "首次使用 NLLB：正在创建独立 Python 环境并安装推理依赖……")
-	if out, err := exec.CommandContext(ctx, python, "-m", "venv", root).CombinedOutput(); err != nil {
-		return fmt.Errorf("创建 NLLB Python 环境失败：%w: %s", err, lastOutputLine(out))
+	if err := extractTarGz(archive, root); err != nil {
+		return fmt.Errorf("解压 Python 运行时失败：%w", err)
 	}
-	if out, err := exec.CommandContext(ctx, managedNLLBPython(), "-m", "pip", "install", "ctranslate2==4.9.1", "sentencepiece==0.2.1").CombinedOutput(); err != nil {
+	if err := os.Remove(archive); err != nil && !os.IsNotExist(err) {
+		return err
+	}
+	if out, err := exec.CommandContext(ctx, managedNLLBPython(), "-m", "pip", "install", "--disable-pip-version-check", "ctranslate2==4.9.1", "sentencepiece==0.2.1").CombinedOutput(); err != nil {
 		return fmt.Errorf("安装 NLLB 推理依赖失败：%w: %s", err, lastOutputLine(out))
 	}
 	return checkNLLBRuntimeContext(ctx)

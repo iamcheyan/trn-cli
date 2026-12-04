@@ -100,7 +100,7 @@ func TestInteractiveModelMenuShowsStateAndOffersActions(t *testing.T) {
 	if err := interactiveModelMenu(testPicker(down+down+"\r\r\rq", &output)); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(output.String(), "已下载（缺 Python 依赖）") || !strings.Contains(output.String(), "设为当前模型") || !strings.Contains(output.String(), "操作失败") {
+	if !strings.Contains(output.String(), "已下载（使用时自动准备运行时）") || !strings.Contains(output.String(), "设为当前模型") || !strings.Contains(output.String(), "操作失败") {
 		t.Fatalf("model UI did not show state/actions: %s", output.String())
 	}
 	if key, err := readSelection(configPath()); err != nil || key == "nllb-600m" {

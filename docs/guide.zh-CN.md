@@ -110,7 +110,7 @@ trn stop
 
 ### 安装 NLLB 依赖
 
-安装系统 Python 3（含 venv）后保持联网，运行 `trn model`，选择 `nllb-600m` 或 `nllb-1.3b` 下载并使用。程序会自动在用户缓存的 `trn/runtime/nllb-venv/` 中创建独立环境并安装 `ctranslate2==4.9.1` 和 `sentencepiece==0.2.1`。下载或安装中断时重试即可；成功后可断网直接翻译，无需 `trn start`，也无需手工设置 `TRN_PYTHON`。若主动设置了 `TRN_PYTHON`，程序会使用该解释器，不修改其中的依赖。
+保持联网，运行 `trn model`，选择 `nllb-600m` 或 `nllb-1.3b` 下载并使用。首次使用时，程序会在用户缓存中下载经过 SHA-256 校验的独立 Python 运行时，并安装 `ctranslate2==4.9.1` 和 `sentencepiece==0.2.1`；无需预装 Python。下载或安装中断时重试即可；成功后可断网直接翻译，无需 `trn start` 或手工设置 `TRN_PYTHON`。若主动设置了 `TRN_PYTHON`，程序会使用该解释器，不修改其中的依赖。独立运行时目前支持 Linux/macOS x86-64 和 ARM64，以及 Windows x86-64。
 
 ## 5. 离线准备
 
@@ -128,7 +128,7 @@ trn stop
 | `TRN_RUNTIME_DIR` | 指定自动下载的 llama.cpp 运行时目录；默认位于用户缓存目录 |
 | `TRN_PORT` | 更改 Gemma 本机服务端口；Gemma 翻译、`start`、`status` 和 `stop` 必须使用同一个值 |
 | `TRN_MODEL_PATH` | 高级覆盖：Gemma 指向已有的 GGUF 文件，NLLB 指向包含所需模型文件的已有目录。文件必须通过所选模型的校验。设置此覆盖时模型管理菜单不会删除该路径 |
-| `TRN_PYTHON` | 可选：覆盖自动准备的 NLLB 解释器，指向自行管理的 Python 环境 |
+| `TRN_PYTHON` | 可选：使用自行管理且已安装 NLLB 依赖的 Python 环境；未设置时自动下载独立运行时 |
 | `TRN_LLAMA_SERVER` | 使用已存在的 llama.cpp server 可执行文件，适用于高级用户 |
 
 ## 7. 源语言检测

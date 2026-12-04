@@ -103,7 +103,7 @@ Allow additional RAM for the inference runtime, the translation context and your
 
 ### Set up NLLB
 
-Install system Python 3 with venv support. Run `trn model` while online and select `nllb-600m` or `nllb-1.3b` to download and use it. trn creates an isolated environment under the user cache and installs pinned CTranslate2 and SentencePiece dependencies automatically. Retry the selection if setup is interrupted. Afterward translation works offline without `trn start` or `TRN_PYTHON`. If you explicitly set `TRN_PYTHON`, trn uses your own interpreter and does not modify its packages.
+Run `trn model` while online and select `nllb-600m` or `nllb-1.3b` to download and use it. On first use, trn downloads a standalone Python runtime verified by SHA-256 and installs pinned CTranslate2 and SentencePiece dependencies under your user cache. No system Python installation is needed. Retry the selection if setup is interrupted. Afterward translation works offline without `trn start` or `TRN_PYTHON`. If you explicitly set `TRN_PYTHON`, trn uses your own interpreter and does not modify its packages. The standalone runtime currently supports Linux and macOS x86-64 and ARM64, plus Windows x86-64.
 
 ## 5. Prepare for offline use
 
@@ -121,7 +121,7 @@ The model selection is saved to `$XDG_CONFIG_HOME/trn/config.json` when set, oth
 | `TRN_RUNTIME_DIR` | Choose where to store the downloaded llama.cpp runtime. The default is under your user cache directory. |
 | `TRN_PORT` | Set the local Gemma inference port. Use the same value for Gemma translation, `start`, `status` and `stop`. |
 | `TRN_MODEL_PATH` | Advanced override: point to an existing GGUF file for Gemma or a directory containing the required NLLB files. The files must pass verification for the selected model. The model menu will not delete this override path. |
-| `TRN_PYTHON` | Optional override pointing to a Python environment you manage yourself for NLLB. |
+| `TRN_PYTHON` | Optional: use a Python environment you manage that already has the NLLB dependencies; otherwise trn downloads a standalone runtime. |
 | `TRN_LLAMA_SERVER` | Use an existing llama.cpp server executable. |
 
 ## 7. Source language detection

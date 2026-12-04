@@ -1,7 +1,14 @@
 package main
 
 import (
+	"archive/tar"
+	"bytes"
+	"compress/gzip"
 	"context"
+	"crypto/sha256"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -9,31 +16,48 @@ import (
 	"testing"
 )
 
-func TestNLLBRuntimeAutoPrepareAndReuse(t *testing.T) {
+func TestNLLBRuntimeAutoPrepareWithoutSystemPython(t *testing.T) {
 	if runtime.GOOS == "windows" {
-		t.Skip("POSIX test fixture")
+		t.Skip("fixture uses a POSIX shell interpreter")
 	}
 	t.Setenv("XDG_CACHE_HOME", t.TempDir())
 	t.Setenv("TRN_PYTHON", "")
-	bin := t.TempDir()
-	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
-	fixture := `#!/bin/sh
-[ "$1" = -m ] && [ "$2" = venv ] || exit 2
-mkdir -p "$3/bin"
-cat > "$3/bin/python" <<'PY'
-#!/bin/sh
+	t.Setenv("PATH", "")
+	key := runtime.GOOS + "/" + runtime.GOARCH
+	original, ok := pythonRuntimeAssets[key]
+	if !ok {
+		t.Skip("no standalone runtime asset for this platform")
+	}
+	defer func() { pythonRuntimeAssets[key] = original }()
+
+	var archive bytes.Buffer
+	gz := gzip.NewWriter(&archive)
+	tarWriter := tar.NewWriter(gz)
+	python := `#!/bin/sh
 if [ "$1" = -m ] && [ "$2" = pip ]; then
-  [ "$3" = install ] && [ "$4" = 'ctranslate2==4.9.1' ] && [ "$5" = 'sentencepiece==0.2.1' ] || exit 3
-  touch "$(dirname "$0")/installed"
+  [ "$3" = install ] && [ "$4" = --disable-pip-version-check ] && [ "$5" = ctranslate2==4.9.1 ] && [ "$6" = sentencepiece==0.2.1 ] || exit 3
   exit 0
 fi
-[ "$1" = -c ] && [ "$2" = 'import ctranslate2, sentencepiece' ] && [ -f "$(dirname "$0")/installed" ]
-PY
-chmod +x "$3/bin/python"
+[ "$1" = -c ] && [ "$2" = 'import ctranslate2, sentencepiece' ]
 `
-	if err := os.WriteFile(filepath.Join(bin, "python3"), []byte(fixture), 0700); err != nil {
+	header := &tar.Header{Name: original.python, Mode: 0755, Size: int64(len(python)), Typeflag: tar.TypeReg}
+	if err := tarWriter.WriteHeader(header); err != nil {
 		t.Fatal(err)
 	}
+	if _, err := tarWriter.Write([]byte(python)); err != nil {
+		t.Fatal(err)
+	}
+	if err := tarWriter.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := gz.Close(); err != nil {
+		t.Fatal(err)
+	}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write(archive.Bytes()) }))
+	defer server.Close()
+	digest := sha256.Sum256(archive.Bytes())
+	pythonRuntimeAssets[key] = pythonRuntimeAsset{url: server.URL, sha256: fmt.Sprintf("%x", digest), size: int64(archive.Len()), python: original.python}
+
 	if err := ensureNLLBRuntime(context.Background()); err != nil {
 		t.Fatal(err)
 	}
@@ -43,11 +67,22 @@ chmod +x "$3/bin/python"
 	if got := nllbPython(); got != managedNLLBPython() {
 		t.Fatalf("python = %q", got)
 	}
-	if err := os.Remove(filepath.Join(bin, "python3")); err != nil {
+	if err := ensureNLLBRuntime(context.Background()); err != nil {
+		t.Fatalf("reuse failed: %v", err)
+	}
+}
+
+func TestNLLBStandaloneRuntimeRealSmoke(t *testing.T) {
+	if os.Getenv("TRN_NLLB_RUNTIME_SMOKE") != "1" {
+		t.Skip("set TRN_NLLB_RUNTIME_SMOKE=1 to download and verify the pinned runtime and wheels")
+	}
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	t.Setenv("TRN_PYTHON", "")
+	if err := ensureNLLBRuntime(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	if err := ensureNLLBRuntime(context.Background()); err != nil {
-		t.Fatalf("reuse without system Python: %v", err)
+	if err := checkNLLBRuntime(); err != nil {
+		t.Fatal(err)
 	}
 }
 
@@ -59,6 +94,6 @@ func TestNLLBExplicitPythonIsNotModified(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if _, err := os.Stat(nllbRuntimeDir()); !os.IsNotExist(err) {
-		t.Fatalf("managed environment was created: %v", err)
+		t.Fatalf("managed runtime was created: %v", err)
 	}
 }
