@@ -4,12 +4,16 @@ on:
     branches: [main]
     paths:
       - 'site/**'
-      - 'scripts/build_report.py'
       - 'scripts/build_extension_guide.py'
+      - 'scripts/build_model_tests.py'
+      - 'scripts/model-tests.template.html'
+      - 'benchmarks/four-model-inputs.json'
+      - 'benchmarks/four-model-results.json'
+      - 'benchmarks/model-comparison-5900hx.md'
+      - 'benchmarks/run-four-model-test.py'
+      - 'benchmarks/run-macos-model-test.py'
       - 'scripts/extension_guide.*'
-      - 'scripts/report/**'
-      - 'docs/translation-report-0.3.2.md'
-      - 'benchmarks/long_zh.txt'
+      - 'scripts/report/labels.json'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 permissions:
@@ -28,9 +32,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
-      - name: Build the translation report and extension guide
+      - name: Build the model comparison and extension guide
         run: |
-          python3 scripts/build_report.py
+          python3 scripts/build_model_tests.py
           python3 scripts/build_extension_guide.py
       - uses: actions/upload-pages-artifact@v3
         with:

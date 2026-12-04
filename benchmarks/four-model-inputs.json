@@ -1,0 +1,109 @@
+{
+  "source": "Canonical manifest of the site's existing 13 examples; D1 is also kept as benchmarks/long_zh.txt",
+  "cases": [
+    {
+      "id": "S1",
+      "source_lang": "zh",
+      "target_lang": "ja",
+      "text": "到家了给我发个消息。",
+      "kind": "短句",
+      "chars": 10
+    },
+    {
+      "id": "S2",
+      "source_lang": "zh",
+      "target_lang": "en",
+      "text": "雨停了我们再出门。",
+      "kind": "短句",
+      "chars": 9
+    },
+    {
+      "id": "S3",
+      "source_lang": "ja",
+      "target_lang": "zh",
+      "text": "お先に失礼します。",
+      "kind": "短句",
+      "chars": 9
+    },
+    {
+      "id": "S4",
+      "source_lang": "ja",
+      "target_lang": "en",
+      "text": "無理しないでくださいね。",
+      "kind": "短句",
+      "chars": 12
+    },
+    {
+      "id": "S5",
+      "source_lang": "en",
+      "target_lang": "zh",
+      "text": "I’m running a little late.",
+      "kind": "短句",
+      "chars": 26
+    },
+    {
+      "id": "S6",
+      "source_lang": "en",
+      "target_lang": "ja",
+      "text": "Thank you for taking the time to review the draft.",
+      "kind": "短句",
+      "chars": 50
+    },
+    {
+      "id": "L1",
+      "source_lang": "zh",
+      "target_lang": "ja",
+      "text": "如果周五下午三点前还没有收到供应商的书面确认，我们就先按原计划发货，但不要通知客户新的到货日期，直到仓库核对完库存。",
+      "kind": "长句",
+      "chars": 58
+    },
+    {
+      "id": "L2",
+      "source_lang": "ja",
+      "target_lang": "en",
+      "text": "当初は来月から新しい予約システムに切り替える予定でしたが、旧システムから移行したデータの一部に誤りが見つかったため、修正が終わるまでは現在の方法を続けることにしました。",
+      "kind": "长句",
+      "chars": 84
+    },
+    {
+      "id": "L3",
+      "source_lang": "en",
+      "target_lang": "zh",
+      "text": "Unless the payment is received by 5 p.m. on June 18, the reservation will be released automatically, but the deposit will not be refunded if the cancellation request was submitted after June 15.",
+      "kind": "长句",
+      "chars": 194
+    },
+    {
+      "id": "P1",
+      "source_lang": "zh",
+      "target_lang": "en",
+      "text": "市立图书馆下周一开始更换照明系统。施工期间，二楼阅览室暂停开放，但一楼的借还书柜台照常服务。已经预约座位的读者无需重新申请，工作人员会在周五前发邮件告知临时座位的位置。",
+      "kind": "单段",
+      "chars": 84
+    },
+    {
+      "id": "P2",
+      "source_lang": "ja",
+      "target_lang": "zh",
+      "text": "先日は新しい申込フォームの確認にご協力いただき、ありがとうございました。ご指摘のあった入力欄は修正しましたが、スマートフォンでの表示はまだ確認中です。差し支えなければ、修正版の公開は来週の月曜日までお待ちいただけますでしょうか。",
+      "kind": "单段",
+      "chars": 114
+    },
+    {
+      "id": "P3",
+      "source_lang": "en",
+      "target_lang": "ja",
+      "text": "The 8:40 train from Westbridge has been canceled because of a signal failure. Passengers with a valid ticket can use the 9:15 service at no extra charge. If you decide not to travel, keep your ticket and apply for a refund within 14 days.",
+      "kind": "单段",
+      "chars": 238
+    },
+    {
+      "id": "D1",
+      "source_lang": "zh",
+      "target_lang": "en",
+      "text": "为了减少一次性迁移带来的风险，我们把整个过程拆成准备、复制、校验和切换四个阶段。准备阶段先读取旧系统的配置与数据清单，记录每张表的行数、每个文件的字节数，以及最近一次成功备份的时间。然后在新系统创建空结构，但暂时不接收真实用户的写入。此时所有检查都只读取数据，不会删除旧文件，也不会修改生产数据库。负责迁移的人需要在记录里写明每一步的开始时间、完成时间和异常情况，其他同事可以根据同一份记录复核结果。\n\n复制阶段按固定批次传输数据，每个批次完成后立即计算校验值，并把结果与源端清单比较。如果网络中断，工具只重试尚未确认的批次，不会从头覆盖已经验证的数据。对于无法读取的文件，程序保存路径和错误类型，继续处理其他项目，最后集中报告失败项。图片、附件和普通文本分别记录，避免只看总字节数而遗漏数量差异。传输期间仍由旧系统处理用户请求；如果预计耗时超过两小时，就先暂停本次任务，查明瓶颈后再选择更小的批次。\n\n校验阶段至少做两次独立检查：第一次比较总数和校验值，第二次从新系统抽取样本，确认内容能正常打开、搜索和编辑。我们还会用只读账号检查关键记录，特别关注日期、时区、全角半角符号、换行和日文姓名。自动检查通过只说明数据格式一致，不代表业务流程已经正常，因此业务负责人要亲自完成一笔创建、更新和查询操作。若发现不一致，先保存两端的摘要和复现步骤，再从可靠备份恢复受影响的数据；在原因查清之前，不允许用新的结果覆盖旧端。\n\n切换阶段安排在访问量较低的时间进行。开始前通知相关人员，停止旧系统的写入，完成最后一次增量复制，然后重新核对记录数。只有负责人和复核人都确认清单无误，才把入口切到新系统。切换后保留旧系统和备份至少七天，同时观察错误率、响应时间和用户反馈。若出现无法在十五分钟内解决的严重问题，立即按预案把入口切回旧系统，并记录切回时间与原因。确认新系统连续稳定运行一周后，才讨论何时归档旧数据；归档和删除必须分开审批，任何人都不能因为迁移任务“显示成功”就提前清空备份。",
+      "kind": "四段长文",
+      "chars": 836
+    }
+  ]
+}

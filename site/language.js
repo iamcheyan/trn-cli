@@ -7,12 +7,12 @@
       title: 'trn-cli · Offline translation for your terminal',
       description: 'Local translation between Chinese, Japanese and English. Download a model through trn model, then translate offline on your computer.',
       skip: 'Skip to content', nav: 'Main navigation', language: 'Page language', theme: 'Dark theme',
-      download: 'Download', start: 'Quick start', report: 'Test report',
+      download: 'Download', start: 'Quick start', report: 'Four-model test',
       kicker: 'Local translation CLI', hero1: 'Translate offline,', hero2: 'in your terminal.',
       lede: 'Translate between Chinese, Japanese and English. Choose and download a model before your first translation. Translation runs on your own CPU. No text uploads, no API key.',
       get: 'Get trn', guide: 'User guide', sample: 'Translation sample', command: 'Terminal input',
       output: 'Model output', local: 'Local inference', caption: 'Unedited output. This page does not run the model.',
-      sampleLink: 'See the 0.3.2-go sample',
+      sampleLink: 'See all four models for S1',
       downloadTitle: 'Download trn', downloadIntro: 'Each v0.3.10 CLI archive contains one executable and is about 14–15 MB.',
       releaseNotes: 'Release notes and SHA-256', linux: '`glibc 2.34` or newer', macos: 'Intel and Apple silicon', apple: 'Apple silicon', windows: 'Extract and run `trn.exe`',
       linuxAMD: 'Download Linux x86-64 (amd64) .tar.gz', linuxARM: 'Download Linux ARM64 (arm64) .tar.gz',
@@ -37,9 +37,9 @@
       step3: 'Translate offline after setup', step3Body: 'TranslateGemma text goes only to the loopback service on your machine. Pass text directly or read a UTF-8 file with `--file`:',
 
       quality: 'Translation quality', qualityTitle: 'Lightweight translation for everyday use',
-      qualityBody: 'The default 4B model balances size, speed, and translation quality for everyday reading and drafting. The historical v0.3.2-go report covers all six directions between Chinese, Japanese, and English. Once the model was loaded, short sentences took a few seconds each.',
-      qualityNote: 'The report includes 13 examples, from short sentences to a four-paragraph document. Compare each original with the unedited model output, alongside timings and review notes.',
-      reportLink: 'See all 13 samples', licenseLabel: 'Open source and licensing',
+      qualityBody: 'Four local models were tested on the same Ryzen 9 5900HX Linux computer with 64 GB RAM, using all 13 Chinese, Japanese and English examples already on this site. The report shows each original, unedited translation, time and peak memory, with separate rankings for quality, speed and resource use.',
+      qualityNote: 'The set covers six translation directions, short and long sentences, single paragraphs and a four-paragraph document. Semantic review calls out omissions, mistranslations and repetition.',
+      reportLink: 'Compare the four models, all 104 outputs and rankings', licenseLabel: 'Open source and licensing',
       license: 'The CLI source is MIT-licensed. TranslateGemma weights are not bundled and are subject to the Gemma Terms of Use and Prohibited Use Policy.',
       mit: 'MIT License', terms: 'Gemma Terms of Use', policy: 'Prohibited Use Policy', projectLinks: 'Project links', source: 'Source on GitHub', release: 'Release page',
     },
@@ -47,12 +47,12 @@
       title: 'trn-cli · ターミナルでオフライン翻訳',
       description: '中国語・日本語・英語のローカル翻訳ツール。trn model でモデルを取得すれば、オフラインで翻訳できます。',
       skip: '本文へ移動', nav: 'メインナビゲーション', language: '表示言語', theme: 'ダークテーマ',
-      download: 'ダウンロード', start: '使い方', report: '実測結果',
+      download: 'ダウンロード', start: '使い方', report: '4 モデル実測',
       kicker: 'ローカル翻訳 CLI', hero1: 'ターミナルで、', hero2: 'オフライン翻訳。',
       lede: '中国語・日本語・英語を相互に翻訳。最初にモデルを選んでダウンロードすると、手元の CPU で翻訳できます。テキストのアップロードも API キーも不要です。',
       get: 'trn をダウンロード', guide: '利用ガイド', sample: '翻訳サンプル', command: 'ターミナル入力',
       output: 'モデルの出力', local: 'ローカル推論', caption: 'モデル出力をそのまま掲載。このページではモデルは動作しません。',
-      sampleLink: '0.3.2-go のサンプルを見る',
+      sampleLink: 'S1 の 4 モデル結果を見る',
       downloadTitle: 'trn のダウンロード', downloadIntro: 'v0.3.10 の CLI 配布ファイルは約 14–15 MB で、実行ファイルが 1 つ入っています。',
       releaseNotes: 'リリースノートと SHA-256', linux: '`glibc 2.34` 以降', macos: 'Intel / Apple シリコン', apple: 'Apple シリコン', windows: '展開して `trn.exe` を実行',
       linuxAMD: 'Linux x86-64 (amd64) .tar.gz をダウンロード', linuxARM: 'Linux ARM64 (arm64) .tar.gz をダウンロード',
@@ -77,9 +77,9 @@
       step3: '準備後はオフラインで翻訳', step3Body: 'TranslateGemma の入力は同じ端末のループバックサービスにだけ送られます。直接テキストを渡すか、`--file` で UTF-8 ファイルを指定します。',
 
       quality: '翻訳品質', qualityTitle: '日常使いに適した軽量翻訳',
-      qualityBody: '標準の 4B モデルは、サイズ・速度・訳文の質のバランスを重視しており、日常の読解や下訳に適しています。v0.3.2-go の CPU 実測では中日英の全 6 方向を対象とし、モデルの読み込み後は短文 1 件を数秒で翻訳できました。',
-      qualityNote: 'レポートには、短文から 4 段落の長文まで、計 13 件を掲載しています。原文と手を加えていないモデル出力を、処理時間や所見とあわせて確認できます。',
-      reportLink: '全 13 件の実測を見る', licenseLabel: 'オープンソースとライセンス',
+      qualityBody: '4 種類のローカルモデルを、64 GB RAM 搭載の Ryzen 9 5900HX Linux マシンで、サイト既存の中国語・日本語・英語 13 サンプルすべてを使って比較しました。原文、未編集の出力、時間、ピークメモリを並べ、品質・速度・リソースを別々に順位付けしています。',
+      qualityNote: '6 方向の翻訳、短文・長文・単段落・4 段落の長文を収録。意味の欠落、誤訳、重複は人が確認して記載しています。',
+      reportLink: '4 モデルの 104 出力と順位を見る', licenseLabel: 'オープンソースとライセンス',
       license: 'CLI のソースコードは MIT ライセンスです。TranslateGemma の重みは同梱されず、Gemma の利用規約と禁止用途ポリシーが適用されます。',
       mit: 'MIT ライセンス', terms: 'Gemma 利用規約', policy: '禁止用途ポリシー', projectLinks: 'プロジェクトリンク', source: 'GitHub のソースコード', release: 'リリースページ',
     },
@@ -103,8 +103,6 @@
   const guideLinks = [...document.querySelectorAll('a[data-guide]')];
   const guideDirectory = new URL('.', guideLinks[0].href);
 
-  const reports = [...document.querySelectorAll('a[data-report]')].map(link => ({ link, hash: link.hash }));
-
   const extensionGuide = document.querySelector('[data-extension-guide]');
 
   function apply(locale) {
@@ -112,11 +110,6 @@
     if (extensionGuide) {
       extensionGuide.href = locale === 'zh-CN' ? './extension/' : `./extension/${locale}/`;
       extensionGuide.hreflang = locale;
-    }
-    const reportPath = locale === 'zh-CN' ? './report/' : `./report/${locale}/`;
-    for (const { link, hash } of reports) {
-      link.href = reportPath + hash;
-      link.hreflang = locale;
     }
     const guide = guides[locale];
     for (const link of guideLinks) {

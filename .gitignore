@@ -10,5 +10,10 @@ dist/
 *.spm
 *.model
 shared_vocabulary.*
-/site/report/
+/site/report/*
+!/site/report/index.html
+!/site/report/en/
+!/site/report/en/index.html
+!/site/report/ja/
+!/site/report/ja/index.html
 /site/extension/

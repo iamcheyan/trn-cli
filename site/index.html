@@ -30,7 +30,7 @@
       <a href="#download" data-copy="download">下载</a>
       <a href="#browser-extension" data-copy="extensionNav">浏览器扩展</a>
       <a href="#start" data-copy="start">上手</a>
-      <a href="./report/" data-report hreflang="zh-CN"><span data-copy="report">实测报告</span><span aria-hidden="true">↗</span></a>
+      <a href="./model-tests.html"><span data-copy="report">四模型实测</span><span aria-hidden="true">↗</span></a>
     </nav>
     <div class="preferences">
       <div class="locale" hidden>
@@ -72,7 +72,7 @@
           </div>
           <div class="specimen-foot eyebrow"><span data-copy="local">本机推理</span><span>TranslateGemma 4B</span></div>
         </div>
-        <figcaption><span data-copy="caption">原始输出；此处不运行模型。</span> <a href="./report/#s1" data-report hreflang="zh-CN" data-copy="sampleLink">查看 0.3.2-go 样本</a></figcaption>
+        <figcaption><span data-copy="caption">原始输出；此处不运行模型。</span> <a href="./model-tests.html#s1" data-copy="sampleLink">查看 S1 四模型结果</a></figcaption>
       </figure>
     </section>
 
@@ -224,9 +224,9 @@ trn <span class="code-option">--from</span> zh <span class="code-option">-t</spa
         <h2 id="quality-title" data-copy="qualityTitle">轻量的日常翻译</h2>
       </div>
       <div class="quality-copy">
-        <p data-copy="qualityBody">trn 默认使用 4B 模型，兼顾模型大小、翻译速度和译文质量，适合日常阅读和起草译文。历史版本 v0.3.2-go 的 CPU 实测覆盖中英日互译的六个方向，模型加载后，短句通常几秒就能译完。</p>
-        <p data-copy="qualityNote">报告收录了从短句到四段长文的 13 个样本。可以对照原文和模型直接给出的译文，也能看到每条的耗时和点评。</p>
-        <a class="text-link" href="./report/" data-report hreflang="zh-CN"><span data-copy="reportLink">查看 13 条翻译实测</span> <span aria-hidden="true">↗</span></a>
+        <p data-copy="qualityBody">四款本地模型在同一台 Ryzen 9 5900HX、64 GB 内存的 Linux 主机上，使用网站原有的 13 条中英日样本逐条测试。报告并列展示原文、未经编辑的译文、耗时和峰值内存，并按质量、速度和资源消耗分别排序。</p>
+        <p data-copy="qualityNote">包含 6 个互译方向、短句、长句、单段和四段长文。排名依据逐条语义复核；译文中发现的遗漏、错译和重复都会标出。</p>
+        <a class="text-link" href="./model-tests.html"><span data-copy="reportLink">查看四款模型、104 条逐条输出和排名</span> <span aria-hidden="true">↗</span></a>
       </div>
     </section>
   </main>

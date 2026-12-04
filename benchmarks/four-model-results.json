@@ -1,0 +1,1021 @@
+{
+  "cases": [
+    {
+      "id": "S1",
+      "source_lang": "zh",
+      "target_lang": "ja",
+      "text": "到家了给我发个消息。",
+      "kind": "短句",
+      "chars": 10
+    },
+    {
+      "id": "S2",
+      "source_lang": "zh",
+      "target_lang": "en",
+      "text": "雨停了我们再出门。",
+      "kind": "短句",
+      "chars": 9
+    },
+    {
+      "id": "S3",
+      "source_lang": "ja",
+      "target_lang": "zh",
+      "text": "お先に失礼します。",
+      "kind": "短句",
+      "chars": 9
+    },
+    {
+      "id": "S4",
+      "source_lang": "ja",
+      "target_lang": "en",
+      "text": "無理しないでくださいね。",
+      "kind": "短句",
+      "chars": 12
+    },
+    {
+      "id": "S5",
+      "source_lang": "en",
+      "target_lang": "zh",
+      "text": "I’m running a little late.",
+      "kind": "短句",
+      "chars": 26
+    },
+    {
+      "id": "S6",
+      "source_lang": "en",
+      "target_lang": "ja",
+      "text": "Thank you for taking the time to review the draft.",
+      "kind": "短句",
+      "chars": 50
+    },
+    {
+      "id": "L1",
+      "source_lang": "zh",
+      "target_lang": "ja",
+      "text": "如果周五下午三点前还没有收到供应商的书面确认，我们就先按原计划发货，但不要通知客户新的到货日期，直到仓库核对完库存。",
+      "kind": "长句",
+      "chars": 58
+    },
+    {
+      "id": "L2",
+      "source_lang": "ja",
+      "target_lang": "en",
+      "text": "当初は来月から新しい予約システムに切り替える予定でしたが、旧システムから移行したデータの一部に誤りが見つかったため、修正が終わるまでは現在の方法を続けることにしました。",
+      "kind": "长句",
+      "chars": 84
+    },
+    {
+      "id": "L3",
+      "source_lang": "en",
+      "target_lang": "zh",
+      "text": "Unless the payment is received by 5 p.m. on June 18, the reservation will be released automatically, but the deposit will not be refunded if the cancellation request was submitted after June 15.",
+      "kind": "长句",
+      "chars": 194
+    },
+    {
+      "id": "P1",
+      "source_lang": "zh",
+      "target_lang": "en",
+      "text": "市立图书馆下周一开始更换照明系统。施工期间，二楼阅览室暂停开放，但一楼的借还书柜台照常服务。已经预约座位的读者无需重新申请，工作人员会在周五前发邮件告知临时座位的位置。",
+      "kind": "单段",
+      "chars": 84
+    },
+    {
+      "id": "P2",
+      "source_lang": "ja",
+      "target_lang": "zh",
+      "text": "先日は新しい申込フォームの確認にご協力いただき、ありがとうございました。ご指摘のあった入力欄は修正しましたが、スマートフォンでの表示はまだ確認中です。差し支えなければ、修正版の公開は来週の月曜日までお待ちいただけますでしょうか。",
+      "kind": "单段",
+      "chars": 114
+    },
+    {
+      "id": "P3",
+      "source_lang": "en",
+      "target_lang": "ja",
+      "text": "The 8:40 train from Westbridge has been canceled because of a signal failure. Passengers with a valid ticket can use the 9:15 service at no extra charge. If you decide not to travel, keep your ticket and apply for a refund within 14 days.",
+      "kind": "单段",
+      "chars": 238
+    },
+    {
+      "id": "D1",
+      "source_lang": "zh",
+      "target_lang": "en",
+      "text": "为了减少一次性迁移带来的风险，我们把整个过程拆成准备、复制、校验和切换四个阶段。准备阶段先读取旧系统的配置与数据清单，记录每张表的行数、每个文件的字节数，以及最近一次成功备份的时间。然后在新系统创建空结构，但暂时不接收真实用户的写入。此时所有检查都只读取数据，不会删除旧文件，也不会修改生产数据库。负责迁移的人需要在记录里写明每一步的开始时间、完成时间和异常情况，其他同事可以根据同一份记录复核结果。\n\n复制阶段按固定批次传输数据，每个批次完成后立即计算校验值，并把结果与源端清单比较。如果网络中断，工具只重试尚未确认的批次，不会从头覆盖已经验证的数据。对于无法读取的文件，程序保存路径和错误类型，继续处理其他项目，最后集中报告失败项。图片、附件和普通文本分别记录，避免只看总字节数而遗漏数量差异。传输期间仍由旧系统处理用户请求；如果预计耗时超过两小时，就先暂停本次任务，查明瓶颈后再选择更小的批次。\n\n校验阶段至少做两次独立检查：第一次比较总数和校验值，第二次从新系统抽取样本，确认内容能正常打开、搜索和编辑。我们还会用只读账号检查关键记录，特别关注日期、时区、全角半角符号、换行和日文姓名。自动检查通过只说明数据格式一致，不代表业务流程已经正常，因此业务负责人要亲自完成一笔创建、更新和查询操作。若发现不一致，先保存两端的摘要和复现步骤，再从可靠备份恢复受影响的数据；在原因查清之前，不允许用新的结果覆盖旧端。\n\n切换阶段安排在访问量较低的时间进行。开始前通知相关人员，停止旧系统的写入，完成最后一次增量复制，然后重新核对记录数。只有负责人和复核人都确认清单无误，才把入口切到新系统。切换后保留旧系统和备份至少七天，同时观察错误率、响应时间和用户反馈。若出现无法在十五分钟内解决的严重问题，立即按预案把入口切回旧系统，并记录切回时间与原因。确认新系统连续稳定运行一周后，才讨论何时归档旧数据；归档和删除必须分开审批，任何人都不能因为迁移任务“显示成功”就提前清空备份。",
+      "kind": "四段长文",
+      "chars": 836
+    }
+  ],
+  "machines": [
+    {
+      "key": "linux-amd64",
+      "name": "AMD Ryzen 9 5900HX",
+      "system": "NixOS 26.05 · Linux x86-64",
+      "logicalCPUs": 16,
+      "memoryGiB": 64,
+      "trnVersion": "0.3.10",
+      "toolchain": "Go 1.26.10 本机编译；main 83c7341",
+      "sourceCommit": "83c73419d6338418fc55784d931d487a7061626b",
+      "goVersion": "1.26.10",
+      "loadNote": "测试时同机还有 CPU 密集任务；采样到 load average 52.85（16 逻辑核心）。绝对耗时反映这一时段的共享负载，不代表空闲机器上限。",
+      "measurement": "trn CLI 单次调用到完整译文；Gemma 复用本机常驻 llama.cpp 服务；NLLB 每条由独立 Python/CTranslate2 进程推理。",
+      "recommendation": "日常默认推荐 Gemma 4B：质量排序第 2，峰值内存约 3.40 GiB、13 条总计 152.64 秒。质量优先可选 Gemma 12B（第 1），但总耗时约 456.84 秒、峰值 RSS 14.43 GiB。NLLB 600M 最快省内存，但明显错译最多。",
+      "models": [
+        {
+          "key": "gemma-4b",
+          "name": "TranslateGemma 4B Q4_K_M",
+          "shortName": "Gemma 4B",
+          "weight": "2.49 GB",
+          "qualityRank": 2,
+          "qualityNote": "质量接近 12B；本组短句有时态/语气小偏差，段落约束保留较好。",
+          "usageNote": "最高质量排序第 2；四款中的平衡推荐。",
+          "status": "13 / 13 成功",
+          "results": [
+            {
+              "id": "S1",
+              "seconds": 2.86,
+              "peakRSSGiB": 2.959,
+              "exit": 0,
+              "output": "家に到着したら、メッセージを送ってください。"
+            },
+            {
+              "id": "S2",
+              "seconds": 3.188,
+              "peakRSSGiB": 2.929,
+              "exit": 0,
+              "output": "The rain has stopped, so let's go out again."
+            },
+            {
+              "id": "S3",
+              "seconds": 2.718,
+              "peakRSSGiB": 2.954,
+              "exit": 0,
+              "output": "请原谅我先离开。"
+            },
+            {
+              "id": "S4",
+              "seconds": 2.88,
+              "peakRSSGiB": 2.976,
+              "exit": 0,
+              "output": "Please don't overexert yourself."
+            },
+            {
+              "id": "S5",
+              "seconds": 2.729,
+              "peakRSSGiB": 3.0,
+              "exit": 0,
+              "output": "我有点迟到了。"
+            },
+            {
+              "id": "S6",
+              "seconds": 3.149,
+              "peakRSSGiB": 3.023,
+              "exit": 0,
+              "output": "ドラフト版のレビューにご協力いただき、ありがとうございました。"
+            },
+            {
+              "id": "L1",
+              "seconds": 7.988,
+              "peakRSSGiB": 3.057,
+              "exit": 0,
+              "output": "もし金曜日の午後3時までにサプライヤーからの書面による確認が届かない場合、まずは当初の計画に基づき発送しますが、倉庫での在庫確認が完了するまでは、新しい到着予定日を顧客に通知しません。"
+            },
+            {
+              "id": "L2",
+              "seconds": 7.168,
+              "peakRSSGiB": 3.082,
+              "exit": 0,
+              "output": "Initially, we planned to switch to the new reservation system starting next month. However, after discovering errors in some of the data migrated from the old system, we decided to continue using the current method until the errors are corrected."
+            },
+            {
+              "id": "L3",
+              "seconds": 7.21,
+              "peakRSSGiB": 3.107,
+              "exit": 0,
+              "output": "除非在6月18日下午5点前收到付款，否则预订将自动取消。但如果取消申请是在6月15日之后提交的，则押金将不予退还。"
+            },
+            {
+              "id": "P1",
+              "seconds": 9.799,
+              "peakRSSGiB": 3.131,
+              "exit": 0,
+              "output": "The city's public library will begin replacing its lighting system starting next week. During the construction, the second-floor reading room will be closed, but the first-floor circulation desk will remain open. Patrons who have already reserved a seat do not need to reapply; staff will email them the location of the temporary seating before Friday."
+            },
+            {
+              "id": "P2",
+              "seconds": 7.742,
+              "peakRSSGiB": 3.136,
+              "exit": 0,
+              "output": "非常感谢您前几天协助确认新的申请表。我已经对您提出的问题进行了修改，但目前仍在确认在智能手机上的显示效果。如果可以，请您耐心等待到下周一，届时我们会发布修改后的版本。"
+            },
+            {
+              "id": "P3",
+              "seconds": 9.084,
+              "peakRSSGiB": 3.139,
+              "exit": 0,
+              "output": "ウェストブリッジ発8:40の列車は、信号システムの故障により運休となりました。有効なチケットをお持ちの方は、9:15の列車を無料でご利用いただけます。もし旅行を中止される場合は、チケットを保管し、14日以内に払い戻しを申請してください。"
+            },
+            {
+              "id": "D1",
+              "seconds": 86.121,
+              "peakRSSGiB": 3.404,
+              "exit": 0,
+              "output": "To minimize the risks associated with one-time migration, we have broken down the entire process into four stages: preparation, copying, verification, and switching. During the preparation stage, we first read the configuration and data list from the old system, recording the number of rows in each table, the byte size of each file, and the last successful backup time. Then, we create an empty structure in the new system, but initially do not accept real user writes. At this stage, all checks only read data, without deleting old files or modifying the production database. The person responsible for the migration must record the start time, completion time, and any exceptions for each step, and other colleagues can verify the results based on the same record.\n\nDuring the replication phase, data is transferred in fixed batches. After each batch is completed, the checksum is immediately calculated, and the result is compared with the source list. If the network connection is interrupted, the tool only retries the unconfirmed batches, without overwriting the data that has already been verified. For files that cannot be read, the program saves the file path and error type, and continues processing other items. Finally, it compiles a report of the failed items. Images, attachments, and plain text are recorded separately to avoid overlooking differences in quantity based solely on the total byte count. During the transfer, the old system continues to handle user requests. If the estimated time exceeds two hours, the task is temporarily paused to identify the bottleneck, and then smaller batches are selected.\n\nThe validation process should be performed at least twice independently: the first check compares the total count and validation values, and the second involves extracting a new sample from the system to ensure that the content can be opened, searched, and edited correctly. We also use read-only accounts to check key records, paying particular attention to dates, time zones, full/half-width characters, line breaks, and Japanese names. While passing the automated check indicates that the data format is consistent, it does not guarantee that the business process is functioning correctly. Therefore, the business owner must personally perform one creation, update, and query operation. If inconsistencies are found, first save summaries from both ends and the steps to reproduce the issue, and then restore the affected data from a reliable backup. Before using the new results to overwrite the old end, the cause must be determined.\n\nThe transition phase will be carried out during periods of low traffic. Prior to the switch, relevant personnel will be notified, the old system's write operations will be stopped, and a final incremental copy will be performed. Then, the record count will be verified again. Only the responsible person and the reviewer must confirm that the list is accurate before the switch to the new system is completed. After the switch, the old system and its backup will be retained for at least seven days, while monitoring error rates, response times, and user feedback. If a serious issue that cannot be resolved within fifteen minutes arises, the switch back to the old system will be immediately implemented according to the plan, and the time and reason for the switch will be recorded. After the new system has been running stably for one week, the decision on when to archive the old data will be discussed. Archiving and deletion must be approved separately, and no one should prematurely clear the backup simply because the migration task \"appears successful.\""
+            }
+          ],
+          "totalSeconds": 152.64,
+          "medianSeconds": 7.17,
+          "peakRSSGiB": 3.404,
+          "speedRank": 3,
+          "memoryRank": 3
+        },
+        {
+          "key": "gemma-12b",
+          "name": "TranslateGemma 12B Q4_K_M",
+          "shortName": "Gemma 12B",
+          "weight": "7.30 GB",
+          "qualityRank": 1,
+          "qualityNote": "本组细节、语气与操作条件整体最佳；个别段落仍需逐条校对。",
+          "usageNote": "质量排序第 1；质量优先选择。",
+          "status": "13 / 13 成功",
+          "results": [
+            {
+              "id": "S1",
+              "seconds": 31.916,
+              "peakRSSGiB": 13.239,
+              "exit": 0,
+              "output": "家に着いたら、メッセージを送ってください。"
+            },
+            {
+              "id": "S2",
+              "seconds": 8.679,
+              "peakRSSGiB": 13.299,
+              "exit": 0,
+              "output": "We'll go out again once the rain stops."
+            },
+            {
+              "id": "S3",
+              "seconds": 7.964,
+              "peakRSSGiB": 13.362,
+              "exit": 0,
+              "output": "不好意思，我先走了。"
+            },
+            {
+              "id": "S4",
+              "seconds": 8.64,
+              "peakRSSGiB": 13.419,
+              "exit": 0,
+              "output": "Please don't push yourself too hard."
+            },
+            {
+              "id": "S5",
+              "seconds": 8.235,
+              "peakRSSGiB": 13.481,
+              "exit": 0,
+              "output": "我可能要晚一点到了。"
+            },
+            {
+              "id": "S6",
+              "seconds": 8.211,
+              "peakRSSGiB": 13.544,
+              "exit": 0,
+              "output": "草案をご検討いただき、ありがとうございました。"
+            },
+            {
+              "id": "L1",
+              "seconds": 21.751,
+              "peakRSSGiB": 13.567,
+              "exit": 0,
+              "output": "もし金曜日の午後3時までにサプライヤーからの書面による確認が届かない場合は、当初の計画通りに発送を進めます。ただし、倉庫で在庫を確認するまでは、顧客に対して新しい納品予定日を通知することは避けてください。"
+            },
+            {
+              "id": "L2",
+              "seconds": 21.062,
+              "peakRSSGiB": 13.612,
+              "exit": 0,
+              "output": "Initially, we planned to switch to a new reservation system next month. However, we discovered some errors in a portion of the data being migrated from the old system. Therefore, we will continue using the current method until these errors are corrected."
+            },
+            {
+              "id": "L3",
+              "seconds": 19.726,
+              "peakRSSGiB": 13.653,
+              "exit": 0,
+              "output": "除非在6月18日下午5点之前收到付款，否则预订将自动失效。但如果取消申请是在6月15日之后提交的，我们将不退还已支付的押金。"
+            },
+            {
+              "id": "P1",
+              "seconds": 29.572,
+              "peakRSSGiB": 13.697,
+              "exit": 0,
+              "output": "The municipal library will begin replacing its lighting system next week. During the construction period, the reading room on the second floor will be temporarily closed. However, the book borrowing and return counter on the first floor will remain open and operational. Readers who have already reserved seats do not need to reapply; staff will send out emails before Friday to inform them of the temporary seating arrangements."
+            },
+            {
+              "id": "P2",
+              "seconds": 22.36,
+              "peakRSSGiB": 13.756,
+              "exit": 0,
+              "output": "非常感谢您上次配合我们检查新的申请表单。我们已经对您提出的输入项进行了修改，但手机上的显示效果仍在确认中。如果您不介意，能否请您在下周的周一之前等待修改后的版本发布？"
+            },
+            {
+              "id": "P3",
+              "seconds": 29.796,
+              "peakRSSGiB": 13.804,
+              "exit": 0,
+              "output": "ウェストブリッジ発8時40分の列車は、信号の故障により運休となりました。有効な切符をお持ちのお客様は、追加料金なしで9時15分発の列車をご利用いただけます。もしご乗車をキャンセルされる場合は、切符を保管し、14日以内に払い戻しを申請してください。"
+            },
+            {
+              "id": "D1",
+              "seconds": 238.932,
+              "peakRSSGiB": 14.433,
+              "exit": 0,
+              "output": "To minimize the risks associated with a one-time migration, we have broken down the entire process into four stages: preparation, replication, verification, and switchover. In the preparation stage, we first read the configuration and data inventory of the old system, recording the number of rows in each table, the number of bytes in each file, and the time of the last successful backup. Then, we create an empty structure in the new system, but temporarily do not allow real users to write data. At this stage, all checks only read data; no old files are deleted, and the production database is not modified. The person responsible for the migration must record the start and completion times of each step, as well as any anomalies encountered. Other colleagues can then review the results based on the same record.\n\nThe copying process transfers data in fixed batches. After each batch is completed, a checksum is calculated immediately and compared with the source manifest. If the network connection is interrupted, the tool only retries unconfirmed batches and does not overwrite data that has already been verified. For files that cannot be read, the program saves the file path and error type, continues processing other items, and reports all failures in a consolidated report. Images, attachments, and plain text are recorded separately to avoid overlooking discrepancies in quantity, even when considering the total number of bytes. During the transfer, the old system continues to handle user requests. If the estimated completion time exceeds two hours, the task is paused, the bottleneck is investigated, and then a smaller batch size is selected.\n\nDuring the validation phase, we perform at least two independent checks. The first check compares the total count and the checksum value. The second check involves extracting samples from the new system to verify that the content can be opened, searched, and edited correctly. We also use read-only accounts to check critical records, paying particular attention to dates, time zones, full-width and half-width characters, line breaks, and Japanese names. Passing the automated checks only indicates that the data format is consistent; it does not guarantee that the business processes are functioning correctly. Therefore, the business owner must personally perform a complete set of operations, including creating, updating, and querying data. If any inconsistencies are found, first save the summaries and reproduction steps from both ends, then restore the affected data from a reliable backup. Until the cause is identified, do not use the new results to overwrite the old data.\n\nThe switchover is scheduled for a time when website traffic is low. Before starting, notify all relevant personnel, stop all write operations to the old system, complete the final incremental replication, and then re-verify the record count. Only after the responsible person and the reviewer confirm that the checklist is accurate will the entry point be switched to the new system. After the switchover, the old system and its backups must be retained for at least seven days. During this time, monitor the error rate, response time, and user feedback. If any critical issues arise that cannot be resolved within fifteen minutes, immediately revert the entry point back to the old system according to the pre-defined plan, and record the reversion time and the reason for the reversion. Only after the new system has operated stably for a week can the discussion about archiving the old data begin. Archiving and deletion must be approved separately, and no one should prematurely clear the backups simply because the migration task \"appears\" successful."
+            }
+          ],
+          "totalSeconds": 456.84,
+          "medianSeconds": 21.06,
+          "peakRSSGiB": 14.433,
+          "speedRank": 4,
+          "memoryRank": 4
+        },
+        {
+          "key": "nllb-600m",
+          "name": "NLLB-200 distilled 600M INT8",
+          "shortName": "NLLB 600M",
+          "weight": "0.62 GB",
+          "qualityRank": 4,
+          "qualityNote": "速度和内存低；但本组有多条明显语义错误，长文用词不可靠。",
+          "usageNote": "轻量草译；重要内容须逐条核对。",
+          "status": "13 / 13 成功",
+          "results": [
+            {
+              "id": "S1",
+              "seconds": 3.136,
+              "peakRSSGiB": 0.708,
+              "exit": 0,
+              "output": "家に帰って私にメッセージを送ってくれ"
+            },
+            {
+              "id": "S2",
+              "seconds": 2.619,
+              "peakRSSGiB": 0.709,
+              "exit": 0,
+              "output": "It stopped raining and we went out again."
+            },
+            {
+              "id": "S3",
+              "seconds": 2.598,
+              "peakRSSGiB": 0.708,
+              "exit": 0,
+              "output": "首先,我很抱歉."
+            },
+            {
+              "id": "S4",
+              "seconds": 2.587,
+              "peakRSSGiB": 0.708,
+              "exit": 0,
+              "output": "Don't give up on me."
+            },
+            {
+              "id": "S5",
+              "seconds": 2.106,
+              "peakRSSGiB": 0.704,
+              "exit": 0,
+              "output": "我迟到了一点."
+            },
+            {
+              "id": "S6",
+              "seconds": 2.641,
+              "peakRSSGiB": 0.709,
+              "exit": 0,
+              "output": "ドラフトのレビューに時間を割いてくれてありがとう."
+            },
+            {
+              "id": "L1",
+              "seconds": 3.829,
+              "peakRSSGiB": 0.724,
+              "exit": 0,
+              "output": "金曜日の午後3時までにサプライヤーからの書面確認を受けていない場合,私たちは原発予定通りに出荷します. しかし,倉庫の準備が完了するまで,新しい到着日を顧客に知らせません."
+            },
+            {
+              "id": "L2",
+              "seconds": 4.339,
+              "peakRSSGiB": 0.732,
+              "exit": 0,
+              "output": "We were originally going to switch to a new reservation system next month, but we found some of the data that had been transferred from the old system to be incorrect, so we decided to keep doing it the way we were doing it until we finished fixing it."
+            },
+            {
+              "id": "L3",
+              "seconds": 3.781,
+              "peakRSSGiB": 0.74,
+              "exit": 0,
+              "output": "除非在下午5点之前收到付款.在6月18日,预订将自动发放,但如果取消请求于6月15日后提交,则不会退还存款."
+            },
+            {
+              "id": "P1",
+              "seconds": 3.896,
+              "peakRSSGiB": 0.761,
+              "exit": 0,
+              "output": "The city library will start replacing the lighting system next Monday. During construction, the reading room on the second floor was suspended, but the book counter on the first floor served as usual. Readers who have already reserved seats do not need to reapply, and staff will be notified by email before Friday of the location of the temporary seat."
+            },
+            {
+              "id": "P2",
+              "seconds": 3.657,
+              "peakRSSGiB": 0.751,
+              "exit": 0,
+              "output": "谢谢你昨天帮我查看了新的申请表.我已经修改了你提到的输入欄位,但我仍然在查看智能手机上的显示.如果没有任何支持,你能等到下周一才发布更改版吗?"
+            },
+            {
+              "id": "P3",
+              "seconds": 3.089,
+              "peakRSSGiB": 0.756,
+              "exit": 0,
+              "output": "ウェストブリッジからの8時40分の列車は信号故障のためキャンセルされました有効なチケットを持つ乗客は,追加料なしで9時15分サービスを利用できます.旅行しない場合は,チケットを保持し,14日以内に払い戻しを申請してください."
+            },
+            {
+              "id": "D1",
+              "seconds": 14.624,
+              "peakRSSGiB": 1.015,
+              "exit": 0,
+              "output": "To reduce the risks of one-off migration, we have broken down the entire process into four stages of preparation, copying, calibration and switching. The preparation phase begins with reading the configuration and data list of the old system, recording the number of rows in each table, the number of bytes in each file, and the last successful backup time. Then the new system creates an empty structure, but temporarily does not receive actual user input. All checks are read-only and do not delete old files or modify production databases. The person in charge of the migration needs to write down the start time, completion time and exceptional circumstances of each step in the record, and other colleagues can review the same record based on the results.\n\nThe replication phase is based on fixed batch transmission data, which is calculated immediately after the completion of each batch and compares the results to the source-end list. If the network disrupts, the tool will only retest unconfirmed batches and will not cover verified data from scratch. For unreadable files, the program saves paths and error types, continues to process other projects, and finally concentrates on reporting failures. Record images, attachments, and plain text, respectively, to avoid missing the number difference by looking only at the total number of bytes. User requests are still processed by the old system during transmission; if they are expected to take more than two hours, the task is suspended and a smaller batch is selected after identifying the bottleneck.\n\nAt least two separate checks are performed during the validation phase: the first is to compare the total and validation values, and the second is to extract samples from the new system to confirm that the content can be opened, searched and edited properly. We'll also check critical records with just-read accounts, with particular attention to dates, time zones, full-angle semicolon symbols, alternating lines, and Japanese names. Automatic checks are only made to indicate that the data format is consistent, and do not mean that the business processes are normal, so the business manager must personally complete a creation, update and query operation. If inconsistencies are found, save the summary and restore steps at both ends, and then recover the affected data from a reliable backup; it is not allowed to cover the old end with new results until the cause is established.\n\nThe switching phase is scheduled to take place at a lower visitor time. Notify the relevant person before the start, stop writing the old system, complete the last incremental copy, and then re-verify the record number. Only the supervisor and the reviewer verified that the list was correct and cut the entrance to the new system. Keep old systems and backups for at least seven days after switching, while observing error rates, response times and user feedback. If there is a serious problem that cannot be solved within fifteen minutes, the entrance to the old system should be cut immediately and the time and cause of the cut should be recorded. Confirming that the new system is running steadily for a week, discusses when to file old data; filing and deleting must be approved separately, and no one can clear backups in advance because the migration task bar successfully shows failure."
+            }
+          ],
+          "totalSeconds": 52.9,
+          "medianSeconds": 3.14,
+          "peakRSSGiB": 1.015,
+          "speedRank": 1,
+          "memoryRank": 1
+        },
+        {
+          "key": "nllb-1.3b",
+          "name": "NLLB-200 distilled 1.3B INT8",
+          "shortName": "NLLB 1.3B",
+          "weight": "1.38 GB",
+          "qualityRank": 3,
+          "qualityNote": "优于 600M 的可读性，但仍有句子重复、语义偏差和条件句失真。",
+          "usageNote": "资源较省的草译，质量低于 Gemma。",
+          "status": "13 / 13 成功",
+          "results": [
+            {
+              "id": "S1",
+              "seconds": 4.802,
+              "peakRSSGiB": 1.421,
+              "exit": 0,
+              "output": "家に帰ってきて,私にメッセージを送った."
+            },
+            {
+              "id": "S2",
+              "seconds": 4.388,
+              "peakRSSGiB": 1.42,
+              "exit": 0,
+              "output": "The rain stopped and we went out again."
+            },
+            {
+              "id": "S3",
+              "seconds": 4.209,
+              "peakRSSGiB": 1.422,
+              "exit": 0,
+              "output": "首先请原谅我."
+            },
+            {
+              "id": "S4",
+              "seconds": 3.713,
+              "peakRSSGiB": 1.421,
+              "exit": 0,
+              "output": "Please don't ignore it."
+            },
+            {
+              "id": "S5",
+              "seconds": 4.124,
+              "peakRSSGiB": 1.42,
+              "exit": 0,
+              "output": "我有点迟到了."
+            },
+            {
+              "id": "S6",
+              "seconds": 4.122,
+              "peakRSSGiB": 1.421,
+              "exit": 0,
+              "output": "草稿を見直してくれてありがとう."
+            },
+            {
+              "id": "L1",
+              "seconds": 6.993,
+              "peakRSSGiB": 1.465,
+              "exit": 0,
+              "output": "金曜の午後3時までにサプライヤーの書面による確認が届いていない場合は,予定通りに発送します.しかし,倉庫のチェックが完了するまで顧客に新しい到着日を通知しないでください."
+            },
+            {
+              "id": "L2",
+              "seconds": 6.889,
+              "peakRSSGiB": 1.469,
+              "exit": 0,
+              "output": "Initially, we planned to switch to the new booking system next month, but we found errors in some of the data that we transferred from the old system, so we decided to continue with the current method until the correction is complete."
+            },
+            {
+              "id": "L3",
+              "seconds": 6.051,
+              "peakRSSGiB": 1.474,
+              "exit": 0,
+              "output": "除非在下午5点前收到付款.6月18日,预订将自动释放,但如果取消请求是在6月15日之后提交的,则不会退还押金."
+            },
+            {
+              "id": "P1",
+              "seconds": 6.728,
+              "peakRSSGiB": 1.537,
+              "exit": 0,
+              "output": "The city library will start replacing its lighting system next Monday. The second-floor reading room was suspended during construction, but the first-floor lending counter remained open. Readers who have already booked a seat do not need to reapply, and the staff will send an email before Friday informing them of the location of the temporary seat."
+            },
+            {
+              "id": "P2",
+              "seconds": 6.013,
+              "peakRSSGiB": 1.512,
+              "exit": 0,
+              "output": "谢谢你们在前一天帮助我确认了新申请表.您所指出的输入框已修改,但您的智能手机显示仍在检查中.如果不支持,我们可以等到下周一才公布."
+            },
+            {
+              "id": "P3",
+              "seconds": 5.294,
+              "peakRSSGiB": 1.511,
+              "exit": 0,
+              "output": "ウェストブリッジからの8時40分列車は信号障害のためキャンセルされました.有効なチケットを持っている乗客は,追加料金なしで9:15のサービスを利用できます.旅行しない場合は チケットを保管し 14 日以内に返済を申請してください"
+            },
+            {
+              "id": "D1",
+              "seconds": 28.104,
+              "peakRSSGiB": 1.866,
+              "exit": 0,
+              "output": "To reduce the risk of a one-off migration, we break down the whole process into four stages: preparation, replication, verification and switching. In the preparation phase, read the configuration and data list of the old system, record the number of rows in each table, the number of bytes in each file, and the last successful backup time. Then create an empty structure in the new system, but temporarily do not receive input from real users. At this time, all checks read only data, do not delete old files, and do not modify the production database. The person in charge of the migration needs to record the start and finish times of each step and the exceptional circumstances, which can be reviewed by other colleagues based on the same record.\n\nIn the replication phase, the data is transferred in fixed batches, the validation value is calculated immediately after each batch is completed, and the results are compared to the source list. In the event of a network disruption, the tool only retests unconfirmed batches and does not overwrite verified data from scratch. For unreadable files, saved paths and error types, continue to work on other items and finally focus on reporting failure items. Images, attachments, and plain text are recorded separately to avoid omitting numerical differences by looking only at the total byte count. The user request is still processed by the old system during the transmission; if it is expected to take more than two hours, pause the task and select a smaller batch after identifying the bottleneck.\n\nDuring the verification phase, at least two separate checks are performed: the first compares the total and the verification value, and the second extracts a sample from the new system to ensure that the content can be opened, searched and edited properly. We also check key records with a read-only account, paying particular attention to dates, time zones, full-length semicolon symbols, line switches and Japanese names. Automatic checking by merely stating data consistency does not mean that the business process is normal, so the business manager must personally complete a creation, update and query operation. If inconsistencies are found, save the summary and recovery steps at both ends before recovering the affected data from a reliable backup; it is not allowed to overwrite the old end with new results until the cause is clarified.\n\nThe switching phase is scheduled to take place at times of low attendance. Notify the relevant person before starting, stop writing to the old system, complete the last incremental copy, and then re-check the record number. Only the person in charge and the reviewer can confirm that the list is correct and cut the entrance to the new system. Keep the old systems and backups for at least seven days after switching while observing error rates, response times and user feedback. If there is a serious problem that cannot be resolved within fifteen minutes, immediately disconnect the entrance to the old system as planned, and record the time and reason for the disconnection. It is not discussed when to archive old data until a week after the new system has been confirmed to be running continuously; archiving and deletion must be approved separately, and no one can clear backups in advance because the migration taskbar shows a successful one."
+            }
+          ],
+          "totalSeconds": 91.43,
+          "medianSeconds": 5.29,
+          "peakRSSGiB": 1.866,
+          "speedRank": 2,
+          "memoryRank": 2
+        }
+      ],
+      "cpu": "AMD Ryzen 9 5900HX",
+      "toolchain": "trn 0.3.10 code · Go 1.26.10 local build from main 83c7341",
+      "observations": [
+        "Gemma 12B 的 S1 冷启动耗时较长；后续短样本明显更快。",
+        "4B 与 12B 保留了长文中的大多数回滚、审批、保留期约束；12B 措辞更自然。",
+        "NLLB 两款的段落速度较快，但短句和长文均出现可核实的语义错误。"
+      ]
+    },
+    {
+      "key": "apple-m1-max",
+      "name": "Apple M1 Max · MacBookPro18,4",
+      "system": "macOS 27.0.1 · Darwin arm64",
+      "logicalCPUs": 10,
+      "memoryGiB": 64,
+      "trnVersion": "0.3.10-dev",
+      "sourceCommit": "83c73419d6338418fc55784d931d487a7061626b (device source checkout)",
+      "goVersion": null,
+      "toolchain": "Installed ~/.local/bin/trn 0.3.10-dev; device repository checkout HEAD 83c7341",
+      "loadNote": "测试时设备快照约 57% CPU 忙碌、load average 40.03（10 逻辑核心）。绝对耗时反映该时段的共享负载。",
+      "measurement": "使用安装后的 ~/.local/bin/trn；XDG 配置/缓存放在独立临时目录，TRN_MODEL_PATH 指向已校验的本机模型，Gemma 使用已安装 llama.cpp runtime，NLLB 使用 trn 随附的 CPython/CTranslate2。模型逐个顺序运行，每个 Gemma 测试后停止本次临时服务；用户的 47831/Gemma 4B 服务不受影响。",
+      "serviceRestart": "用户原有 47831/Gemma 4B 服务已按请求停止并重启；重启后 /health 返回 status=ok，使用已安装 CLI 成功翻译。52 条重启后对照测试使用独立临时缓存/配置及 47832 端口，未接管该服务。",
+      "recommendation": "重启后统一测试中，Gemma 4B 用时最短（31.19 秒），峰值 3.58 GiB；Gemma 12B 质量复核第一，耗时 93.57 秒、峰值 10.00 GiB。NLLB 600M 内存最低但日语和长文有显著错译，NLLB 1.3B 的整体耗时更高。",
+      "models": [
+        {
+          "key": "gemma-4b",
+          "name": "TranslateGemma 4B Q4_K_M",
+          "shortName": "Gemma 4B",
+          "weight": "2.49 GB",
+          "qualityRank": 2,
+          "qualityNote": "质量接近 12B；本组短句有时态/语气小偏差，段落约束保留较好。",
+          "usageNote": "最高质量排序第 2；四款中的平衡推荐。",
+          "status": "13 / 13 成功",
+          "results": [
+            {
+              "id": "S1",
+              "seconds": 4.321,
+              "peakRSSGiB": 3.016,
+              "exit": 0,
+              "output": "家に到着したら、メッセージを送ってください。"
+            },
+            {
+              "id": "S2",
+              "seconds": 0.461,
+              "peakRSSGiB": 3.026,
+              "exit": 0,
+              "output": "Once the rain stopped, we could go out again."
+            },
+            {
+              "id": "S3",
+              "seconds": 0.443,
+              "peakRSSGiB": 3.048,
+              "exit": 0,
+              "output": "请允许我先行。"
+            },
+            {
+              "id": "S4",
+              "seconds": 0.45,
+              "peakRSSGiB": 3.065,
+              "exit": 0,
+              "output": "Please don't overexert yourself."
+            },
+            {
+              "id": "S5",
+              "seconds": 0.378,
+              "peakRSSGiB": 3.087,
+              "exit": 0,
+              "output": "我有点迟到了。"
+            },
+            {
+              "id": "S6",
+              "seconds": 0.462,
+              "peakRSSGiB": 3.115,
+              "exit": 0,
+              "output": "ドラフト版のレビューにご協力いただき、ありがとうございました。"
+            },
+            {
+              "id": "L1",
+              "seconds": 1.281,
+              "peakRSSGiB": 3.164,
+              "exit": 0,
+              "output": "もし金曜日の午後3時までにサプライヤーからの書面による確認が届かない場合は、当初の計画に基づき発送しますが、倉庫での在庫確認が完了するまでは、顧客に新しい到着予定日を通知しないようにします。"
+            },
+            {
+              "id": "L2",
+              "seconds": 1.295,
+              "peakRSSGiB": 3.197,
+              "exit": 0,
+              "output": "Initially, we planned to switch to the new reservation system starting next month. However, after discovering errors in some of the data migrated from the old system, we decided to continue using the current method until the errors are corrected."
+            },
+            {
+              "id": "L3",
+              "seconds": 1.259,
+              "peakRSSGiB": 3.231,
+              "exit": 0,
+              "output": "除非在6月18日下午5点前收到付款，否则预订将自动取消。但如果取消申请是在6月15日之后提交的，则押金将不予退还。"
+            },
+            {
+              "id": "P1",
+              "seconds": 1.78,
+              "peakRSSGiB": 3.266,
+              "exit": 0,
+              "output": "The city library will begin replacing its lighting system starting next week. During the construction, the reading room on the second floor will be closed, but the borrowing and returning desk on the first floor will remain open. Readers who have already reserved a seat do not need to reapply; staff will send an email before Friday to inform them of the temporary seating location."
+            },
+            {
+              "id": "P2",
+              "seconds": 1.345,
+              "peakRSSGiB": 3.305,
+              "exit": 0,
+              "output": "非常感谢您之前协助确认新的申请表。我已经根据您的反馈修改了相关字段，但目前仍在确认在智能手机上的显示效果。如果可以，请您在下周一之前等待，以便我们发布修改后的版本。"
+            },
+            {
+              "id": "P3",
+              "seconds": 1.388,
+              "peakRSSGiB": 3.343,
+              "exit": 0,
+              "output": "ウェストブリッジ発の8:40便が、信号システムの故障により運休となりました。有効なチケットをお持ちの方は、9:15便を無料でご利用いただけます。もし旅行を中止される場合は、チケットを保管し、14日以内に払い戻しを申請してください。"
+            },
+            {
+              "id": "D1",
+              "seconds": 16.328,
+              "peakRSSGiB": 3.575,
+              "exit": 0,
+              "output": "To minimize the risks associated with a one-time migration, we have divided the entire process into four stages: preparation, copying, verification, and switching. During the preparation stage, we first read the configuration and data inventory of the old system, recording the number of rows in each table, the number of bytes in each file, and the last successful backup time. Then, we create an empty structure in the new system, but initially do not accept real user writes. At this stage, all checks only read data, without deleting old files or modifying the production database. The person responsible for the migration must record the start and end times, as well as any exceptions, for each step. Other colleagues can then review the results based on the same record.\n\nDuring the replication phase, data is transferred in fixed batches. After each batch is completed, the checksum is immediately calculated, and the result is compared with the source list. If the network connection is interrupted, the tool only retries the unverified batches, without overwriting the data that has already been verified. For files that cannot be read, the program saves the file path and error type, and continues processing other items. Finally, it compiles a report of the failed items. Images, attachments, and plain text are recorded separately to avoid overlooking differences in quantity based solely on the total byte count. During the transfer, the old system continues to handle user requests. If the estimated time exceeds two hours, the task is temporarily paused to identify the bottleneck, and then smaller batches are selected.\n\nThe validation process should be performed at least twice independently: the first check compares the total count and validation values, and the second involves extracting a new sample from the system to ensure that the content can be opened, searched, and edited correctly. We will also use read-only accounts to check key records, paying particular attention to dates, time zones, full/half-width characters, line breaks, and Japanese names. While passing the automated check indicates that the data format is consistent, it does not guarantee that the business process is functioning correctly. Therefore, the business owner must personally perform a creation, update, and query operation. If inconsistencies are found, first save summaries from both ends and the steps to reproduce the issue, and then restore the affected data from a reliable backup. Before using new results to overwrite the old end, the cause must be identified.\n\nThe transition phase will be carried out during periods of low traffic. Prior to starting, relevant personnel will be notified, the old system's write operations will be stopped, and a final incremental backup will be performed. Then, the record count will be verified again. Only the responsible person and the reviewer must confirm that the list is accurate before switching to the new system. After the switch, the old system and backup will be retained for at least seven days, while monitoring error rates, response times, and user feedback. If a critical issue that cannot be resolved within 15 minutes arises, the system will immediately be switched back to the old system, and the time and reason for the switch will be recorded. After the new system has been running stably for one week, the decision on when to archive the old data will be discussed. Archiving and deletion must be approved separately, and no one should prematurely clear the backup simply because the migration task \"appears successful.\""
+            }
+          ],
+          "totalSeconds": 31.19,
+          "medianSeconds": 1.28,
+          "peakRSSGiB": 3.575,
+          "speedRank": 1,
+          "memoryRank": 3
+        },
+        {
+          "key": "gemma-12b",
+          "name": "TranslateGemma 12B Q4_K_M",
+          "shortName": "Gemma 12B",
+          "weight": "7.30 GB",
+          "qualityRank": 1,
+          "qualityNote": "本组细节、语气与操作条件整体最佳；个别段落仍需逐条校对。",
+          "usageNote": "质量排序第 1；质量优先选择。",
+          "status": "13 / 13 成功",
+          "results": [
+            {
+              "id": "S1",
+              "seconds": 10.688,
+              "peakRSSGiB": 8.497,
+              "exit": 0,
+              "output": "家に着いたら、メッセージを送ってください。"
+            },
+            {
+              "id": "S2",
+              "seconds": 1.275,
+              "peakRSSGiB": 8.554,
+              "exit": 0,
+              "output": "We'll go out again once the rain stops."
+            },
+            {
+              "id": "S3",
+              "seconds": 0.916,
+              "peakRSSGiB": 8.614,
+              "exit": 0,
+              "output": "不好意思，我先走了。"
+            },
+            {
+              "id": "S4",
+              "seconds": 0.91,
+              "peakRSSGiB": 8.67,
+              "exit": 0,
+              "output": "Please don't push yourself too hard."
+            },
+            {
+              "id": "S5",
+              "seconds": 0.876,
+              "peakRSSGiB": 8.73,
+              "exit": 0,
+              "output": "我可能要晚一点到了。"
+            },
+            {
+              "id": "S6",
+              "seconds": 1.309,
+              "peakRSSGiB": 8.789,
+              "exit": 0,
+              "output": "草案をご覧いただき、ありがとうございました。"
+            },
+            {
+              "id": "L1",
+              "seconds": 3.825,
+              "peakRSSGiB": 8.827,
+              "exit": 0,
+              "output": "もし金曜日の午後3時までにサプライヤーからの書面による確認が届かない場合は、当初の計画通りに発送を進めます。ただし、倉庫が在庫を確認するまでは、顧客に対して新しい納品予定日を知らせないでください。"
+            },
+            {
+              "id": "L2",
+              "seconds": 3.84,
+              "peakRSSGiB": 8.921,
+              "exit": 0,
+              "output": "Initially, we planned to switch to a new reservation system starting next month. However, we discovered some errors in a portion of the data being migrated from the old system. Therefore, we will continue using the current method until these errors are corrected."
+            },
+            {
+              "id": "L3",
+              "seconds": 3.881,
+              "peakRSSGiB": 9.016,
+              "exit": 0,
+              "output": "除非在6月18日下午5点前收到付款，否则预订将自动取消。但如果取消请求是在6月15日之后提交的，我们将不退还已支付的押金。"
+            },
+            {
+              "id": "P1",
+              "seconds": 5.676,
+              "peakRSSGiB": 9.114,
+              "exit": 0,
+              "output": "The municipal library will begin replacing its lighting system next week. During the construction period, the reading room on the second floor will be temporarily closed. However, the book borrowing and return counter on the first floor will remain open and operational. Readers who have already reserved seats do not need to reapply; staff will send out emails before Friday to inform them of the temporary seating arrangements."
+            },
+            {
+              "id": "P2",
+              "seconds": 3.968,
+              "peakRSSGiB": 9.227,
+              "exit": 0,
+              "output": "非常感谢您上次配合检查新的申请表单。我们已经对您提出的问题进行了修改，但手机上的显示效果仍在确认中。如果您不介意，能否请您在下周一之前稍作等待，届时我们将发布修改后的版本。"
+            },
+            {
+              "id": "P3",
+              "seconds": 5.542,
+              "peakRSSGiB": 9.332,
+              "exit": 0,
+              "output": "ウエストブリッジ発8時40分の列車は、信号の故障により運休となりました。有効な切符をお持ちのお客様は、追加料金なしで9時15分発の列車をご利用いただけます。もし、ご乗車をお控えになる場合は、切符を保管し、14日以内に払い戻しを申請してください。"
+            },
+            {
+              "id": "D1",
+              "seconds": 50.863,
+              "peakRSSGiB": 10.001,
+              "exit": 0,
+              "output": "To minimize the risks associated with a one-time migration, we have broken down the entire process into four stages: preparation, replication, verification, and switchover. In the preparation stage, we first read the configuration and data inventory of the old system, recording the number of rows in each table, the number of bytes in each file, and the time of the last successful backup. Then, we create an empty structure in the new system, but temporarily do not allow real users to write data. At this stage, all checks only read data; no old files are deleted, and no changes are made to the production database. The person responsible for the migration must record the start and completion times of each step, as well as any anomalies encountered. Other colleagues can then review the results based on this record.\n\nThe copying process transfers data in fixed batches. After each batch is completed, a checksum is calculated immediately and compared with the source manifest. If the network connection is interrupted, the tool only retries unconfirmed batches and does not overwrite data that has already been verified. For files that cannot be read, the program records the file path and error type, continues processing other items, and reports all failures in a consolidated report. Images, attachments, and plain text are recorded separately to avoid overlooking discrepancies in quantity, even when considering the total number of bytes. During the transfer, the old system continues to handle user requests. If the estimated completion time exceeds two hours, the task will be paused, the bottleneck will be investigated, and then a smaller batch size will be selected.\n\nDuring the validation phase, we perform at least two independent checks: the first compares the total count and checksum values, and the second involves extracting samples from the new system to verify that the content can be opened, searched, and edited correctly. We also use read-only accounts to check critical records, paying particular attention to dates, time zones, full-width/half-width characters, line breaks, and Japanese names. Passing the automated checks only indicates that the data format is consistent; it does not guarantee that the business processes are functioning correctly. Therefore, the business owner must personally perform a complete transaction, including creating, updating, and querying data. If any inconsistencies are found, first save the summaries and reproduction steps from both ends, then restore the affected data from a reliable backup. Until the cause is identified, do not overwrite the old data with the new results.\n\nThe switchover is scheduled for a time when website traffic is low. Before starting, notify all relevant personnel, stop all write operations to the old system, complete the final incremental replication, and then re-verify the record count. Only after the responsible person and the reviewer confirm that the checklist is accurate will the entry point be switched to the new system. After the switchover, the old system and its backups must be retained for at least seven days, during which time error rates, response times, and user feedback should be closely monitored. If any critical issues arise that cannot be resolved within fifteen minutes, immediately revert the entry point back to the old system according to the pre-defined plan, and record the reversion time and the reason for the reversion. Only after the new system has operated stably for a week can the discussion about archiving the old data begin. Archiving and deletion must be approved separately, and no one should prematurely clear the backups simply because the migration task \"appears\" to be successful."
+            }
+          ],
+          "totalSeconds": 93.57,
+          "medianSeconds": 3.84,
+          "peakRSSGiB": 10.001,
+          "speedRank": 2,
+          "memoryRank": 4
+        },
+        {
+          "key": "nllb-600m",
+          "name": "NLLB-200 distilled 600M INT8",
+          "shortName": "NLLB 600M",
+          "weight": "0.62 GB",
+          "qualityRank": 4,
+          "qualityNote": "速度和内存低；但本组有多条明显语义错误，长文用词不可靠。",
+          "usageNote": "轻量草译；重要内容须逐条核对。",
+          "status": "13 / 13 成功",
+          "results": [
+            {
+              "id": "S1",
+              "seconds": 1.539,
+              "peakRSSGiB": 1.197,
+              "exit": 0,
+              "output": "家に帰って,私にメッセージを送ってください."
+            },
+            {
+              "id": "S2",
+              "seconds": 1.518,
+              "peakRSSGiB": 1.197,
+              "exit": 0,
+              "output": "It stopped raining and we went out again."
+            },
+            {
+              "id": "S3",
+              "seconds": 1.55,
+              "peakRSSGiB": 1.194,
+              "exit": 0,
+              "output": "首先,我很抱歉."
+            },
+            {
+              "id": "S4",
+              "seconds": 1.61,
+              "peakRSSGiB": 1.196,
+              "exit": 0,
+              "output": "Don't give up on me."
+            },
+            {
+              "id": "S5",
+              "seconds": 1.582,
+              "peakRSSGiB": 0.953,
+              "exit": 0,
+              "output": "我有点迟到了."
+            },
+            {
+              "id": "S6",
+              "seconds": 4.418,
+              "peakRSSGiB": 1.202,
+              "exit": 0,
+              "output": "草稿のレビューに時間をかけてくれてありがとう."
+            },
+            {
+              "id": "L1",
+              "seconds": 14.682,
+              "peakRSSGiB": 1.242,
+              "exit": 0,
+              "output": "金曜日の午後3時までにサプライヤーからの書面確認を受けていない場合,私たちは原発予定通りに出荷します. しかし,倉庫の準備が完了するまで,新しい到着日を顧客に知らせません."
+            },
+            {
+              "id": "L2",
+              "seconds": 14.517,
+              "peakRSSGiB": 1.253,
+              "exit": 0,
+              "output": "We were originally going to switch to a new reservation system next month, but we found some errors in some of the data that had been transferred from the old system, so we decided to continue with the current system until the correction was complete."
+            },
+            {
+              "id": "L3",
+              "seconds": 10.881,
+              "peakRSSGiB": 1.248,
+              "exit": 0,
+              "output": "除非在下午5点之前收到付款.在6月18日,预订将自动发放,但如果取消请求于6月15日后提交,则不会退还存款."
+            },
+            {
+              "id": "P1",
+              "seconds": 14.512,
+              "peakRSSGiB": 1.286,
+              "exit": 0,
+              "output": "The city library will start replacing the lighting system next Monday. During construction, the reading room on the second floor was suspended, but the book counter on the first floor served as usual. Readers who have already booked seats do not need to reapply, and staff will email the location of the temporary seat before Friday."
+            },
+            {
+              "id": "P2",
+              "seconds": 10.343,
+              "peakRSSGiB": 1.27,
+              "exit": 0,
+              "output": "谢谢你昨天帮我查看了新的申请表.你提到的输入欄位是修改的,但智能手機的顯示仍在確認中.如果没有任何支持,你能等到下周一才发布修改版吗?"
+            },
+            {
+              "id": "P3",
+              "seconds": 8.873,
+              "peakRSSGiB": 1.269,
+              "exit": 0,
+              "output": "ウェストブリッジからの8時40分の列車は信号故障のためキャンセルされました有効なチケットを持つ乗客は,追加料なしで9時15分サービスを利用できます.旅行しない場合は,チケットを保持し,14日以内に退金申請してください."
+            },
+            {
+              "id": "D1",
+              "seconds": 63.768,
+              "peakRSSGiB": 1.607,
+              "exit": 0,
+              "output": "To reduce the risk of one-off migration, we break down the whole process into four stages: preparation, copying, calibration and switching. The preparation phase begins by reading the configuration and data list of the old system, recording the number of rows in each table, the number of bytes in each file, and the time of the last successful backup. Then create an empty structure in the new system, but temporarily do not receive actual user input. All checks are read-only and do not delete old files or modify production databases. The person in charge of the migration needs to write down the start time, completion time and exceptional circumstances of each step in the record, which other colleagues can review based on the same record.\n\nThe replication phase is based on a fixed batch of transmitted data, which is calculated immediately after each batch is completed, and the results are compared with the source-end list. If a network disruption occurs, the tool will only retest unconfirmed batches and will not cover verified data from scratch. For unreadable files, the program saves paths and error types, continues processing other projects, and finally concentrates on reporting failures. Record images, attachments and plain text respectively to avoid missing the number difference by looking only at the total number of bytes. Users' requests are still processed by the old system during transmission; if they are expected to take more than two hours, the task is first suspended and a smaller batch is selected after identifying the bottleneck.\n\nAt least two separate checks are performed during the validation phase: the first is to compare the total and validation values, and the second is to extract samples from the new system to confirm that the content can be opened, searched and edited properly. We'll also check critical records with just-read accounts, focusing specifically on dates, time zones, full-angle semicolon symbols, alternating lines and Japanese names. Automatic checks are only made to indicate that the data format is consistent, and do not mean that the business processes are normal, so the business manager must personally complete a creation, update and query operation. If inconsistencies are found, save the summary and restore steps of the two ends first, and then recover the affected data from a reliable backup; it is not allowed to cover the old end with new results until the cause is established.\n\nThe switching phase is scheduled to take place at less visited times. Notify the relevant person prior to the start, stop writing the old system, complete the last incremental copy, and then re-verify the record number. Only the supervisors and reviewers confirmed that the list was correct and cut the entrance to the new system. Keep old systems and backups for at least seven days after switching, while observing error rates, response times and user feedback. If there is a serious problem that cannot be solved within fifteen minutes, the entrance is immediately cut back to the old system and the time and cause of the cut is recorded. Confirmation of a week of continuous stable operation of the new system will not be discussed until archiving old data; archiving and deletion must be approved separately, and no one can clear backups in advance because the migration task string shows success."
+            }
+          ],
+          "totalSeconds": 149.79,
+          "medianSeconds": 8.87,
+          "peakRSSGiB": 1.607,
+          "speedRank": 3,
+          "memoryRank": 1
+        },
+        {
+          "key": "nllb-1.3b",
+          "name": "NLLB-200 distilled 1.3B INT8",
+          "shortName": "NLLB 1.3B",
+          "weight": "1.38 GB",
+          "qualityRank": 3,
+          "qualityNote": "优于 600M 的可读性，但仍有句子重复、语义偏差和条件句失真。",
+          "usageNote": "资源较省的草译，质量低于 Gemma。",
+          "status": "13 / 13 成功",
+          "results": [
+            {
+              "id": "S1",
+              "seconds": 9.851,
+              "peakRSSGiB": 1.929,
+              "exit": 0,
+              "output": "家に帰ってきて,私にメッセージを送った."
+            },
+            {
+              "id": "S2",
+              "seconds": 7.398,
+              "peakRSSGiB": 1.929,
+              "exit": 0,
+              "output": "The rain stopped and we went out again."
+            },
+            {
+              "id": "S3",
+              "seconds": 5.99,
+              "peakRSSGiB": 1.928,
+              "exit": 0,
+              "output": "首先,我需要道歉."
+            },
+            {
+              "id": "S4",
+              "seconds": 6.376,
+              "peakRSSGiB": 1.922,
+              "exit": 0,
+              "output": "Please don't ignore it."
+            },
+            {
+              "id": "S5",
+              "seconds": 6.201,
+              "peakRSSGiB": 1.924,
+              "exit": 0,
+              "output": "我有点迟到了."
+            },
+            {
+              "id": "S6",
+              "seconds": 7.888,
+              "peakRSSGiB": 1.926,
+              "exit": 0,
+              "output": "草稿を見直してくれてありがとう."
+            },
+            {
+              "id": "L1",
+              "seconds": 26.076,
+              "peakRSSGiB": 1.997,
+              "exit": 0,
+              "output": "金曜の午後3時までにサプライヤーの書面による確認が届かない場合は,予定通りに発送しますが,倉庫の確認が完了するまで,お客様に新しい到着日を通知しないでください."
+            },
+            {
+              "id": "L2",
+              "seconds": 24.741,
+              "peakRSSGiB": 2.006,
+              "exit": 0,
+              "output": "Initially, we planned to switch to a new booking system next month, but we found errors in some of the data that we transferred from the old system, so we decided to continue with the current method until the correction is complete."
+            },
+            {
+              "id": "L3",
+              "seconds": 10.616,
+              "peakRSSGiB": 1.983,
+              "exit": 0,
+              "output": "除非在下午5点前收到付款.6月18日,预订将自动释放,但如果取消请求是在6月15日之后提交的,则不会退还押金."
+            },
+            {
+              "id": "P1",
+              "seconds": 10.525,
+              "peakRSSGiB": 2.064,
+              "exit": 0,
+              "output": "The city library will start replacing the lighting system next Monday. During the construction, the second-floor reading room was suspended, but the first-floor lending counter remained open. Readers who have already booked a seat do not need to reapply, and the staff will send an email before Friday informing them of the location of the temporary seat."
+            },
+            {
+              "id": "P2",
+              "seconds": 6.577,
+              "peakRSSGiB": 2.039,
+              "exit": 0,
+              "output": "谢谢你们在前一天帮助我确认了新申请表.您所指出的输入框已修改,但您的智能手机显示仍在检查中.如果不支持,请等到下周一才公布修改版."
+            },
+            {
+              "id": "P3",
+              "seconds": 6.401,
+              "peakRSSGiB": 2.036,
+              "exit": 0,
+              "output": "ウェストブリッジからの8時40分列車は信号障害のためキャンセルされました.有効なチケットを保有する乗客は,追加料金なしで9:15のサービスを利用できます.旅行しない場合は チケットを保管して 14 日以内に返金してください."
+            },
+            {
+              "id": "D1",
+              "seconds": 37.573,
+              "peakRSSGiB": 2.491,
+              "exit": 0,
+              "output": "In order to reduce the risk of a one-off migration, we break down the whole process into four stages: preparation, replication, verification and switching. The preparation phase starts with reading the configuration and data list of the old system, recording the number of rows in each table, the number of bytes in each file, and the time of the last successful backup. Then create a blank structure in the new system, but temporarily do not receive input from real users. At this time, all checks read only data, do not delete old files, and do not modify the production database. The person in charge of the migration needs to record the start time, the finish time and the exceptional circumstances of each step, which can be reviewed by other colleagues based on the same record.\n\nIn the replication phase, the data is transferred in fixed batches, the validation value is calculated immediately after each batch is completed, and the results are compared to the source list. If the network is disrupted, the tool only retests unconfirmed batches and does not overwrite verified data from scratch. For unreadable files, saved paths and error types, continue to work on other items, and finally focus on reporting failure items. Images, attachments, and plain text are recorded separately to avoid omitting numerical differences by looking only at the total byte count. The user request is still processed by the old system during the transmission; if it is expected to take more than two hours, pause the task and select a smaller batch after identifying the bottleneck.\n\nDuring the verification phase, at least two separate checks are performed: the first compares the total and the verification value, and the second extracts a sample from the new system to ensure that the content can be opened, searched and edited properly. We will also check key records with a read-only account, paying special attention to dates, time zones, full-length and half-length symbols, line switches and Japanese names. Automatic checking by merely stating the data format is consistent does not mean that the business process is normal, so the business manager must personally complete a creation, update and query operation. If inconsistencies are found, save the summary and recovery steps at both ends before recovering the affected data from a reliable backup; do not overwrite the old end with new results until the cause is clarified.\n\nThe switching phase is scheduled to take place at times of low attendance. Notify the relevant person before starting, stop writing to the old system, complete the last incremental copy, and then re-check the record number. Only the person in charge and the reviewer can confirm that the list is correct and cut the entrance to the new system. Keep the old system and backups for at least seven days after switching, while observing error rates, response times, and user feedback. If there is a serious problem that cannot be resolved within fifteen minutes, immediately disconnect the entrance to the old system as planned, and record the time and reason for the disconnection. It is not discussed when to archive old data until a week after the new system has been confirmed to be running continuously; archiving and deletion must be approved separately, and no one can clear backups in advance because the migration task bar shows a successful bar."
+            }
+          ],
+          "totalSeconds": 166.21,
+          "medianSeconds": 7.89,
+          "peakRSSGiB": 2.491,
+          "speedRank": 4,
+          "memoryRank": 2
+        }
+      ],
+      "cpu": "Apple M1 Max",
+      "toolchain": "安装版 trn 0.3.10-dev · darwin/arm64",
+      "observations": [
+        "Gemma 12B 在此机上译文质量最好；P2 多加了“再等一周”。",
+        "Gemma 4B 用时最短；短句首条含服务冷启动，其余短句约 0.40–0.46 秒。",
+        "两个 NLLB 档的总耗时都高于 Gemma 4B；日语寒暄、日期条件和长文技术表达仍有错译。"
+      ]
+    }
+  ]
+}

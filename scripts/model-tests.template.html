@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="同一套网站原有 13 条中英日翻译样本，在 Ryzen 9 5900HX 与 Apple M1 Max 上对比四款 trn 离线模型。">
+<title>trn-cli · 四模型双设备统一实测</title>
+<script>THEME_PLACEHOLDER</script>
+<style>CSS_PLACEHOLDER</style>
+</head>
+<body id="top">
+<a class="skip" href="#main">跳到正文</a>
+<header class="wrap site-header">
+<a class="brand" href="./"><span class="brand-glyph" aria-hidden="true">t</span>trn-cli</a>
+<nav class="main-nav" aria-label="主导航"><a href="./#download">下载</a><a href="./#browser-extension">浏览器扩展</a><a href="./#start">上手</a><a href="./#quality">模型实测</a></nav>
+<div class="preferences"><button class="theme" type="button" aria-label="深色主题" aria-pressed="false"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path class="moon" d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></g></svg></button></div>
+</header>
+<main id="main" class="wrap">
+<section class="hero" aria-labelledby="headline">
+<div><p class="eyebrow">同一套 13 条原站样本 · 两台设备 · CPU 推理</p><h1 id="headline">四款本地模型，<br>双设备逐条对照。</h1><p class="lede">网站已有的 S1–S6、L1–L3、P1–P3 和四段长文 D1，在 Ryzen 9 5900HX 与 Apple M1 Max 上各跑一次完整 13 条。原文、模型原始译文、耗时、峰值 RSS 和分设备排名都列在下面。</p></div>
+<div class="rank-box"><p class="eyebrow">设备内独立排名</p><h2 id="ranking-head">质量 · 速度 · 内存</h2><div id="ranking-summary"></div></div>
+</section>
+<section class="section" aria-labelledby="machine-title"><p class="eyebrow">01 / 设备与口径</p><h2 id="machine-title">两台设备，各自完整跑同一组输入</h2><div id="machine-cards" class="machine-grid"></div><p class="note">13 条输入来自网站原有样本，不改写句子；每个模型、每台设备都使用相同顺序和显式源/目标语言，日语输出关闭假名注音。每一条记录的是模型原始译文，不做人工润色。测试均使用本机 CPU；权重下载不计入翻译时间。</p><p class="note">耗时按 CLI 调用启动至完整译文返回。峰值 RSS 是该次调用的进程及其推理服务进程采样值。Gemma 第 1 条可能包含模型首次加载；NLLB 每条由单独 Python/CTranslate2 进程载入模型。每台设备在自己内部排序，跨设备耗时不混在一起。运行期间设备有其他负载，绝对时间不是空闲机器的上限。</p></section>
+<section class="section" aria-labelledby="overview-title"><p class="eyebrow">02 / 结果排名</p><h2 id="overview-title">先看质量，再看速度与内存</h2><div id="ranking-tables"></div><p class="note">质量名次根据 13 条输出逐项人工复核：关键含义、否定、日期和数字、条件与操作限制、漏译或重复，以及译文可读性。它是可解释的样本内排序，不是自动准确率或统计显著性。速度与内存名次只在同一设备内比较。</p></section>
+<section class="section" aria-labelledby="samples-title"><p class="eyebrow">03 / 全部原文与译文</p><h2 id="samples-title">13 条输入 × 4 款模型 × 2 台设备</h2><p class="note">用上方 S/L/P/D 锚点跳到样本。展开每一条可同时查看两台设备上四个模型的输出与该次耗时、峰值内存。</p><nav class="sample-nav" id="sample-nav" aria-label="测试样本"></nav><div id="sample-list"></div></section>
+<section class="section" aria-labelledby="conclusions-title"><p class="eyebrow">04 / 复核结论</p><h2 id="conclusions-title">速度快不等于译得准</h2><div id="machine-conclusions"></div><p class="note">所有模型只适合草译。医疗、合同、财务、迁移步骤等重要文本，请逐句对照原文；本组样本也明确出现了语义错误。</p></section>
+</main>
+<footer class="site-footer"><div class="wrap footer-inner"><div><a class="brand" href="./"><span class="brand-glyph" aria-hidden="true">t</span>trn-cli</a><p class="eyebrow">可复核数据</p></div><p>固定输入：<a href="https://github.com/iamcheyan/trn-cli/blob/main/benchmarks/four-model-inputs.json">13 条样本 JSON</a>；四段长文：<a href="https://github.com/iamcheyan/trn-cli/blob/main/benchmarks/long_zh.txt">long_zh.txt</a>；本次原始运行数据：<a href="https://github.com/iamcheyan/trn-cli/blob/main/benchmarks/four-model-results.json">双设备结果 JSON</a>；测试方法：<a href="https://github.com/iamcheyan/trn-cli/blob/main/benchmarks/model-comparison-5900hx.md">对照记录</a>。</p></div></footer>
+<script>
+const data = DATA_PLACEHOLDER;
+const fmt = n => `${n.toFixed(2)} 秒`;
+const gib = n => `${n.toFixed(2)} GiB`;
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const modelRows = machine => {
+ const byQuality=[...machine.models].sort((a,b)=>a.qualityRank-b.qualityRank);
+ const bySpeed=[...machine.models].sort((a,b)=>a.speedRank-b.speedRank);
+ const byMemory=[...machine.models].sort((a,b)=>a.memoryRank-b.memoryRank);
+ return `<div class="table-scroll"><table><caption>${esc(machine.name)} · ${esc(machine.system)} · ${esc(machine.trnVersion)}</caption><thead><tr><th>模型</th><th>完成</th><th>总耗时</th><th>中位数</th><th>峰值 RSS</th><th>质量复核</th><th>排名</th></tr></thead><tbody>${machine.models.map(m=>`<tr><th scope="row">${esc(m.name)}<small>${esc(m.weight)}</small></th><td>${m.results.length} / 13</td><td>${fmt(m.totalSeconds)}</td><td>${fmt(m.medianSeconds)}</td><td>${gib(m.peakRSSGiB)}</td><td>第 ${m.qualityRank} · ${esc(m.qualityNote)}</td><td>质量 ${m.qualityRank} · 速度 ${bySpeed.indexOf(m)+1} · 内存 ${byMemory.indexOf(m)+1}</td></tr>`).join('')}</tbody></table></div><p class="recommendation"><b>本机建议：</b>${esc(machine.recommendation)}</p>`;
+};
+document.querySelector('#ranking-head').textContent = `${data.machines.length} 台设备 · 分开排名`;
+document.querySelector('#ranking-summary').innerHTML = data.machines.map(m=>`<p><b>${esc(m.name)}：</b>${esc(m.recommendation)}</p>`).join('');
+document.querySelector('#machine-cards').innerHTML = data.machines.map(m=>`<article class="machine-card"><p class="eyebrow">${esc(m.key)}</p><h3>${esc(m.name)}</h3><p>${esc(m.system)}</p><div class="machine-specs"><span>CPU</span><b>${esc(m.cpu)} · ${m.logicalCPUs} 逻辑核心</b><span>内存</span><b>${m.memoryGiB} GiB</b><span>trn</span><b>${esc(m.trnVersion)}</b><span>工具链</span><b>${esc(m.toolchain)}</b>${m.sourceCommit?`<span>源码</span><b>${esc(m.sourceCommit)}</b>`:''}</div><p class="note">${esc(m.loadNote)}</p><p class="note">${esc(m.measurement)}</p>${m.serviceRestart?`<p class="note"><b>服务复核：</b>${esc(m.serviceRestart)}</p>`:''}</article>`).join('');
+document.querySelector('#ranking-tables').innerHTML = data.machines.map(modelRows).join('');
+const cases=data.cases;
+document.querySelector('#sample-nav').innerHTML=cases.map(c=>`<a href="#${c.id.toLowerCase()}">${c.id}</a>`).join('');
+document.querySelector('#sample-list').innerHTML=cases.map(c=>`<details class="case" id="${c.id.toLowerCase()}" ${c.id==='S1'?'open':''}><summary><span>${c.id}</span><b>${esc(c.kind)} · ${c.source_lang} → ${c.target_lang}</b><small>${c.chars} 字符${c.id==='D1'?' · 四段长文':''}</small></summary><div class="case-body"><div class="source"><span>原文</span><p lang="${c.source_lang}">${esc(c.text)}</p></div><div class="device-results">${data.machines.map(machine=>`<section class="device-case"><h3>${esc(machine.name)} <small>${esc(machine.system)}</small></h3><div class="translations">${machine.models.map(m=>{const r=m.results.find(x=>x.id===c.id);return `<article class="translation"><header><strong>${esc(m.shortName)}</strong><span>${fmt(r.seconds)} · RSS ${gib(r.peakRSSGiB)}</span></header><p lang="${c.target_lang}">${esc(r.output)}</p></article>`}).join('')}</div></section>`).join('')}</div></div></details>`).join('');
+document.querySelector('#machine-conclusions').innerHTML=data.machines.map(m=>`<article class="conclusion"><h3>${esc(m.name)}</h3><p>${esc(m.recommendation)}</p><ul>${m.observations.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></article>`).join('');
+</script>
+</body>
+</html>

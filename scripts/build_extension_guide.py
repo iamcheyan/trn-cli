@@ -103,7 +103,7 @@ def build(locale, copy, labels):
         locale=locale, directory=directory, home=home, icon=icon,
         title=escape(copy['title']), intro=escape(copy['intro']), note=inline(copy['note']),
         faq_title=escape(copy['faq_title']), faq=faq,
-        header=render_header(locale, home, labels, icon, f'{home}report/{directory}', report_current=False),
+        header=render_header(locale, home, labels, icon, f'{home}report/{directory}', report_current=False).replace('href="./model-tests.html"', f'href="{home}model-tests.html"'),
         alternates='\n'.join(f'<link rel="alternate" hreflang="{lang}" href="https://trn.iamcheyan.com/extension/{path}">' for lang, (path, _) in LOCALES.items()),
         languages=' '.join(languages),
         jump='\n'.join(jump), steps='\n'.join(steps), language_script=language_script,
