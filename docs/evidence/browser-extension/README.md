@@ -12,6 +12,34 @@ Chrome for Testing 159.0.8154.6，Debian 13 amd64。先运行 `trn start`（服�
 | --- | --- |
 | [chrome-http-issue187.png](chrome-http-issue187.png) | 工具栏授权当前标签页，点击页面 `trn` 与 `译`，`Good morning.` 经 `POST /translate` 显示 `早上好。`，表单文字没有翻译按钮。 |
 
+## Issue #190 段落内对照翻译
+
+使用 v0.3.10 开发 ZIP 的临时解压副本、隔离浏览器配置、合成段落和本机模拟 HTTP API 验证。自动化只在临时包中将 API 地址改到本地 fixture；没有读取真实网页内容或访问模型服务。浏览器和段落内容均为合成测试数据。
+
+右键菜单触发后，段落旁出现加载指示；完成后译文按原文样式显示在段落下方，默认展开，右侧三角可折叠或重显。第二段翻译后第一段仍保留。
+
+| 截图 | 环境与实际结果 |
+| --- | --- |
+| [chrome-selection-http-issue190.png](chrome-selection-http-issue190.png) | Chrome for Testing 159.0.8154.6，Linux x86-64。两个合成英文段落分别返回预设中文译文，译文显示在各自原文下方并保留。 |
+| [edge-selection-http-issue190.png](edge-selection-http-issue190.png) | Microsoft Edge 142.0.3595.94，Linux x86-64。同一段落内翻译流程及第二段持久显示通过。 |
+| [firefox-selection-http-issue190.png](firefox-selection-http-issue190.png) | Firefox ESR 140.16.0，Linux x86-64。临时加载扩展后，两个段落均通过本机模拟 API 翻译；展开状态下译文显示在原文下方。Firefox 的鼠标点击折叠复测未通过自动化验证，展开/收起逻辑由共享实现和 Chromium 浏览器实测覆盖。 |
+
+以上是扩展至本机 API 的浏览器集成测试；译文来自模拟 API，不是 TranslateGemma 或 NLLB 模型推理结果。
+
+## Issue #190：段落内对照翻译
+
+使用 v0.3.10 开发 ZIP 的隔离解压副本、独立浏览器配置、两个合成英文段落和本机模拟 HTTP API 验证。测试只改临时副本的服务地址，模拟 API 固定返回测试译文，不读取真实网页或调用模型。
+
+右键菜单开始翻译后，段落旁立即出现圆形进度指示器；成功后译文按原文文字样式显示在下方，默认展开，右侧三角按钮可收起或再显示。继续翻译第二段后，第一段译文仍留在原位。
+
+| 截图 | 环境与实际结果 |
+| --- | --- |
+| [chrome-selection-http-issue190.png](chrome-selection-http-issue190.png) | Chrome for Testing 159.0.8154.6，Linux x86-64。两段译文均显示在对应原文下方，且可保留多段结果。 |
+| [edge-selection-http-issue190.png](edge-selection-http-issue190.png) | Microsoft Edge 142.0.3595.94，Linux x86-64。相同右键、段落内显示和连续翻译流程通过。 |
+| [firefox-selection-http-issue190.png](firefox-selection-http-issue190.png) | Firefox ESR 140.16.0，Linux x86-64。临时载入 ZIP 后，两段译文均按原文样式显示并持续保留。 |
+
+以上浏览器实测使用模拟翻译服务，证明扩展交互与本机 HTTP 通路；并非真实模型质量测试。
+
 ## 真实本机模型复验
 
 Debian 13 amd64，独立 Xvfb 会话与临时浏览器配置。三次测试均经原生桥请求运行中的本机 TranslateGemma 4B Q4_K_M，各记录一次翻译请求和两次能力查询。截图保留网页视口，服务未重启。

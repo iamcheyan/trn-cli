@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Firefox selection-only browser smoke test against an already-running trn HTTP API."""
+"""Firefox paragraph-inline browser smoke test against a synthetic loopback HTTP API."""
 
 import argparse
 from contextlib import contextmanager, suppress
@@ -23,9 +23,43 @@ PORT = 47831
 
 
 class Fixture(BaseHTTPRequestHandler):
+    def cors(self):
+        self.send_header('Access-Control-Allow-Origin', self.headers.get('Origin', '*'))
+        self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+        self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+        self.send_header('Vary', 'Origin')
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.cors()
+        self.end_headers()
+
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', '0'))))
+        time.sleep(.7)
+        translation = '早上好。' if body['text'] == SOURCE else '很高兴见到你。'
+        data = json.dumps({'translation': translation, 'model': 'fixture-model'}).encode()
+        self.send_response(200)
+        self.cors()
+        self.send_header('Content-Type', 'application/json')
+        self.send_header('Content-Length', str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
     def do_GET(self):
+        if self.path == '/capabilities':
+            data = json.dumps({'ok': True, 'protocol': 2, 'model': 'fixture-model',
+                               'languages': ['zh', 'ja', 'en'], 'maxChars': 700}).encode()
+            self.send_response(200)
+            self.cors()
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Content-Length', str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
         page = ('<!doctype html><meta charset="utf-8"><title>Selection fixture</title>'
                 f'<p id="source" lang="en">{SOURCE}</p>'
+                '<p id="second" lang="en">Nice to meet you.</p>'
                 '<p id="private">Never selected sentinel.</p>').encode()
         self.send_response(200)
         self.send_header('Content-Type', 'text/html; charset=utf-8')
@@ -91,7 +125,7 @@ def managed_process(cmd, env, log):
                 process.wait()
 
 
-def exercise(browser, env, bundle, base, screenshot):
+def exercise(browser, env, bundle, base, screenshot, browser_pid):
     session = browser.cmd('WebDriver:NewSession', capabilities={})
     print('Firefox', session['capabilities']['browserVersion'])
     addon = browser.cmd('Addon:Install', path=str(bundle / 'extension'), temporary=True)['value']
@@ -125,7 +159,7 @@ def exercise(browser, env, bundle, base, screenshot):
     browser.js(popup + '''frame.getElementById('testConnection').click();''')
     connection = wait(lambda: browser.js(popup + '''
       const text=frame?.getElementById('status')?.textContent;
-      return text?.includes('gemma-4b') ? text : null;
+      return text?.includes('fixture-model') ? text : null;
     '''), 'local HTTP API connection test did not report the expected model', timeout=20)
     print('Popup API connection:', connection, 'shortcut:', shortcut)
     subprocess.run(['xdotool', 'key', 'Escape'], env=env, check=True, timeout=5)
@@ -139,13 +173,59 @@ def exercise(browser, env, bundle, base, screenshot):
     ''')
     if selected != SOURCE:
         raise RuntimeError(f'Unexpected selected text: {selected!r}')
-    subprocess.run(['xdotool', 'key', '+'.join(['Control_L', 'Shift_L', 'y'])], env=env, check=True, timeout=5)
-    toast = wait(lambda: browser.js('''
-      return document.querySelector('#__trn_selection_toast__')?.shadowRoot?.textContent;
-    '''), 'selection shortcut did not produce a translation', timeout=90)
-    if '早上好。' not in toast or 'Never selected sentinel' in toast:
-        raise RuntimeError(f'Unexpected selection result: {toast!r}')
-    print('PASS selection shortcut -> local HTTP API:', toast)
+    windows = subprocess.check_output(['xdotool', 'search', '--onlyvisible', '--pid', str(browser_pid)], env=env, text=True).split()
+    for window_id in windows:
+        subprocess.run(['xdotool', 'windowfocus', '--sync', window_id], env=env, check=True, timeout=5)
+    point = browser.js('''const r=document.querySelector('#source').getBoundingClientRect(); return [window.mozInnerScreenX+r.left+10,window.mozInnerScreenY+r.top+10];''')
+    subprocess.run(['xdotool', 'mousemove', str(round(point[0])), str(round(point[1])), 'click', '3'], env=env, check=True, timeout=5)
+    time.sleep(.3)
+    subprocess.run(['import', '-window', 'root', '/tmp/trn-firefox-menu.png'], env=env, check=True, timeout=10)
+    subprocess.run(['xdotool', 'key', 'End', 'Return'], env=env, check=True, timeout=5)
+    translated = wait(lambda: browser.js('''
+      const panel=document.querySelector('[data-trn-translation-text]');
+      return panel?.dataset.ready === 'true' ? panel.textContent : null;
+    '''), 'first inline paragraph translation did not complete', timeout=30)
+    if '早上好。' not in translated:
+        raise RuntimeError(f'Unexpected paragraph translation: {translated!r}')
+    initial = browser.js('''
+      const panel=document.querySelector('[data-trn-translation-text]');
+      const button=document.querySelector('[data-trn-translation-control]')?.shadowRoot?.querySelector('button');
+      return {hidden:panel?.hidden, adjacent:panel?.previousElementSibling?.id, expanded:button?.getAttribute('aria-expanded')};
+    ''')
+    if initial != {'hidden': False, 'adjacent': 'source', 'expanded': 'true'}:
+        raise RuntimeError(f'Inline translation was not initially collapsed beneath its paragraph: {initial!r}')
+    browser.js('''
+      const node=document.querySelector('#second').firstChild;
+      const range=document.createRange(); range.selectNodeContents(node);
+      const selection=getSelection(); selection.removeAllRanges(); selection.addRange(range);
+    ''')
+    for window_id in windows:
+        subprocess.run(['xdotool', 'windowfocus', '--sync', window_id], env=env, check=True, timeout=5)
+    second_point = browser.js('''const r=document.querySelector('#second').getBoundingClientRect(); return [window.mozInnerScreenX+r.left+10,window.mozInnerScreenY+r.top+10];''')
+    subprocess.run(['xdotool', 'mousemove', str(round(second_point[0])), str(round(second_point[1])), 'click', '3'], env=env, check=True, timeout=5)
+    time.sleep(.3)
+    subprocess.run(['xdotool', 'key', 'End', 'Return'], env=env, check=True, timeout=5)
+    second = wait(lambda: browser.js('''
+      const panel=[...document.querySelectorAll('[data-trn-translation-text]')]
+        .find(item=>item.previousElementSibling?.id==='second');
+      return panel?.dataset.ready === 'true' ? panel.textContent : null;
+    '''), 'second paragraph translation did not complete', timeout=30)
+    persistent = browser.js('''
+      const panels=[...document.querySelectorAll('[data-trn-translation-text]')];
+      const controls=[...document.querySelectorAll('[data-trn-translation-control]')];
+      const first=panels.find(item=>item.previousElementSibling?.id==='source');
+      const second=panels.find(item=>item.previousElementSibling?.id==='second');
+      return {count:panels.length, first:first?.textContent, second:second?.textContent,
+        firstStyle:first&&[getComputedStyle(first).display,getComputedStyle(first).color,first.getBoundingClientRect().height,first.innerText],
+        secondHidden:second?.hidden,
+        secondButton:controls.find(item=>item.dataset.trnTranslationControl===second?.dataset.trnTranslationText)?.shadowRoot?.querySelector('button')?.textContent};
+    ''')
+    if persistent['count'] != 2 or persistent['first'] != translated or persistent['second'] != second or \
+            persistent['secondHidden'] is not False or persistent['secondButton'] != '▾':
+        raise RuntimeError(f'Inline translations did not persist and collapse for both paragraphs: {persistent!r}')
+    print('PASS Firefox inline translation and persistent multi-paragraph results:', persistent)
+    time.sleep(.5)
+    browser.js('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
     if screenshot:
         subprocess.run(['import', '-window', 'root', str(screenshot)], env=env, check=True, timeout=10)
 
@@ -191,6 +271,10 @@ user_pref("extensions.webextensions.remote", false);
     with ThreadingHTTPServer(('127.0.0.1', 0), Fixture) as fixture:
         threading.Thread(target=fixture.serve_forever, daemon=True).start()
         base = f'http://127.0.0.1:{fixture.server_port}/'
+        shared = bundle / 'extension' / 'shared.js'
+        content = shared.read_text(encoding='utf-8')
+        content = content.replace("serverUrl: 'http://127.0.0.1:47831'", f"serverUrl: 'http://127.0.0.1:{fixture.server_port}'")
+        shared.write_text(content, encoding='utf-8')
         firefox = ['firefox-esr', '--no-remote', '--profile', str(profile), '--marionette',
                    '--remote-allow-system-access', 'about:blank']
         try:
@@ -206,7 +290,7 @@ user_pref("extensions.webextensions.remote", false);
                 with socket.create_connection(('127.0.0.1', port), timeout=20) as conn, conn.makefile('rb') as stream:
                     browser = Marionette(conn, stream)
                     try:
-                        exercise(browser, env, bundle, base, screenshot)
+                        exercise(browser, env, bundle, base, screenshot, process.pid)
                     finally:
                         with suppress(OSError, EOFError, RuntimeError):
                             browser.cmd('Marionette:Quit', flags=['eForceQuit'])
@@ -222,7 +306,7 @@ user_pref("extensions.webextensions.remote", false);
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('zip', type=Path, help='Firefox Linux developer ZIP containing extension/ and trn')
+    parser.add_argument('zip', type=Path, help='Firefox Linux developer ZIP containing extension/, trn, and localization catalogs')
     parser.add_argument('--screenshot', type=Path, help='save a screenshot from the isolated Xvfb display')
     args = parser.parse_args()
     if not os.environ.get('DISPLAY') or not os.environ.get('XAUTHORITY'):

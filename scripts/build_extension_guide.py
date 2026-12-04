@@ -48,7 +48,7 @@ def illustrations(labels):
           <p class="mock-label">{subject}</p>
           <p class="mock-mail" lang="en"><mark>Could we move our meeting to Thursday?</mark></p>
           <div class="mock-context" lang="en"><span>Copy</span><strong>Translate selected text with trn</strong></div>
-          <div class="mock-mail-result"><b lang="en">trn translation</b><p lang="{target_lang}">{translation}</p></div>'''),
+          <div class="mock-mail-result" lang="{target_lang}"><button type="button" aria-label="Collapse translation">▾</button><p>{translation}</p></div>'''),
     )
 
 

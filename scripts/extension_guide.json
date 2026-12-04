@@ -1,7 +1,7 @@
 {
   "zh-CN": {
     "title": "trn 浏览器扩展使用指南",
-    "intro": "连接本机的 trn 服务后，选中网页或邮件里的文字，右键即可翻译。",
+    "intro": "连接本机的 trn 服务后，选中网页或邮件段落中的文字，右键即可翻译所在段落并对照原文。",
     "note": "v0.3.10 的开发包适用于 **Linux x86-64（amd64）桌面电脑**。扩展需手动加载，浏览器或组织策略可能禁止安装。此版本未发布商店版、签名 Firefox XPI、Safari 或移动版扩展，也未提供其他操作系统或架构的扩展包。",
     "download_zip": "下载 {browser} ZIP",
     "release_link": "查看 v0.3.10 发布说明和 SHA-256 校验文件",
@@ -38,10 +38,10 @@
         "title": "选中文字，右键翻译",
         "paragraphs": [
           "打开网页或邮件，在正文里选中想翻译的文字。右键点击选区，选择「Translate selected text with trn」。",
-          "译文会出现在选区旁边的浮窗里。如果浏览器已分配快捷键，也可以用快捷键触发。若快捷键无效，请在浏览器的扩展快捷键设置中确认按键，或使用右键菜单。",
-          "扩展仅支持中、日、英三种语言，每次最多翻译 700 个 Unicode 码点（服务端上限更低时以其为准）。扩展只向本机 trn 发送选中文字和源、目标语言。"
+          "右键后，该段右侧显示圆形进度指示器；翻译完成后，译文按原文样式显示在段落下方，三角按钮可收起或重新显示。译文会保留到关闭页面，方便继续翻译其它段落。如果浏览器已分配快捷键，也可用快捷键触发；快捷键无效时，可在浏览器的扩展快捷键设置中检查，或使用右键菜单。",
+          "扩展仅支持中、日、英三种语言，每次最多翻译 700 个 Unicode 码点（服务端上限更低时以其为准）。扩展只向本机 trn 发送该段的可见文字和源、目标语言，不读取表单值或其它段落。"
         ],
-        "caption": "邮件示意。选中关于会议改期的英文句子，从右键菜单发起翻译，再到浮窗查看中文结果。"
+        "caption": "邮件示意。选中段落后右键翻译，译文以原文的文字样式显示在段落下方，右侧三角按钮可收起译文。"
       }
     ],
     "faq_title": "常见问题",
@@ -58,7 +58,7 @@
   },
   "en": {
     "title": "trn Browser Extension Guide",
-    "intro": "Connect to trn on your computer, then right-click selected text on a web page or in an email to translate it.",
+    "intro": "Connect to trn on your computer, select text in a web page or email paragraph, and right-click to translate that paragraph inline.",
     "note": "The v0.3.10 developer ZIPs are for **Linux x86-64 (amd64) desktops**. They require manual loading, which browser or organization policy may block. This release has no store builds, signed Firefox XPI, Safari or mobile extension, or extension packages for other operating systems or architectures.",
     "download_zip": "Download {browser} ZIP",
     "release_link": "v0.3.10 release notes and SHA-256 checksums",
@@ -95,10 +95,10 @@
         "title": "Select text and translate with a right-click",
         "paragraphs": [
           "Select the text you want to translate on a web page or in an email. Right-click the selection and choose Translate selected text with trn.",
-          "The translation appears in a popup beside the selection. You can also use a shortcut if one is assigned in your browser. If it does not respond, check your browser’s extension shortcut settings or use the right-click menu.",
-          "The extension supports Chinese, Japanese, and English. A selection can contain up to 700 Unicode code points, or fewer if the service sets a lower limit. The extension sends only the selected text and the source and target languages to your local trn service."
+          "Right-click to show a circular progress indicator beside the paragraph. When translation completes, it appears beneath the original in matching text styles. Use the triangle control to collapse or show it again. Results stay on the page as you translate other paragraphs. If a shortcut is assigned in your browser, you can use it too; if it does not respond, check the browser’s extension shortcut settings or use the context menu.",
+          "The extension supports Chinese, Japanese, and English. A selection can contain up to 700 Unicode code points, or fewer if the service sets a lower limit. The extension sends only the paragraph's visible text and the source and target languages to your local trn service; it does not read form values or other paragraphs."
         ],
-        "caption": "In this email example, the context menu translates the selected sentence about rescheduling a meeting. The popup shows the Chinese result."
+        "caption": "In this email example, right-clicking the paragraph shows its translation beneath the original. The triangle control can collapse the result."
       }
     ],
     "faq_title": "Frequently asked questions",
@@ -115,7 +115,7 @@
   },
   "ja": {
     "title": "trn ブラウザー拡張機能ガイド",
-    "intro": "同じパソコンで動く trn に接続すると、ウェブページやメールで選択した文章を右クリックで翻訳できます。",
+    "intro": "同じパソコンで動く trn に接続し、段落内の文章を右クリックすると、その段落の訳文を原文の下に表示できます。",
     "note": "v0.3.10 の開発用 ZIP は **Linux x86-64（amd64）のデスクトップ向け**です。手動で読み込む必要があり、ブラウザーや組織のポリシーで禁止されている場合があります。このリリースには、ストア版、署名済みの Firefox 用 XPI、Safari 版、モバイル版、その他の OS やアーキテクチャ向けの拡張機能パッケージはありません。",
     "download_zip": "{browser} 用 ZIP をダウンロード",
     "release_link": "v0.3.10 のリリースノートと SHA-256 チェックサム",
@@ -152,10 +152,10 @@
         "title": "文章を選択して右クリックで翻訳する",
         "paragraphs": [
           "ウェブページやメールで翻訳したい文章を選択します。選択範囲を右クリックし、「Translate selected text with trn」を選びます。",
-          "選択範囲の近くに訳文がポップアップで表示されます。ブラウザーでショートカットが割り当てられていれば、そのキーでも翻訳できます。反応しないときは、ブラウザーの拡張機能のショートカット設定を確認するか、右クリックメニューを使ってください。",
-          "対応言語は中国語、日本語、英語です。1 回に選べるテキストは最大 700 Unicode コードポイントで、サービス側の上限が低い場合はそちらが適用されます。拡張機能がローカルの trn に送るのは、選択したテキストと翻訳元・翻訳先の言語だけです。"
+          "右クリック後、段落の右側に丸い進捗表示が出ます。翻訳が終わると原文と同じ文字スタイルの訳文が段落の下に表示され、三角ボタンで折りたたんだり再表示したりできます。訳文はページを閉じるまで残り、ほかの段落も続けて翻訳できます。ブラウザーにショートカットが割り当てられていれば使用できます。反応しない場合は、ブラウザーの拡張機能のショートカット設定を確認するか、右クリックメニューを使ってください。",
+          "対応言語は中国語、日本語、英語です。1 回に選べるテキストは最大 700 Unicode コードポイントで、サービス側の上限が低い場合はそちらが適用されます。拡張機能がローカルの trn に送るのは、段落の表示テキストと翻訳元・翻訳先の言語だけです。フォームの値やほかの段落は読み取りません。"
         ],
-        "caption": "メールの例です。日程変更についての英文を選択して右クリックで翻訳すると、ポップアップに日本語訳が表示されます。"
+        "caption": "メールの段落を右クリックで翻訳すると、原文の下に訳文が表示されます。右側の三角ボタンで折りたためます。"
       }
     ],
     "faq_title": "よくある質問",
