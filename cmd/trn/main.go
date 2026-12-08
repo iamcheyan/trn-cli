@@ -65,7 +65,7 @@ func run(args []string) error {
 		}
 	}
 	fs := flag.NewFlagSet("trn", flag.ContinueOnError)
-	target := fs.String("t", "", "目标语言 zh、ja 或 en（覆盖默认设置）")
+	target := fs.String("t", "", "目标语言 auto、zh、ja 或 en（覆盖默认设置）")
 	source := fs.String("from", "", "源语言 zh、ja 或 en")
 	file := fs.String("file", "", "UTF-8 输入文件")
 	noKana := fs.Bool("no-kana", false, "本次不显示日语假名注音")
@@ -73,7 +73,7 @@ func run(args []string) error {
 		fmt.Fprint(fs.Output(), `trn — 在本机翻译中文、日语和英语
 
 用法：
-  trn -t zh|ja|en [选项] [文本]
+  trn -t auto|zh|ja|en [选项] [文本]
   trn -t ja --file article.txt
   cat article.txt | trn -t en
   trn <命令> [参数]        见下方命令列表
@@ -118,10 +118,10 @@ func run(args []string) error {
 		*target = settings.Target
 	}
 	if *target == "" {
-		return errors.New("请指定 -t zh|ja|en，或在 trn settings 中选择默认目标语言")
+		return errors.New("请指定 -t auto|zh|ja|en，或在 trn settings 中选择默认目标语言")
 	}
-	if !validLang(*target) || (*source != "" && !validLang(*source)) {
-		return errors.New("语言代码仅支持 zh、ja、en")
+	if (*target != "auto" && !validLang(*target)) || (*source != "" && !validLang(*source)) {
+		return errors.New("源语言支持 zh、ja、en，目标语言还支持 auto")
 	}
 	text := strings.Join(fs.Args(), " ")
 	if *file != "" {
@@ -143,7 +143,7 @@ func run(args []string) error {
 	if strings.TrimSpace(text) == "" {
 		return errors.New("输入文本为空")
 	}
-	if *source == "" {
+	if *source == "" && *target != "auto" {
 		*source = detect(text)
 		if *source == *target {
 			if *source == "zh" {
@@ -156,7 +156,7 @@ func run(args []string) error {
 	if err != nil {
 		return err
 	}
-	var out string
+	translateText := translateLong
 	if _, ok := nllbModels[key]; ok {
 		if err := requireModel(key, settings.UILanguage); err != nil {
 			return err
@@ -167,9 +167,8 @@ func run(args []string) error {
 		if err := verifyModel(key); err != nil {
 			return err
 		}
-		out, err = translateNLLB(key, modelPath(key), text, *source, *target)
-		if err != nil {
-			return err
+		translateText = func(text, source, target string) (string, error) {
+			return translateNLLB(key, modelPath(key), text, source, target)
 		}
 	} else {
 		if state, err := readRuntime(); err == nil && state.Model != key {
@@ -182,10 +181,18 @@ func run(args []string) error {
 				return err
 			}
 		}
-		out, err = translateLong(text, *source, *target)
+	}
+	if *target == "auto" {
+		out, err := autoTranslate(text, *source, translateText, settings.Kana && !*noKana)
 		if err != nil {
 			return err
 		}
+		fmt.Println(out)
+		return nil
+	}
+	out, err := translateText(text, *source, *target)
+	if err != nil {
+		return err
 	}
 	if settings.Kana && !*noKana {
 		term := os.Getenv("TERM")

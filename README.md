@@ -62,3 +62,7 @@ NLLB 模型文件总大小约为 0.63 GB 和 1.39 GB，采用 CC-BY-NC-4.0，适
 ## 版本与发布
 
 `main` 是唯一维护分支。发布从 `VERSION` 读取版本号，写入各平台二进制、Release 标签和安装包文件名。历史版本仍可在 [GitHub Releases](https://github.com/iamcheyan/trn-cli/releases) 查阅；旧版 Python 的用法见[历史手册](docs/legacy-python.zh-CN.md)。
+
+## 自动模式
+
+在开发版中，`trn -t auto "请确认，ready? また明日！"` 会按片段识别中、日、英，并按原顺序输出各语言版本。单语输入译成另外两种语言。只有汉字且来源不明确时，英文结果同时标出中文和日语两种解释。可在 `trn settings` 的默认目标语言中选择「自动」，也可用 `--from ja` 指明整段原文的语言。 [查看实测译文](docs/auto-examples.md)

@@ -146,3 +146,9 @@ NLLB weights are licensed under [CC-BY-NC-4.0](https://creativecommons.org/licen
 ## 10. Translation test report
 
 The `0.3.2-go` report records source texts, raw model output, single-run times and review notes. It covers all six language directions, with examples ranging from short sentences to a multi-paragraph text. The notes show where the model changed the meaning. [Read the report (Chinese)](translation-report-0.3.2.md)
+
+## Automatic mode
+
+In the development build, `trn -t auto "请确认，ready? また明日！"` detects Chinese, Japanese and English passages and keeps their order in each output. A single language is translated into the other two. For ambiguous Han characters the English output labels both source interpretations. Choose Automatic as the default target in `trn settings`, or use `--from ja` to specify the source of the entire input.
+
+[Mixed-input test results](auto-examples.md)

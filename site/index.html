@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="./palette.css?v=4">
   <link rel="stylesheet" href="./layout.css?v=2">
   <link rel="stylesheet" href="./style.css?v=11">
-  <script src="./language.js?v=22" defer></script>
+  <script src="./language.js?v=23" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#main" data-copy="skip">跳到正文</a>
@@ -208,7 +208,7 @@
       <div class="section-intro">
         <p class="eyebrow"><span aria-hidden="true">02 / </span><span data-copy="start">上手</span></p>
         <h2 id="start-title" data-copy="startTitle">先联网，再离线</h2>
-        <p data-copy="startIntro" data-code>用 <code>-t zh</code>、<code>-t ja</code> 或 <code>-t en</code> 选择输出语言。遇到混合文本或只有汉字的日文，建议用 <code>--from</code> 明确指定源语言。</p>
+        <p data-copy="startIntro" data-code>用 <code>-t zh|ja|en</code> 选择目标语言。开发版支持 <code>trn -t auto</code>，可以翻译混合句；遇到难以区分的汉字，会同时给出中、日两种解释的英译。</p>
       </div>
       <ol class="steps" role="list">
         <li><div><h3 data-copy="step1" data-code>解压到 <code>PATH</code></h3><p data-copy="step1Body" data-code>将 <code>trn</code>（Windows 上是 <code>trn.exe</code>）放进 <code>PATH</code> 中的目录。使用默认 TranslateGemma 时，不用预装 Go、Python 或 llama.cpp。</p></div></li>

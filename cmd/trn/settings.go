@@ -33,8 +33,8 @@ func readSettings(path string) (cliSettings, error) {
 	if err := json.Unmarshal(data, &settings); err != nil {
 		return settings, fmt.Errorf("读取 CLI 设置失败：%w", err)
 	}
-	if settings.Target != "" && !validLang(settings.Target) {
-		return settings, errors.New("CLI 设置中的默认目标语言必须为 zh、ja 或 en")
+	if settings.Target != "" && settings.Target != "auto" && !validLang(settings.Target) {
+		return settings, errors.New("CLI 设置中的默认目标语言必须为 auto、zh、ja 或 en")
 	}
 	if settings.UILanguage != "zh" && settings.UILanguage != "ja" && settings.UILanguage != "en" {
 		settings.UILanguage = systemUILanguage()
@@ -82,7 +82,7 @@ func languageCode(locale string) string {
 func settingsText(lang, key string) string {
 	messages := map[string]map[string]string{
 		"zh": {
-			"title": "trn 设置", "kana": "日语假名注音", "on": "开", "off": "关",
+			"auto": "自动", "title": "trn 设置", "kana": "日语假名注音", "on": "开", "off": "关",
 			"target": "默认目标语言", "none": "未设置", "language": "界面语言",
 			"back": "返回", "exit": "退出", "active": "当前选用", "keys": "↑/↓ 移动 · 回车确认 · ← 返回 / q 退出当前菜单",
 			"installUpdate": "安装更新",
@@ -98,7 +98,7 @@ func settingsText(lang, key string) string {
 			"selected": "当前模型：", "prepared": "模型已准备：", "deleted": "模型缓存已删除。", "modelInvalid": "无效选择，请重试。", "modelDetail": "当前：", "state": "状态：", "select": "选择：",
 		},
 		"ja": {
-			"title": "trn 設定", "kana": "日本語の読み仮名", "on": "オン", "off": "オフ",
+			"auto": "自動", "title": "trn 設定", "kana": "日本語の読み仮名", "on": "オン", "off": "オフ",
 			"target": "既定の翻訳先", "none": "未設定", "language": "表示言語",
 			"back": "戻る", "exit": "終了", "active": "選択中", "keys": "↑/↓ 移動 · Enter 決定 · ←/q メニューを閉じる",
 			"installUpdate": "更新をインストール",
@@ -114,7 +114,7 @@ func settingsText(lang, key string) string {
 			"selected": "現在のモデル：", "prepared": "モデルを準備しました：", "deleted": "モデルキャッシュを削除しました。", "modelInvalid": "選択が正しくありません。もう一度入力してください。", "modelDetail": "現在：", "state": "状態：", "select": "選択：",
 		},
 		"en": {
-			"title": "trn settings", "kana": "Japanese kana readings", "on": "On", "off": "Off",
+			"auto": "Automatic", "title": "trn settings", "kana": "Japanese kana readings", "on": "On", "off": "Off",
 			"target": "Default target language", "none": "Not set", "language": "Interface language",
 			"back": "Back", "exit": "Exit", "active": "Selected", "keys": "↑/↓ Move · Enter Confirm · ←/q Close menu",
 			"installUpdate": "Install update",
@@ -180,7 +180,7 @@ func settingsMenu(pick menuPicker, path string) error {
 			}
 			err = setCLISetting(path, "kana", value)
 		case 1:
-			err = chooseSetting(pick, path, "target", []string{"zh", "ja", "en", "none"}, target, lang)
+			err = chooseSetting(pick, path, "target", []string{"zh", "ja", "en", "none", "auto"}, target, lang)
 		case 2:
 			err = chooseSetting(pick, path, "ui-language", []string{"zh", "ja", "en"}, lang, lang)
 		}
@@ -218,8 +218,8 @@ func setCLISetting(path, name, value string) error {
 			return errors.New("kana 只接受 on 或 off")
 		}
 	case "target":
-		if value != "none" && !validLang(value) {
-			return errors.New("target 只接受 zh、ja、en 或 none")
+		if value != "none" && value != "auto" && !validLang(value) {
+			return errors.New("target 只接受 auto、zh、ja、en 或 none")
 		}
 	case "ui-language":
 		if value != "zh" && value != "ja" && value != "en" {
